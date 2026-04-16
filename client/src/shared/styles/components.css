@@ -1,0 +1,84 @@
+@layer components {
+    .card {
+        @apply rounded-3xl border backdrop-blur-xl;
+        background: var(--surface-card);
+        border-color: var(--surface-card-border);
+        box-shadow: var(--surface-card-shadow);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        padding: var(--space-6);
+    }
+
+    .input {
+        @apply w-full min-h-12 rounded-2xl px-4 border outline-none;
+        border-color: var(--surface-input-border);
+        background: var(--surface-input);
+        color: var(--text-primary);
+        transition:
+            border-color var(--transition-fast),
+            box-shadow var(--transition-fast),
+            background var(--transition-fast);
+    }
+
+    .input::placeholder {
+        color: var(--surface-input-placeholder);
+    }
+
+    .input:focus {
+        box-shadow: var(--focus-ring);
+    }
+
+    .btn {
+        @apply inline-flex items-center justify-center min-h-12 font-semibold whitespace-nowrap select-none border-0 outline-none;
+        padding-inline: 18px;
+        transition:
+            transform var(--transition-fast),
+            box-shadow var(--transition-fast),
+            background var(--transition-fast),
+            opacity var(--transition-fast);
+    }
+
+    .btn:hover {
+        transform: translateY(-1px);
+    }
+
+    .btn:disabled {
+        @apply opacity-50 pointer-events-none;
+    }
+
+    .btn-primary {
+        color: white;
+        border-radius: 20px;
+        background: var(--accent-gradient);
+        box-shadow: 0 10px 24px rgba(124, 58, 237, 0.2);
+    }
+
+    :root[data-theme="dark"] .btn-primary {
+        box-shadow:
+            0 10px 30px rgba(124, 58, 237, 0.35),
+            0 0 24px rgba(255, 79, 163, 0.16);
+    }
+
+    .btn-secondary {
+        @apply border rounded-2xl;
+        background: var(--surface-secondary-btn);
+        color: var(--surface-secondary-btn-text);
+        border-color: var(--surface-secondary-btn-border);
+    }
+
+    .btn-ghost {
+        @apply border border-dashed rounded-2xl bg-transparent;
+        color: var(--surface-ghost-btn-text);
+        border-color: var(--surface-ghost-btn-border);
+    }
+
+    .chip {
+        @apply inline-flex items-center min-h-9 border font-semibold;
+        padding-inline: 14px;
+        border-radius: var(--radius-chip);
+        font-size: 0.8125rem;
+        background: var(--surface-secondary-btn);
+        color: var(--text-primary);
+        border-color: var(--surface-secondary-btn-border);
+    }
+}

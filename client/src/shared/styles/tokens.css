@@ -1,0 +1,68 @@
+@theme {
+    --font-heading: "Manrope", sans-serif;
+    --font-body: "Plus Jakarta Sans", sans-serif;
+}
+
+:root {
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 28px;
+    --space-8: 32px;
+
+    --shadow-dark-lg: 0 10px 40px rgba(0, 0, 0, 0.25);
+    --shadow-light-lg: 0 10px 30px rgba(0, 0, 0, 0.08);
+
+    --transition-fast: 0.2s ease;
+    --transition-normal: 0.3s ease;
+
+    --accent-gradient: linear-gradient(135deg, #ff4fa3 0%, #7c3aed 100%);
+}
+
+:root[data-theme="dark"] {
+    --bg-app: linear-gradient(160deg, #0f172a 0%, #1e1b4b 40%, #6d28d9 100%);
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(248, 250, 252, 0.72);
+
+    --surface-card: rgba(255, 255, 255, 0.05);
+    --surface-card-border: rgba(255, 255, 255, 0.08);
+    --surface-card-shadow: var(--shadow-dark-lg);
+
+    --surface-input: rgba(255, 255, 255, 0.07);
+    --surface-input-border: rgba(255, 255, 255, 0.08);
+    --surface-input-placeholder: rgba(248, 250, 252, 0.45);
+
+    --surface-secondary-btn: rgba(255, 255, 255, 0.06);
+    --surface-secondary-btn-border: rgba(255, 255, 255, 0.08);
+    --surface-secondary-btn-text: #f8fafc;
+
+    --surface-ghost-btn-border: rgba(255, 255, 255, 0.16);
+    --surface-ghost-btn-text: rgba(248, 250, 252, 0.8);
+
+    --focus-ring: 0 0 0 4px rgba(168, 85, 247, 0.18);
+}
+
+:root[data-theme="light"] {
+    --bg-app: linear-gradient(160deg, #ffffff 0%, #f3e8ff 40%, #d8b4fe 100%);
+    --text-primary: #18181b;
+    --text-secondary: rgba(24, 24, 27, 0.68);
+
+    --surface-card: rgba(255, 255, 255, 0.82);
+    --surface-card-border: rgba(255, 255, 255, 0.65);
+    --surface-card-shadow: var(--shadow-light-lg);
+
+    --surface-input: rgba(255, 255, 255, 0.72);
+    --surface-input-border: rgba(124, 58, 237, 0.08);
+    --surface-input-placeholder: rgba(24, 24, 27, 0.4);
+
+    --surface-secondary-btn: rgba(255, 255, 255, 0.55);
+    --surface-secondary-btn-border: rgba(124, 58, 237, 0.08);
+    --surface-secondary-btn-text: #18181b;
+
+    --surface-ghost-btn-border: rgba(124, 58, 237, 0.16);
+    --surface-ghost-btn-text: rgba(24, 24, 27, 0.72);
+
+    --focus-ring: 0 0 0 4px rgba(168, 85, 247, 0.12);
+}
