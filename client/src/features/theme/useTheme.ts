@@ -1,22 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useContext } from "react";
+import { ThemeProviderContext } from "./theme-context";
 
 export function useTheme() {
-    const getSystemTheme = () =>
-        window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
+    const context = useContext(ThemeProviderContext);
 
-    const [theme, setTheme] = useState<'dark' | 'light'>(() => {
-        return (
-            (localStorage.getItem('theme') as 'dark' | 'light') ||
-            getSystemTheme()
-        );
-    });
+    if (context === undefined) {
+        throw new Error("useTheme must be used within a ThemeProvider");
+    }
 
-    useEffect(() => {
-        document.documentElement.setAttribute('data-theme', theme);
-        localStorage.setItem('theme', theme);
-    }, [theme]);
-
-    return { theme, setTheme };
+    return context;
 }
