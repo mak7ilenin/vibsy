@@ -17,6 +17,7 @@ export default function ThemeToggle() {
     const handleToggle = () => {
         if (isAnimating) return;
 
+        const root = document.documentElement;
         const currentTheme: ThemeMode = isDark ? 'dark' : 'light';
         const nextTheme: ThemeMode = currentTheme === 'dark' ? 'light' : 'dark';
 
@@ -27,6 +28,7 @@ export default function ThemeToggle() {
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 setShowEntering(true);
+                root.classList.add('theme-transition');
             });
         });
 
@@ -37,6 +39,7 @@ export default function ThemeToggle() {
         setTimeout(() => {
             setIsAnimating(false);
             setShowEntering(false);
+            root.classList.remove('theme-transition');
         }, 700);
     };
 
@@ -46,16 +49,16 @@ export default function ThemeToggle() {
     const currentAnimatedIcon = fromTheme === 'dark' ? <Moon size={18} /> : <Sun size={18} />;
     const nextAnimatedIcon = fromTheme === 'dark' ? <Sun size={18} /> : <Moon size={18} />;
 
-    const iconClass = `absolute inset-0 flex items-center justify-center
+    const iconClass = `theme-icon absolute inset-0 flex items-center justify-center
                         transition-all duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]`;
 
     const currentExitClass = animatingDarkToLight
         ? '-translate-y-7 opacity-0 rotate-180'
-        : 'translate-y-7 opacity-0 rotate-180';
+        : 'translate-y-7 opacity-0 rotate-380';
 
     const nextEnterStartClass = animatingDarkToLight
         ? 'translate-y-7 opacity-0 rotate-180'
-        : '-translate-y-7 opacity-0 rotate-180';
+        : '-translate-y-7 opacity-0 rotate-260';
 
     return (
         <button
@@ -63,7 +66,7 @@ export default function ThemeToggle() {
             className={cn(
                 'group relative inline-flex h-12 px-4 md:px-5 items-center overflow-hidden rounded-full',
                 'transition-all duration-300 ease-out',
-                'hover:scale-[1.03] active:scale-[0.97]',
+                'active:scale-[0.97]',
                 'bg-(--surface-secondary-btn)',
                 'text-(--surface-secondary-btn-text)',
                 'border border-(--surface-secondary-btn-border)',
@@ -82,7 +85,7 @@ export default function ThemeToggle() {
 
                         <span className={`
                             ${iconClass} 
-                            ${showEntering ? 'translate-y-0 opacity-100 rotate-0' : nextEnterStartClass}
+                            ${showEntering ? 'translate-y-0 opacity-100 rotate-[-180]' : nextEnterStartClass}
                         `}>
                             {nextAnimatedIcon}
                         </span>
@@ -90,7 +93,7 @@ export default function ThemeToggle() {
                 )}
             </span>
 
-            <span className="hidden md:inline text-xs font-black uppercase tracking-[0.2em]">
+            <span className="hidden md:inline text-xs font-black uppercase tracking-[0.2em] select-none">
                 {isDark ? 'Dark Mode' : 'Light Mode'}
             </span>
         </button >

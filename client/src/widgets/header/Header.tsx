@@ -1,3 +1,4 @@
+import ProfileButton from "@/features/profile/ProfileButton";
 import ThemeToggle from "@/features/theme/ThemeToggle";
 import logo from '@/shared/assets/logo.svg';
 
@@ -8,8 +9,14 @@ export default function Header() {
                 <img src={logo} alt="logo" className="size-full cursor-pointer" />
             </div>
 
-            <div className="flex items-center">
-                <ThemeToggle />
+            <div className="flex gap-4">
+                <div className="flex items-center">
+                    <ThemeToggle />
+                </div>
+
+                <div className='flex items-center justify-center'>
+                    <ProfileButton />
+                </div>
             </div>
         </header>
     )
