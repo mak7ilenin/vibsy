@@ -1,12 +1,12 @@
 import ProfileButton from "@/features/profile/ProfileButton";
-import ThemeToggle from "@/features/theme/ThemeToggle";
-import logo from '@/shared/assets/logo.svg';
+import Logo from "@/shared/ui/Logo";
+import ThemeToggle from "@/widgets/header/ui/ThemeToggle";
 
 export default function Header() {
     return (
-        <header className="flex justify-between h-28">
-            <div className="transition-transform ease-in-out duration-250 will-change-transform hover:scale-[1.05] hover:rotate-3">
-                <img src={logo} alt="logo" className="size-full cursor-pointer" />
+        <header className="flex justify-between h-38">
+            <div className="relative max-w-40 min-w-25 flex place-items-center">
+                <Logo />
             </div>
 
             <div className="flex gap-4">

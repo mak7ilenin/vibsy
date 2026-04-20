@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from './useTheme';
-import { cn } from "@/lib/utils";
+import { useTheme } from '@/app/providers/theme/useTheme';
+import { cn } from "@/shared/lib/utils";
 
 type ThemeMode = 'light' | 'dark';
 
@@ -65,6 +65,7 @@ export default function ThemeToggle() {
             onClick={handleToggle}
             className={cn(
                 'group relative inline-flex h-12 px-4 md:px-5 items-center overflow-hidden rounded-full',
+                'gap-3',
                 'transition-all duration-300 ease-out',
                 'active:scale-[0.97]',
                 'bg-(--surface-secondary-btn)',
@@ -72,7 +73,7 @@ export default function ThemeToggle() {
                 'border border-(--surface-secondary-btn-border)',
             )}
         >
-            <span className="relative mr-3 block h-5 w-5 shrink-0 overflow-hidden">
+            <span className="relative block h-5 w-5 shrink-0 overflow-hidden">
                 {!isAnimating ? (
                     <span className="absolute inset-0 flex items-center justify-center">
                         {staticIcon}

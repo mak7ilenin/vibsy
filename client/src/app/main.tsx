@@ -1,14 +1,14 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { RouterProvider } from 'react-router';
 
-import '@/shared/styles/global.css';
-import App from './App';
-import { ThemeProvider } from '@/features/theme/ThemeProvider';
+import { ThemeProvider } from '@/app/providers/theme/ThemeProvider';
+import { router } from '@/app/router';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ThemeProvider defaultTheme="system" storageKey="vite-ui-theme">
-      <App />
+      <RouterProvider router={router} />
     </ThemeProvider>
   </StrictMode>
 )
