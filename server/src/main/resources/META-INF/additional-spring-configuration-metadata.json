@@ -1,0 +1,14 @@
+{
+  "properties": [
+    {
+      "name": "app.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Base64-encoded HMAC secret used to sign JWT access tokens."
+    },
+    {
+      "name": "app.jwt.expiration",
+      "type": "java.time.Duration",
+      "description": "JWT access token lifetime."
+    }
+  ]
+}
