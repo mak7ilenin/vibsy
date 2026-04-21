@@ -1,10 +1,9 @@
 @import "tailwindcss";
+@import "tw-animate-css";
 
 @import "./tokens.css";
 @import "./base.css";
 @import "./components.css";
-@import "tw-animate-css";
-@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 

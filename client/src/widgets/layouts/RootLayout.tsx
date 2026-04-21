@@ -1,14 +1,12 @@
 import { Outlet } from "react-router";
 import Header from "@/widgets/header/Header";
 
-import '@/shared/styles/global.css';
-
 export default function RootLayout() {
     return (
-        <div className="mx-auto w-full max-w-6xl px-16 pt-6">
+        <div className="mx-auto w-full min-h-screen max-w-6xl px-7 sm:px-16 pt-4 flex flex-col">
             <Header />
 
-            <main className="mt-2">
+            <main className="flex-1">
                 <Outlet />
             </main>
         </div>

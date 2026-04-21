@@ -29,7 +29,7 @@
     }
 
     .btn {
-        @apply inline-flex items-center justify-center min-h-12 font-semibold whitespace-nowrap select-none border-0 outline-none ;
+        @apply inline-flex items-center justify-center min-h-12 rounded-full font-semibold whitespace-nowrap select-none border-0 outline-none ;
         padding-inline: 18px;
         transition:
             transform 0.2s ease,

@@ -1,6 +1,6 @@
 import { CircleUserRound, LogIn } from 'lucide-react';
 
-export default function ProfileButton() {
+export default function ActionButton() {
     // TODO: check for authorization
     const isAuth = false;
 
@@ -8,16 +8,16 @@ export default function ProfileButton() {
         <div className='flex items-center justify-center'>
             {!isAuth ? (
                 <button className="
-                    btn bg-primary rounded-full uppercase text-white text-sm tracking-[0.1rem] px-7
+                    btn bg-primary uppercase text-white text-sm tracking-[0.1rem] sm:px-7
                     flex place-items-center gap-2
                     shadow-(--shadow-primary-btn)
                 ">
-                    Sign in
+                    <span className='hidden sm:block'>Sign in</span>
                     <LogIn size={18} />
                 </button>
             ) : (
                 <CircleUserRound
-                    size={32} strokeWidth={1.5}
+                    size={48} strokeWidth={1.2}
                     className="
                         text-(--surface-secondary-btn-text) 
                         transition-all 

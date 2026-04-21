@@ -64,7 +64,7 @@ export default function ThemeToggle() {
         <button
             onClick={handleToggle}
             className={cn(
-                'group relative inline-flex h-12 px-4 md:px-5 items-center overflow-hidden rounded-full',
+                'btn relative px-4 md:px-5 overflow-hidden',
                 'gap-3',
                 'transition-all duration-300 ease-out',
                 'active:scale-[0.97]',
