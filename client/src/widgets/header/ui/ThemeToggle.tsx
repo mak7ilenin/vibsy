@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { useTheme } from '@/app/providers/theme/useTheme';
-import { cn } from "@/shared/lib/utils";
+import { Button } from '@/shared/ui/button';
 
 type ThemeMode = 'light' | 'dark';
 
@@ -61,19 +61,13 @@ export default function ThemeToggle() {
         : '-translate-y-7 opacity-0 rotate-260';
 
     return (
-        <button
+        <Button
+            variant='secondary'
+            size='lg'
             onClick={handleToggle}
-            className={cn(
-                'btn relative px-4 md:px-5 overflow-hidden',
-                'gap-3',
-                'transition-all duration-300 ease-out',
-                'active:scale-[0.97]',
-                'bg-(--surface-secondary-btn)',
-                'text-(--surface-secondary-btn-text)',
-                'border border-(--surface-secondary-btn-border)',
-            )}
+            className='relative px-3.25 md:px-5 overflow-hidden'
         >
-            <span className="relative block h-5 w-5 shrink-0 overflow-hidden">
+            <span className="relative block h-full w-5 shrink-0 overflow-hidden">
                 {!isAnimating ? (
                     <span className="absolute inset-0 flex items-center justify-center">
                         {staticIcon}
@@ -94,9 +88,9 @@ export default function ThemeToggle() {
                 )}
             </span>
 
-            <span className="hidden md:inline text-xs font-black uppercase tracking-[0.2em] select-none">
+            <span className="hidden md:inline text-xs font-bold uppercase tracking-[0.2em] select-none">
                 {isDark ? 'Dark Mode' : 'Light Mode'}
             </span>
-        </button >
+        </Button>
     );
 }

@@ -1,11 +1,8 @@
 import { cn } from '@/shared/lib/utils';
-import { useTheme } from '@/app/providers/theme/useTheme';
 
 import DecorativeEl from '@/shared/assets/decorative-el-2.svg?react';
 
 export default function WelcomeHeroVisual() {
-    const isDark: boolean = useTheme().theme === 'dark';
-
     return (
         <div
             className="
@@ -17,7 +14,7 @@ export default function WelcomeHeroVisual() {
             <DecorativeEl
                 className={cn(
                     'h-full w-auto max-w-none translate-x-[12%] scale-[1.48] origin-bottom-right lg:scale-[1.18]',
-                    isDark ? 'text-primary/30' : 'text-primary/15 lg:text-primary/50'
+                    'dark:text-primary/30 text-primary/15 lg:text-primary/50'
                 )}
             />
         </div>

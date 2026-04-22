@@ -1,6 +1,6 @@
-import ActionButton from "@/widgets/header/ui/ActionButton";
-import Logo from "@/shared/ui/Logo";
+import AuthButton from "@/widgets/header/ui/AuthButton";
 import ThemeToggle from "@/widgets/header/ui/ThemeToggle";
+import Logo from "@/shared/ui/logo";
 
 export default function Header() {
     return (
@@ -15,7 +15,7 @@ export default function Header() {
                 </div>
 
                 <div className='flex place-items-center'>
-                    <ActionButton />
+                    <AuthButton />
                 </div>
             </div>
         </header>

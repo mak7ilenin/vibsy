@@ -1,3 +1,4 @@
+import { Button } from '@/shared/ui/button';
 import hero from '@/shared/assets/hero.png';
 
 export default function WelcomePage() {
@@ -31,13 +32,13 @@ export default function WelcomePage() {
                     </p>
 
                     <div className="w-full mt-7 flex flex-col gap-4 xs:flex-row xs:max-lg:justify-center">
-                        <button className="btn btn-primary h-14 flex-1 bg-primary px-7 sm:flex-initial">
+                        <Button variant='accent' size='xl' className='flex-1 sm:flex-initial'>
                             Start your vibe
-                        </button>
+                        </Button>
 
-                        <button className="btn btn-secondary h-14 px-7 flex-1 sm:flex-initial hover:bg-secondary/20 hover:border-primary-foreground/50">
-                            See how it works
-                        </button>
+                        <Button variant='secondary' size='xl' className='flex-1 sm:flex-initial'>
+                            Start your vibe
+                        </Button>
                     </div>
                 </div>
 

@@ -11,6 +11,10 @@
     --font-heading: "Manrope", sans-serif;
     --font-body: "Plus Jakarta Sans", sans-serif;
 
+    --color-destructive: var(--destructive);
+    --color-destructive-foreground: var(--destructive-foreground);
+    --color-destructive-text: var(--destructive-text);
+
     --color-background: var(--background);
     --color-foreground: var(--foreground);
 
