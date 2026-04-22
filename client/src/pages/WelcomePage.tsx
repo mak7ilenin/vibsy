@@ -32,11 +32,11 @@ export default function WelcomePage() {
                     </p>
 
                     <div className="w-full mt-7 flex flex-col gap-4 xs:flex-row xs:max-lg:justify-center">
-                        <Button variant='accent' size='xl' className='flex-1 sm:flex-initial'>
+                        <Button variant='accent' size='xl' className='xs:max-sm:flex-1'>
                             Start your vibe
                         </Button>
 
-                        <Button variant='secondary' size='xl' className='flex-1 sm:flex-initial'>
+                        <Button variant='secondary' size='xl' className='xs:max-sm:flex-1'>
                             Start your vibe
                         </Button>
                     </div>
