@@ -5,10 +5,10 @@ export default function ActionButton() {
     const isAuth = false;
 
     return (
-        <div className='flex items-center justify-center'>
+        <>
             {!isAuth ? (
                 <button className="
-                    btn bg-primary uppercase text-white text-sm tracking-[0.1rem] sm:px-7
+                    btn bg-primary uppercase text-white text-sm tracking-[0.1rem] px-4 sm:px-7
                     flex place-items-center gap-2
                     shadow-(--shadow-primary-btn)
                 ">
@@ -17,8 +17,9 @@ export default function ActionButton() {
                 </button>
             ) : (
                 <CircleUserRound
-                    size={48} strokeWidth={1.2}
+                    strokeWidth={1.2}
                     className="
+                        size-10 lg:size-12
                         text-(--surface-secondary-btn-text) 
                         transition-all 
                         cursor-pointer
@@ -27,6 +28,6 @@ export default function ActionButton() {
                     "
                 />
             )}
-        </div>
+        </>
     );
 }

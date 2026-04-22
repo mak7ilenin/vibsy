@@ -1,14 +1,15 @@
 import { createBrowserRouter } from "react-router";
 
-import RootLayout from "@/widgets/layouts/RootLayout";
+import RootLayout from "@/widgets/layouts/root/RootLayout";
+import WelcomeLayout from "@/widgets/layouts/welcome/WelcomeLayout";
 import WelcomePage from "@/pages/WelcomePage";
 
 export const router = createBrowserRouter([
     {
-        path: "/",
-        Component: RootLayout,
+        path: '/',
+        element: <WelcomeLayout />,
         children: [
-            { index: true, Component: WelcomePage },
-        ],
-    },
+            { index: true, element: <WelcomePage /> }
+        ]
+    }
 ]);

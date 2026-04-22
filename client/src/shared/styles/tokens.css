@@ -3,8 +3,7 @@
     --font-body: "Plus Jakarta Sans", sans-serif;
 
     --shadow-primary-btn: 0 10px 24px rgba(124, 58, 237, 0.2);
-
-    --accent-gradient: linear-gradient(135deg, #ff4fa3 0%, #7c3aed 100%);
+    --accent-gradient: linear-gradient(135deg, #FB4EB3 0%, #A855F7 50%, #60A5FA 100%);
 }
 
 /* DARK THEME */
@@ -17,6 +16,8 @@
     --shadow-primary-btn:
         0 10px 30px rgba(124, 58, 237, 0.35),
         0 0 24px rgba(255, 79, 163, 0.16);
+    --primary-gradient-position-before: 0% 50%;
+    --primary-gradient-position-after: 100% 50%;
 
     --surface-card: rgba(255, 255, 255, 0.05);
     --surface-card-border: rgba(255, 255, 255, 0.08);
@@ -28,7 +29,7 @@
 
     --surface-secondary-btn: rgba(255, 255, 255, 0.06);
     --surface-secondary-btn-border: rgba(255, 255, 255, 0.08);
-    --surface-secondary-btn-text: #f8fafc;
+    --surface-secondary-btn-text: #cccccc;
 
     --surface-ghost-btn-border: rgba(255, 255, 255, 0.16);
     --surface-ghost-btn-text: rgba(248, 250, 252, 0.8);
@@ -67,6 +68,9 @@
 :root[data-theme="light"] {
     --bg-app: linear-gradient(160deg, #ffffff 0%, #f3e8ff 40%, #d8b4fe 100%);
 
+    --primary-gradient-position-before: 100% 50%;
+    --primary-gradient-position-after: 0% 50%;
+
     --text-primary: #18181b;
     --text-secondary: rgba(24, 24, 27, 0.68);
 
@@ -80,7 +84,7 @@
 
     --surface-secondary-btn: rgba(255, 255, 255, 0.55);
     --surface-secondary-btn-border: rgba(124, 58, 237, 0.08);
-    --surface-secondary-btn-text: #18181b;
+    --surface-secondary-btn-text: #575757;
 
     --surface-ghost-btn-border: rgba(124, 58, 237, 0.16);
     --surface-ghost-btn-text: rgba(24, 24, 27, 0.72);

@@ -18,45 +18,61 @@
             border-color 0.2s ease,
             box-shadow 0.2s ease,
             background 0.2s ease;
-    }
 
-    .input::placeholder {
-        color: var(--surface-input-placeholder);
-    }
+        &::placeholder {
+            color: var(--surface-input-placeholder);
+        }
 
-    .input:focus {
-        box-shadow: var(--focus-ring);
+        &:focus {
+            box-shadow: var(--focus-ring);
+        }
     }
 
     .btn {
-        @apply inline-flex items-center justify-center min-h-12 rounded-full font-semibold whitespace-nowrap select-none border-0 outline-none ;
-        padding-inline: 18px;
+        @apply inline-flex justify-center items-center min-h-12 rounded-full font-semibold whitespace-nowrap select-none border-0 outline-none;
         transition:
             transform 0.2s ease,
+            border 0.3s ease,
             box-shadow 0.2s ease,
             background 0.2s ease,
-            opacity 0.2s ease;
-    }
+            opacity 0.2s ease,
+            background-position 0.4s ease;
 
-    .btn:hover {
-        transform: translateY(-1px);
-    }
+        &:hover {
+            transform: translateY(-1px);
+        }
 
-    .btn:disabled {
-        @apply opacity-50 pointer-events-none;
+        &:disabled {
+            @apply opacity-50 pointer-events-none;
+        }
     }
 
     .btn-primary {
+        position: relative;
+        overflow: hidden;
         color: #fff;
-        border-radius: 20px;
-        background: var(--accent-gradient);
         box-shadow: 0 10px 24px rgba(124, 58, 237, 0.2);
-        border-radius: 999px;
+        z-index: 0;
+
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            background-image: var(--accent-gradient);
+            background-size: 200% 200%;
+            background-position: var(--primary-gradient-position-before);
+            transition: background-position 0.45s ease;
+            z-index: -1;
+        }
+
+        &:hover::before {
+            background-position: var(--primary-gradient-position-after);
+        }
     }
 
     .btn-secondary {
-        @apply border rounded-2xl;
-        background: var(--surface-secondary-btn);
+        @apply border font-medium bg-secondary;
         color: var(--surface-secondary-btn-text);
         border-color: var(--surface-secondary-btn-border);
     }

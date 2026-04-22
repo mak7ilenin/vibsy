@@ -14,7 +14,7 @@ export default function Header() {
                     <ThemeToggle />
                 </div>
 
-                <div className='flex items-center justify-center'>
+                <div className='flex place-items-center'>
                     <ActionButton />
                 </div>
             </div>

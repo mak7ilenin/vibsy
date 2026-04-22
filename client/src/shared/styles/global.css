@@ -35,4 +35,6 @@
     --color-border: var(--border);
     --color-input: var(--input);
     --color-ring: var(--ring);
+
+    --breakpoint-xs: 30rem;
 }

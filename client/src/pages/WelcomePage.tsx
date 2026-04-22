@@ -1,16 +1,18 @@
 import hero from '@/shared/assets/hero.png';
 
 export default function WelcomePage() {
-
     return (
-        <section className="relative flex flex-1 items-center">
-            <div className="grid w-full items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)]">
-                <div className="relative z-10 max-w-xl">
-                    <p className="mb-3! text-sm font-semibold uppercase tracking-[0.22em]">
+        <main className="flex-1 flex flex-col lg:flex-row">
+            <div className="h-fit flex items-center gap-12 mt-20 sm:justify-center lg:mt-10 lg:flex-row">
+                <div className="relative w-full flex flex-col items-start sm:items-center lg:items-stretch sm:w-md">
+                    <p className="mb-3! text-sm font-semibold uppercase tracking-[0.22em] text-left sm:text-center lg:text-left">
                         Real people. Real vibes.
                     </p>
 
-                    <h1 className="text-5xl font-extrabold leading-[0.95] tracking-tight sm:text-7xl lg:text-8xl">
+                    <h1 className="
+                        text-6xl font-extrabold text-left leading-[0.95] tracking-tight 
+                        sm:text-8xl sm:text-center lg:text-left
+                    ">
                         Chat.
                         <br />
                         <span className="text-primary">Vibe.</span>
@@ -18,36 +20,35 @@ export default function WelcomePage() {
                         Connect.
                     </h1>
 
-                    <p className="mt-4! max-w-lg text-lg leading-8 sm:text-xl">
+                    <p className="
+                        mt-4! max-w-md 
+                        font-light text-left text-base leading-6
+                        lg:max-w-xs sm:text-center lg:text-left sm:text-lg
+                    ">
                         Not just another chat app. Find your people, match your{" "}
                         <span className="font-semibold text-primary">vibe</span>, and talk like you
                         actually mean it.
                     </p>
 
-                    <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
-                        <button className="btn h-14 rounded-2xl bg-primary px-7 text-primary-foreground">
+                    <div className="w-full mt-7 flex flex-col gap-4 xs:flex-row xs:max-lg:justify-center">
+                        <button className="btn btn-primary h-14 flex-1 bg-primary px-7 sm:flex-initial">
                             Start your vibe
                         </button>
 
-                        <button className="btn h-14 rounded-2xl border border-white/10 bg-white/5 px-7 font-medium text-foreground/85 backdrop-blur-sm hover:bg-white/10">
+                        <button className="btn btn-secondary h-14 px-7 flex-1 sm:flex-initial hover:bg-secondary/20 hover:border-primary-foreground/50">
                             See how it works
                         </button>
                     </div>
                 </div>
 
-                <div className="relative w-full h-105 sm:h-125 lg:h-155">
-                    <div className="absolute size-155 flex place-items-center -right-50">
-                        <img
-                            src={hero}
-                            alt="Hero"
-                            className='z-10'
-                        />
-
-                        <div className="absolute size-full rounded-full bg-primary/20 blur-3xl" />
-                        <div className="absolute -right-5 top-30 size-125 rounded-full bg-primary/20" />
-                    </div>
+                <div className="hidden lg:flex place-items-center w-120">
+                    <img
+                        src={hero}
+                        alt="Hero"
+                        className='w-full drop-shadow-black/40 drop-shadow-2xl hue-rotate-317'
+                    />
                 </div>
             </div>
-        </section>
+        </main>
     )
 }
