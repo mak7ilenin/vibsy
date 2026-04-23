@@ -1,15 +1,18 @@
 import { createBrowserRouter } from "react-router";
 
-import RootLayout from "@/widgets/layouts/root/RootLayout";
-import WelcomeLayout from "@/widgets/layouts/welcome/WelcomeLayout";
+import RootLayout from "@/widgets/layouts/RootLayout";
 import WelcomePage from "@/pages/WelcomePage";
+import RegistrationPage from "@/pages/RegistrationPage";
 
 export const router = createBrowserRouter([
     {
         path: '/',
-        element: <WelcomeLayout />,
+        element: <WelcomePage />
+    },
+    {
+        element: <RootLayout />,
         children: [
-            { index: true, element: <WelcomePage /> }
+            { path: '/sign-up', element: <RegistrationPage /> }
         ]
     }
 ]);

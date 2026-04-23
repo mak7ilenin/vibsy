@@ -1,79 +1,130 @@
-import React, { useState } from "react";
+import { Link } from "react-router";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Controller, useForm } from "react-hook-form";
+
 import { DialogClose, DialogFooter } from "@/shared/ui/dialog";
-import { Field, FieldGroup, FieldLabel, FieldDescription } from "@/shared/ui/field";
+import { Field, FieldGroup, FieldLabel, FieldError } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
-import { login } from "../api/login";
+import { Spinner } from "@/shared/ui/spinner";
 
-export default function LoginForm() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [error, setError] = useState('');
+import { loginSchema, type LoginFormValues } from "@/features/auth/model/login-schema";
 
-    const emailInvalid = email.length > 0 && (!email.includes("@") || !email.includes("."));
-    const passwordInvalid = password.length > 0 && password.trim().length < 8;
+type LoginFormProps = {
+    onSubmittingChange?: (value: boolean) => void;
+};
 
-    async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
-        e.preventDefault();
+export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
+    const form = useForm<LoginFormValues>({
+        resolver: zodResolver(loginSchema),
+        defaultValues: {
+            email: "",
+            password: "",
+        },
+        mode: "onSubmit",
+    });
 
-        await login({ email, password });
+    const {
+        control,
+        handleSubmit,
+        formState: { isSubmitting, errors },
+        setError,
+    } = form;
+
+    async function onSubmit(data: LoginFormValues) {
+        onSubmittingChange?.(true);
+
+        try {
+            // TODO: add api request
+            await new Promise((r) => setTimeout(r, 2000));
+        } catch {
+            setError("root", {
+                message: "Something went wrong. Please try again.",
+            });
+        } finally {
+            onSubmittingChange?.(false);
+        }
     }
 
     return (
-        <form onSubmit={handleSubmit} >
-            <FieldGroup className="mb-4">
-                <Field>
-                    <FieldLabel htmlFor="email">
-                        Email
-                    </FieldLabel>
-                    <Input
-                        id="email"
-                        name="email"
-                        type='email'
-                        placeholder="joe@gmail.com"
-                        value={email}
-                        onChange={(e) => setEmail(e.target.value)}
-                        autoComplete="email"
-                        aria-invalid={emailInvalid}
-                        required
-                    />
-                    {emailInvalid && (
-                        <FieldDescription className="text-destructive!">
-                            Please enter a valid email address.
-                        </FieldDescription>
-                    )}
-                </Field>
+        <form noValidate id="login-form" onSubmit={handleSubmit(onSubmit)}>
+            {errors.root?.message && (
+                <p className="mb-2! text-right text-destructive!">
+                    {errors.root.message}
+                </p>
+            )}
 
-                <Field>
-                    <FieldLabel htmlFor="password">
-                        Password
-                    </FieldLabel>
-                    <Input
-                        id="password"
-                        name="password"
-                        type='password'
-                        placeholder="Enter password"
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        aria-invalid={passwordInvalid}
-                        required
-                    />
-                    {passwordInvalid && (
-                        <FieldDescription className="text-destructive!">
-                            Must be at least 8 characters.
-                        </FieldDescription>
+            <FieldGroup>
+                <Controller
+                    name="email"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel htmlFor="login-email">Email</FieldLabel>
+                            <Input
+                                {...field}
+                                id="login-email"
+                                type="email"
+                                placeholder="joe@gmail.com"
+                                autoComplete="email"
+                                aria-invalid={fieldState.invalid}
+                                disabled={isSubmitting}
+                            />
+                            {fieldState.invalid && (
+                                <FieldError errors={[fieldState.error]} />
+                            )}
+                        </Field>
                     )}
-                </Field>
+                />
+
+                <Controller
+                    name="password"
+                    control={control}
+                    render={({ field, fieldState }) => (
+                        <Field data-invalid={fieldState.invalid}>
+                            <FieldLabel htmlFor="login-password">Password</FieldLabel>
+                            <Input
+                                {...field}
+                                id="login-password"
+                                type="password"
+                                placeholder="••••••••"
+                                autoComplete="current-password"
+                                aria-invalid={fieldState.invalid}
+                                disabled={isSubmitting}
+                            />
+                            {fieldState.invalid && (
+                                <FieldError errors={[fieldState.error]} />
+                            )}
+                        </Field>
+                    )}
+                />
             </FieldGroup>
 
-            <DialogFooter className="bg-transparent border-foreground/40">
+            <p className="mt-5! mb-2! text-right text-xs text-muted-foreground">
+                Don't have an account?{" "}
+                <Link
+                    to="/sign-up"
+                    className="font-medium text-primary hover:underline"
+                >
+                    Sign up
+                </Link>
+            </p>
+
+            <DialogFooter className="border-accent-foreground/15 bg-transparent">
                 <DialogClose asChild>
-                    <Button variant='secondary'>Cancel</Button>
+                    <Button disabled={isSubmitting} type="button" variant="secondary">
+                        Cancel
+                    </Button>
                 </DialogClose>
 
-                <Button type="submit" variant='primary'>
-                    Sign in
+                <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={isSubmitting}
+                    className="flex items-center gap-2"
+                >
+                    {isSubmitting && <Spinner />}
+                    {isSubmitting ? "Signing in.." : "Sign in"}
                 </Button>
             </DialogFooter>
         </form>

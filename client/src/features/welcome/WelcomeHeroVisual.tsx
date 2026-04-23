@@ -13,7 +13,7 @@ export default function WelcomeHeroVisual() {
         >
             <DecorativeEl
                 className={cn(
-                    'h-full w-auto max-w-none translate-x-[12%] scale-[1.48] origin-bottom-right lg:scale-[1.18]',
+                    'h-full w-auto max-w-none translate-x-[16%] scale-[1.35] translate-y-[5%] origin-bottom-right lg:scale-[1.2]',
                     'dark:text-primary/30 text-primary/15 lg:text-primary/50'
                 )}
             />

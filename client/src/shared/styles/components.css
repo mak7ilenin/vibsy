@@ -60,7 +60,7 @@
     }
 
     .btn-secondary {
-        @apply border font-medium bg-secondary;
+        @apply border  bg-secondary;
         color: var(--surface-secondary-btn-text);
         border-color: var(--surface-secondary-btn-border);
 
