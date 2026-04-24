@@ -14,6 +14,7 @@ const buttonVariants = cva(
         primary: 'btn-primary',
         secondary: "btn-secondary",
         ghost: "btn-ghost",
+        link: 'btn-link'
       },
       size: {
         sm: "h-8 px-3 text-sm gap-1.5",

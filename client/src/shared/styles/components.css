@@ -60,7 +60,7 @@
     }
 
     .btn-secondary {
-        @apply border  bg-secondary;
+        @apply border bg-secondary;
         color: var(--surface-secondary-btn-text);
         border-color: var(--surface-secondary-btn-border);
 
@@ -73,5 +73,15 @@
         @apply border border-dashed rounded-2xl bg-transparent;
         color: var(--surface-ghost-btn-text);
         border-color: var(--surface-ghost-btn-border);
+    }
+
+    .btn-link {
+        color: var(--surface-ghost-btn-text);
+        font-weight: normal;
+        
+        &:hover {
+            text-decoration: underline;
+            color: var(--color-primary);
+        }
     }
 }
