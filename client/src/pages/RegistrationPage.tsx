@@ -7,7 +7,6 @@ import {
     CardTitle,
     CardDescription,
     CardAction,
-    CardContent,
 } from "@/shared/ui/card";
 
 import RegistrationForm from "@/features/auth/ui/RegistrationForm";
@@ -33,9 +32,7 @@ export default function RegistrationPage() {
                 </CardAction>
             </CardHeader>
 
-            <CardContent>
-                <RegistrationForm />
-            </CardContent>
+            <RegistrationForm />
 
         </Card>
     )

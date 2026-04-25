@@ -6,6 +6,8 @@
     --destructive-foreground: #fff;
     --destructive-text: #ff3131;
 
+    --radius: 1rem;
+
     --accent-gradient: linear-gradient(135deg, #FB4EB3 0%, #A855F7 50%, #60A5FA 100%);
 }
 

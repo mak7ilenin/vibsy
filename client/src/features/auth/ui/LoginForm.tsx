@@ -33,6 +33,7 @@ export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
     } = form;
 
     async function onSubmit(data: LoginFormValues) {
+        console.log(data);
         onSubmittingChange?.(true);
 
         try {
@@ -120,7 +121,7 @@ export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
                 </DialogClose>
             </p>
 
-            <DialogFooter className="border-accent-foreground/15 bg-transparent">
+            <DialogFooter>
                 <DialogClose asChild>
                     <Button disabled={isSubmitting} type="button" variant="secondary">
                         Cancel

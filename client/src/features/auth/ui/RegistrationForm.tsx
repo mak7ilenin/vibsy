@@ -1,7 +1,161 @@
-export default function RegistrationForm() {
-    return (
-        <form>
+import * as React from 'react';
+import { useForm, Controller } from "react-hook-form";
+import * as z from 'zod';
+import { zodResolver } from "@hookform/resolvers/zod";
 
-        </form>
-    )
+import {
+    Field,
+    FieldError,
+    FieldGroup,
+    FieldLabel,
+} from "@/shared/ui/field";
+import {
+    CardContent,
+    CardFooter
+} from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
+import { Input } from "@/shared/ui/input";
+import { toast } from 'sonner';
+import { Spinner } from '@/shared/ui/spinner';
+
+import {
+    registrationSchema,
+    type RegistrationFormValues
+} from "../model/registration-schema";
+
+export default function RegistrationForm() {
+    const form = useForm<z.infer<typeof registrationSchema>>({
+        resolver: zodResolver(registrationSchema),
+        defaultValues: {
+            email: '',
+            password: '',
+            confirmPassword: '',
+        },
+        mode: 'onSubmit',
+    });
+
+    const {
+        control,
+        handleSubmit,
+        reset,
+        formState: { isSubmitting, errors },
+        setError
+    } = form;
+
+    function onSubmit(data: RegistrationFormValues) {
+        console.log(data);
+
+        toast.success("You have registered successfully!")
+    }
+
+    return (
+        <>
+            <CardContent>
+                <form noValidate id='registration-form' onSubmit={handleSubmit(onSubmit)}>
+                    <FieldGroup>
+                        <Controller
+                            name='email'
+                            control={control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid}>
+                                    <FieldLabel htmlFor='registrationEmail'>
+                                        Email
+                                    </FieldLabel>
+
+                                    <Input
+                                        {...field}
+                                        id='registrationEmail'
+                                        aria-invalid={fieldState.invalid}
+                                        placeholder='joe@gmail.com'
+                                        autoComplete='email'
+                                        disabled={isSubmitting}
+                                    />
+
+                                    {fieldState.invalid && (
+                                        <FieldError errors={[fieldState.error]} />
+                                    )}
+                                </Field>
+                            )}
+                        />
+
+                        <Controller
+                            name='password'
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid}>
+                                    <FieldLabel htmlFor='registrationPassword'>
+                                        Password
+                                    </FieldLabel>
+
+                                    <Input
+                                        {...field}
+                                        id='registrationPassword'
+                                        aria-invalid={fieldState.invalid}
+                                        placeholder='Enter password'
+                                        autoComplete='new-password'
+                                        disabled={isSubmitting}
+                                    />
+
+                                    {fieldState.invalid && (
+                                        <FieldError errors={[fieldState.error]} />
+                                    )}
+                                </Field>
+                            )}
+                        />
+
+                        <Controller
+                            name='confirmPassword'
+                            control={form.control}
+                            render={({ field, fieldState }) => (
+                                <Field data-invalid={fieldState.invalid}>
+                                    <FieldLabel htmlFor='registrationConfirmPassword'>
+                                        Confirm Password
+                                    </FieldLabel>
+
+                                    <Input
+                                        {...field}
+                                        id='registrationConfirmPassword'
+                                        aria-invalid={fieldState.invalid}
+                                        placeholder='Confirm password'
+                                        autoComplete='current-password'
+                                        disabled={isSubmitting}
+                                    />
+
+                                    {fieldState.invalid && (
+                                        <FieldError errors={[fieldState.error]} />
+                                    )}
+                                </Field>
+                            )}
+                        />
+                    </FieldGroup>
+                </form>
+            </CardContent>
+
+            <CardFooter>
+                <Field className='justify-end flex-col-reverse xs:flex-row' orientation='horizontal'>
+                    <Button
+                        size='md'
+                        type='button'
+                        variant='secondary'
+                        className='w-full xs:w-auto'
+                        disabled={isSubmitting}
+                        onClick={() => reset}
+                    >
+                        Reset
+                    </Button>
+
+                    <Button
+                        size='md'
+                        type='submit'
+                        variant='primary'
+                        className='w-full xs:w-auto'
+                        form='registration-form'
+                    >
+                        {isSubmitting && <Spinner />}
+                        {isSubmitting ? 'Signing up..' : 'Sign up'}
+                    </Button>
+                </Field>
+            </CardFooter>
+        </>
+    );
 }

@@ -36,7 +36,7 @@ export default function LoginDialog({ isOpen, onOpenChange }: LoginDialogProps) 
                 onEscapeKeyDown={preventCloseWhileLocked}
             >
                 <DialogHeader>
-                    <DialogTitle className="text-xl font-bold">Welcome back</DialogTitle>
+                    <DialogTitle>Welcome back</DialogTitle>
                     <DialogDescription>
                         Enter your email and password to continue.
                     </DialogDescription>
