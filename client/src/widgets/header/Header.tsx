@@ -1,7 +1,7 @@
 import ThemeToggle from "@/widgets/header/ui/ThemeToggle";
 import LogoIcon from "@/widgets/header/ui/LogoIcon";
-import LoginButton from "@/features/auth/ui/LoginButton";
-import ProfileButton from "@/features/profile/ui/ProfileButton";
+import LoginButton from "@/widgets/header/ui/LoginButton";
+import ProfileButton from "@/widgets/header/ui/ProfileButton";
 
 export default function Header() {
     const isAuth = false;

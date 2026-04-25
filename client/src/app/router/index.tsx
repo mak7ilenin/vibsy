@@ -1,9 +1,11 @@
 import { createBrowserRouter } from "react-router";
 
-import RootLayout from "@/widgets/layouts/RootLayout";
+import RootLayout from "@/app/layouts/RootLayout";
+import AppLayout from "@/app/layouts/AppLayout";
+
 import WelcomePage from "@/pages/WelcomePage";
 import RegistrationPage from "@/pages/RegistrationPage";
-import AppLayout from "@/widgets/layouts/AppLayout";
+import OnboardingPage from "@/pages/OnboardingPage";
 
 export const router = createBrowserRouter([
     {
@@ -16,7 +18,8 @@ export const router = createBrowserRouter([
             {
                 element: <RootLayout />,
                 children: [
-                    { path: '/sign-up', element: <RegistrationPage /> }
+                    { path: '/sign-up', element: <RegistrationPage /> },
+                    { path: '/onboarding', element: <OnboardingPage /> },
                 ]
             }
         ]

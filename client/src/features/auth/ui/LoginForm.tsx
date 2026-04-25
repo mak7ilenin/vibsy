@@ -7,13 +7,10 @@ import { Field, FieldGroup, FieldLabel, FieldError } from "@/shared/ui/field";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
-
-import { loginSchema, type LoginFormValues } from "@/features/auth/model/login-schema";
 import { cn } from "@/shared/lib/utils";
 
-type LoginFormProps = {
-    onSubmittingChange?: (value: boolean) => void;
-};
+import { loginSchema } from "@/features/auth/model/schemas";
+import type { LoginFormValues, LoginFormProps } from '@/features/auth/model/types';
 
 export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
     const form = useForm<LoginFormValues>({

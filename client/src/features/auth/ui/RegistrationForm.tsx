@@ -1,7 +1,7 @@
-import * as React from 'react';
 import { useForm, Controller } from "react-hook-form";
-import * as z from 'zod';
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as z from 'zod';
 
 import {
     Field,
@@ -18,12 +18,13 @@ import { Input } from "@/shared/ui/input";
 import { toast } from 'sonner';
 import { Spinner } from '@/shared/ui/spinner';
 
-import {
-    registrationSchema,
-    type RegistrationFormValues
-} from "../model/registration-schema";
+import { registrationSchema } from "@/features/auth/model/schemas";
+import type { RegistrationFormValues } from '@/features/auth/model/types';
+
 
 export default function RegistrationForm() {
+    const navigate = useNavigate();
+
     const form = useForm<z.infer<typeof registrationSchema>>({
         resolver: zodResolver(registrationSchema),
         defaultValues: {
@@ -38,14 +39,13 @@ export default function RegistrationForm() {
         control,
         handleSubmit,
         reset,
-        formState: { isSubmitting, errors },
-        setError
+        formState: { isSubmitting },
     } = form;
 
     function onSubmit(data: RegistrationFormValues) {
         console.log(data);
-
-        toast.success("You have registered successfully!")
+        toast.success("You have registered successfully!");
+        navigate('/onboarding');
     }
 
     return (
@@ -90,6 +90,7 @@ export default function RegistrationForm() {
                                     <Input
                                         {...field}
                                         id='registrationPassword'
+                                        type="password"
                                         aria-invalid={fieldState.invalid}
                                         placeholder='Enter password'
                                         autoComplete='new-password'
@@ -115,6 +116,7 @@ export default function RegistrationForm() {
                                     <Input
                                         {...field}
                                         id='registrationConfirmPassword'
+                                        type="password"
                                         aria-invalid={fieldState.invalid}
                                         placeholder='Confirm password'
                                         autoComplete='current-password'
@@ -139,7 +141,7 @@ export default function RegistrationForm() {
                         variant='secondary'
                         className='w-full xs:w-auto'
                         disabled={isSubmitting}
-                        onClick={() => reset}
+                        onClick={() => reset()}
                     >
                         Reset
                     </Button>
