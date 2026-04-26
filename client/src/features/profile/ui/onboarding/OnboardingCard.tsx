@@ -18,7 +18,7 @@ export default function OnboardingCard({
     progress,
     title,
     description,
-    content,
+    children,
     footer,
 }: OnboardingCardProps) {
     return (
@@ -28,9 +28,7 @@ export default function OnboardingCard({
                     {title}
                 </CardTitle>
 
-                {description && (
-                    <CardDescription>{description}</CardDescription>
-                )}
+                {description && <CardDescription>{description}</CardDescription>}
 
                 <CardAction>
                     <Badge variant='secondary' className="text-sm">
@@ -41,7 +39,7 @@ export default function OnboardingCard({
 
             </CardHeader>
 
-            <CardContent>{content}</CardContent>
+            <CardContent>{children}</CardContent>
 
             <CardFooter className="justify-end flex-col-reverse xs:flex-row">
                 {footer}

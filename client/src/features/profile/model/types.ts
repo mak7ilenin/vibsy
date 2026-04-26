@@ -1,13 +1,17 @@
 import * as z from 'zod';
 import { onboardingSchema } from './schemas';
+import type {
+    UseFormReturn,
+    ControllerRenderProps
+} from 'react-hook-form';
 
 export type OnboardingCardProps = {
-    step: number,
-    maxSteps: number,
-    progress: number,
+    step: number;
+    maxSteps: number;
+    progress: number;
     title: string;
     description?: string;
-    content: React.ReactNode;
+    children: React.ReactNode;
     footer: React.ReactNode;
 
     /* Props for stepper
@@ -19,3 +23,17 @@ export type OnboardingCardProps = {
 }
 
 export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
+
+export type OnboardingStepProps = {
+    form: UseFormReturn<OnboardingFormValues>;
+}
+
+export type LocationControllerProps = {
+    field: ControllerRenderProps<OnboardingFormValues, 'location'>;
+}
+
+export type Location = {
+    name: string;
+    latitude: number;
+    longitude: number;
+}

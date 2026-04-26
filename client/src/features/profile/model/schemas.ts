@@ -15,18 +15,25 @@ export const onboardingSchema = z.object({
         }, {
             message: "You must be at least 18 years old",
         }),
-    location: z.string().min(1, "Location is required"),
-
+    location: z.object(
+        {
+            name: z.string().min(1),
+            latitude: z.number(),
+            longitude: z.number(),
+        },
+        { error: "Location is required", }
+    ),
+    // ---
     lookingFor: z.enum(["male", "female", "both"]),
     lookingForAgeMin: z.number().min(18),
     lookingForAgeMax: z.number().min(18),
     relationshipType: z.enum(["friendship", "dating", "long_term", "casual"]),
-
+    // ---
     smoking: z.enum(["yes", "no", "sometimes"]),
     drinking: z.enum(["yes", "no", "occasionally"]),
     activityLevel: z.enum(["low", "moderate", "high"]),
     sleepSchedule: z.enum(["early_bird", "night_owl", "flexible"]),
-
+    // ---
     vibe: z.enum([
         "locked_in",
         "romantic",
@@ -36,7 +43,7 @@ export const onboardingSchema = z.object({
         "nerd",
     ]),
     cortisol: z.enum(["low", "medium", "high"]).optional(),
-
+    // ---
     aboutMe: z.string().optional(),
     pictureUrl: z.string().optional(),
     conversationHook: z.string().optional(),

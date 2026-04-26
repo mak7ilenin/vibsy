@@ -1,34 +1,60 @@
 import BasicInfoStep from "./steps/BasicInfoStep";
+import FinalStep from "./steps/FinalStep";
+import LifestyleStep from "./steps/LifestyleStep";
+import PreferencesStep from "./steps/PreferencesStep";
+import VibeStep from "./steps/VibeStep";
 
 export const onboardingSteps = [
     {
         title: "Basic info",
-        description: "Tell us a little about yourself.",
+        description: "Tell us who you are.",
         component: BasicInfoStep,
-        fields: []
+        fields: [
+            'firstName',
+            'lastName',
+            'birthDate',
+            'location',
+        ] as const,
     },
     {
-        title: "Location",
-        description: "Help us find people nearby.",
-        component: BasicInfoStep,
-        fields: []
+        title: "Match preferences",
+        description: "Tell us who you're looking for.",
+        component: PreferencesStep,
+        fields: [
+            'lookingFor',
+            'lookingForAgeMin',
+            'lookingForAgeMax',
+            'relationshipType',
+        ] as const,
     },
     {
-        title: "Preferences",
-        description: "Choose who you want to meet.",
-        component: BasicInfoStep,
-        fields: []
+        title: "Lifestyle",
+        description: "Share a bit about your daily habits.",
+        component: LifestyleStep,
+        fields: [
+            'smoking',
+            'drinking',
+            'activityLevel',
+            'sleepSchedule',
+        ] as const,
     },
     {
-        title: "Preferences",
-        description: "Choose who you want to meet.",
-        component: BasicInfoStep,
-        fields: []
+        title: "Your vibe",
+        description: "Show your personality and stand out.",
+        component: VibeStep,
+        fields: [
+            'vibe',
+            'cortisol',
+        ] as const,
     },
     {
-        title: "Preferences",
-        description: "Choose who you want to meet.",
-        component: BasicInfoStep,
-        fields: []
+        title: "Final touches",
+        description: "Add a bit more about yourself to stand out.",
+        component: FinalStep,
+        fields: [
+            'aboutMe',
+            'pictureUrl',
+            'conversationHook',
+        ] as const,
     },
 ];

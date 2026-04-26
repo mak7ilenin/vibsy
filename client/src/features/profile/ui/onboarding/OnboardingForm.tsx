@@ -19,19 +19,6 @@ export default function OnboardingForm() {
     const isFirstStep = step === 0;
     const isLastStep = step === onboardingSteps.length - 1;
 
-    const form = useForm<OnboardingFormValues>({
-        resolver: zodResolver(onboardingSchema),
-        defaultValues: {
-            firstName: "",
-            birthDate: undefined,
-            location: "",
-            lookingForAgeMin: 18,
-            lookingForAgeMax: 35,
-        },
-    });
-
-    const {handleSubmit} = form;
-
     function handleBack() {
         setStep((prev) => Math.max(prev - 1, 0));
     }
@@ -43,19 +30,30 @@ export default function OnboardingForm() {
         setStep(step + 1);
     }
 
+    const form = useForm<OnboardingFormValues>({
+        resolver: zodResolver(onboardingSchema),
+        defaultValues: {
+            firstName: '',
+            lastName: '',
+            birthDate: undefined,
+            location: undefined,
+            lookingForAgeMin: 18,
+            lookingForAgeMax: 35,
+        },
+    });
+
     function onSubmit(data: OnboardingFormValues) {
         console.log(data);
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={form.handleSubmit(onSubmit)}>
             <OnboardingCard
                 step={step + 1}
                 maxSteps={onboardingSteps.length}
                 progress={progress}
                 title={currentStep.title}
                 description={currentStep.description}
-                content={<StepComponent />}
                 footer={
                     <>
                         {!isFirstStep && (
@@ -89,7 +87,9 @@ export default function OnboardingForm() {
                         )}
                     </>
                 }
-            />
+            >
+                <StepComponent form={form} />
+            </OnboardingCard>
         </form>
     );
 }
