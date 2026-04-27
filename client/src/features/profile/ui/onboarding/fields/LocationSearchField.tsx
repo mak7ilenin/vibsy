@@ -23,12 +23,15 @@ import { Spinner } from "@/shared/ui/spinner";
 
 import getLocation, { estonianCities } from "@/features/profile/api/location";
 import type {
+    LocationValue,
     OnboardingStepProps,
     LocationControllerProps,
 } from "@/features/profile/model/types";
 
 export default function LocationSearchField({ form }: OnboardingStepProps) {
-    const [locationText, setLocationText] = useState('');
+    const [locationText, setLocationText] = useState(
+        form.getValues('location.name') || ''
+    );
     const [loading, setLoading] = useState(false);
 
     async function getLocationData({ field }: LocationControllerProps) {
@@ -44,20 +47,23 @@ export default function LocationSearchField({ form }: OnboardingStepProps) {
         }
     }
 
-    function onChange(cityName: string | null, { field }: LocationControllerProps) {
+    function onChange(cityName: string | null) {
         if (!cityName) {
-            field.onChange(undefined);
-            setLocationText('');
+            form.setValue("location", null as LocationValue);
+            setLocationText("");
             return;
         }
 
-        const city = estonianCities.find(
-            (c) => c.name === cityName
-        );
+        const city = estonianCities.find((c) => c.name === cityName);
 
         if (!city) return;
 
-        field.onChange(city);
+        form.setValue("location", city, {
+            shouldValidate: true,
+            shouldDirty: true,
+            shouldTouch: true,
+        });
+
         setLocationText(city.name);
     }
 
@@ -72,7 +78,7 @@ export default function LocationSearchField({ form }: OnboardingStepProps) {
                     <Combobox
                         items={estonianCities}
                         value={field.value?.name ?? ''}
-                        onValueChange={(cityName) => onChange(cityName, { field })}
+                        onValueChange={(cityName) => onChange(cityName)}
                     >
                         <ButtonGroup>
                             <ComboboxInput
@@ -93,7 +99,7 @@ export default function LocationSearchField({ form }: OnboardingStepProps) {
                                 disabled={loading}
                             >
                                 {loading ? <Spinner /> : (
-                                    <MapPin className="size-4 text-white" />
+                                    <MapPin strokeWidth={1.5} className="size-4.5 text-(--text-primary)" />
                                 )}
                             </Button>
                         </ButtonGroup>

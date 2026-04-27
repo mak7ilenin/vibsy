@@ -10,8 +10,8 @@ import { Input } from "@/shared/ui/input";
 
 import type { OnboardingStepProps } from "@/features/profile/model/types";
 
-import LocationSearchField from '../LocationSearchField';
-import BirthdateField from "../BirthdateField";
+import LocationSearchField from '../fields/LocationSearchField';
+import BirthdateField from "../fields/BirthdateField";
 
 export default function BasicInfoStep({ form }: OnboardingStepProps) {
     const { control } = form;

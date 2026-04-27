@@ -1,10 +1,10 @@
 import BasicInfoStep from "./steps/BasicInfoStep";
-import FinalStep from "./steps/FinalStep";
-import LifestyleStep from "./steps/LifestyleStep";
 import PreferencesStep from "./steps/PreferencesStep";
+import LifestyleStep from "./steps/LifestyleStep";
 import VibeStep from "./steps/VibeStep";
+import FinalStep from "./steps/FinalStep";
 
-export const onboardingSteps = [
+const onboardingSteps = [
     {
         title: "Basic info",
         description: "Tell us who you are.",
@@ -22,9 +22,8 @@ export const onboardingSteps = [
         component: PreferencesStep,
         fields: [
             'lookingFor',
-            'lookingForAgeMin',
-            'lookingForAgeMax',
             'relationshipType',
+            'lookingForAgeRange',
         ] as const,
     },
     {
@@ -58,3 +57,5 @@ export const onboardingSteps = [
         ] as const,
     },
 ];
+
+export default onboardingSteps;
