@@ -1,5 +1,17 @@
+import { type FieldPath } from "react-hook-form";
 import { Button } from "@/shared/ui/button";
-import type { OnboardingFooterProps } from "@/features/profile/model/types";
+
+import type {
+    OnboardingStepProps,
+    OnboardingFormValues
+} from "@/features/profile/model/types";
+
+type OnboardingFooterProps = OnboardingStepProps & {
+    step: number;
+    maxSteps: number;
+    setStep: React.Dispatch<React.SetStateAction<number>>;
+    fields: readonly FieldPath<OnboardingFormValues>[];
+};
 
 export default function OnboardingFooter({
     step,

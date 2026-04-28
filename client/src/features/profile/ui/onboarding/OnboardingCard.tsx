@@ -10,7 +10,22 @@ import {
 import { Badge } from "@/shared/ui/badge";
 import { Progress } from "@/shared/ui/progress";
 
-import type { OnboardingCardProps } from "@/features/profile/model/types";
+type OnboardingCardProps = {
+    step: number;
+    maxSteps: number;
+    progress: number;
+    title: string;
+    description?: string;
+    children: React.ReactNode;
+    footer: React.ReactNode;
+
+    /* Props for stepper
+        steps: typeof onboardingSteps;
+        currentStep: number;
+        maxReachedStep: number;
+        onStepClick: (step: number) => void;
+    */
+}
 
 export default function OnboardingCard({
     step,
@@ -22,7 +37,7 @@ export default function OnboardingCard({
     footer,
 }: OnboardingCardProps) {
     return (
-        <Card className="w-full max-w-sm mx-auto mt-10">
+        <Card>
             <CardHeader>
                 <CardTitle className="text-xl font-heading font-semibold">
                     {title}

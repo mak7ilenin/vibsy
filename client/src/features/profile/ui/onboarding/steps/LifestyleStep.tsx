@@ -19,7 +19,7 @@ import type { OnboardingStepProps } from '@/features/profile/model/types'
 export default function LifestyleStep({ form }: OnboardingStepProps) {
     return (
         <FieldGroup>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
                 <Controller
                     name="smoking"
                     control={form.control}
@@ -60,7 +60,7 @@ export default function LifestyleStep({ form }: OnboardingStepProps) {
                                 onValueChange={field.onChange}
                             >
                                 <SelectTrigger aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="Alcohol?" />
+                                    <SelectValue placeholder="How about alcohol?" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="no">🤮 Naahh..</SelectItem>

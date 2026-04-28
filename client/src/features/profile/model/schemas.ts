@@ -74,9 +74,15 @@ const onboardingSchema = z.object({
             'This field is required'
         ),
     // ---
-    aboutMe: z.string().optional(),
-    pictureUrl: z.string().optional(),
-    conversationHook: z.string().optional(),
+    avatarUrl: z.string().optional(),
+    aboutMe:
+        z.string()
+            .max(250, 'Keep it under 250 characters')
+            .optional(),
+    conversationHook:
+        z.string()
+            .max(130, 'Keep it under 130 characters')
+            .optional(),
 });
 
 export default onboardingSchema;

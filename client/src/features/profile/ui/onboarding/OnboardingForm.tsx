@@ -34,7 +34,10 @@ export default function OnboardingForm() {
     }
 
     return (
-        <form onSubmit={form.handleSubmit(onSubmit)}>
+        <form
+            className="w-full max-w-md"
+            onSubmit={form.handleSubmit(onSubmit)}
+        >
             <OnboardingCard
                 step={step + 1}
                 maxSteps={onboardingSteps.length}

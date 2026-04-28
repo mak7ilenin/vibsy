@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Controller } from "react-hook-form";
+import { Controller, type ControllerRenderProps } from "react-hook-form";
 import { MapPin } from "lucide-react";
 
 import {
@@ -22,11 +22,14 @@ import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
 import getLocation, { estonianCities } from "@/features/profile/api/location";
-import type {
-    LocationValue,
-    OnboardingStepProps,
-    LocationControllerProps,
-} from "@/features/profile/model/types";
+import type { OnboardingStepProps, OnboardingFormValues, } from "@/features/profile/model/types";
+
+
+type LocationControllerProps = {
+    field: ControllerRenderProps<OnboardingFormValues, 'location'>;
+}
+
+type LocationValue = OnboardingFormValues["location"];
 
 export default function LocationSearchField({ form }: OnboardingStepProps) {
     const [locationText, setLocationText] = useState(

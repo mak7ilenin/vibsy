@@ -30,11 +30,20 @@ export default function CortisolField({ form }: OnboardingStepProps) {
             control={form.control}
             render={({ field, fieldState }) => {
                 const value = cortisolToNumber[field.value ?? "medium"];
-                const colorClass =
-                    value === 1 ? "green-500"
+
+                const textColor =
+                    value === 1
+                        ? "text-green-500"
                         : value === 2
-                            ? "orange-500"
-                            : "red-500";
+                            ? "text-orange-500"
+                            : "text-red-500";
+
+                const sliderColorClasses =
+                    value === 1
+                        ? "**:data-[slot=slider-range]:bg-green-500 **:data-[slot=slider-thumb]:bg-green-500 text-green-500"
+                        : value === 2
+                            ? "**:data-[slot=slider-range]:bg-orange-500 **:data-[slot=slider-thumb]:bg-orange-500 text-orange-500"
+                            : "**:data-[slot=slider-range]:bg-red-500 **:data-[slot=slider-thumb]:bg-red-500 text-red-500";
 
                 return (
                     <Field className="gap-1" data-invalid={fieldState.invalid}>
@@ -55,11 +64,11 @@ export default function CortisolField({ form }: OnboardingStepProps) {
 
                                 "**:data-[slot=slider-range]:transition-colors",
                                 "**:data-[slot=slider-range]:duration-600",
-                                `**:data-[slot=slider-range]:bg-${colorClass}`,
 
                                 "**:data-[slot=slider-thumb]:transition-colors",
                                 "**:data-[slot=slider-thumb]:duration-600",
-                                `**:data-[slot=slider-thumb]:bg-${colorClass}`,
+
+                                sliderColorClasses
                             )}
                         />
 
@@ -67,7 +76,7 @@ export default function CortisolField({ form }: OnboardingStepProps) {
                             <span
                                 className={cn(
                                     "inline-block transition-colors duration-600",
-                                    `text-${colorClass}`,
+                                    textColor,
                                     value === 3 && "animate-shake"
                                 )}
                             >

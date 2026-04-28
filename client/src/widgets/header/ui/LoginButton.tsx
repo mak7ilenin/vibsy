@@ -9,10 +9,10 @@ export default function LoginButton() {
         <Button
             variant="primary"
             size="lg"
-            className="px-3.75 uppercase tracking-[0.1rem] sm:px-7"
+            className="px-3.75 uppercase tracking-[0.1rem] xs:px-7"
             onClick={openLogin}
         >
-            <span className="hidden sm:block">Sign in</span>
+            <span className="hidden xs:block">Sign in</span>
             <LogIn size={18} />
         </Button>
     )

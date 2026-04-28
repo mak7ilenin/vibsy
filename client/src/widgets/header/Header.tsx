@@ -7,8 +7,8 @@ export default function Header() {
     const isAuth = false;
 
     return (
-        <header className="flex justify-between h-38 gap-5">
-            <div className="relative max-w-40 min-w-23 flex place-items-center">
+        <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
+            <div className="relative w-32 sm:w-40 xl:w-48 flex place-items-center">
                 <LogoIcon />
             </div>
 

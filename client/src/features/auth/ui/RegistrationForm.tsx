@@ -1,7 +1,11 @@
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from 'zod';
+
+import { EyeOffIcon } from "lucide-react";
+import { EyeIcon } from "lucide-react";
 
 import {
     Field,
@@ -13,6 +17,12 @@ import {
     CardContent,
     CardFooter
 } from "@/shared/ui/card";
+import {
+    InputGroup,
+    InputGroupInput,
+    InputGroupAddon,
+} from "@/shared/ui/input-group";
+
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { toast } from 'sonner';
@@ -23,6 +33,9 @@ import type { RegistrationFormValues } from '@/features/auth/model/types';
 
 
 export default function RegistrationForm() {
+    const [pswVisibility, setPswVisibility] = useState(false);
+    const [pswConfVisibility, setPswConfVisibility] = useState(false);
+
     const navigate = useNavigate();
 
     const form = useForm<z.infer<typeof registrationSchema>>({
@@ -87,15 +100,24 @@ export default function RegistrationForm() {
                                         Password
                                     </FieldLabel>
 
-                                    <Input
-                                        {...field}
-                                        id='registrationPassword'
-                                        type="password"
-                                        aria-invalid={fieldState.invalid}
-                                        placeholder='Enter password'
-                                        autoComplete='new-password'
-                                        disabled={isSubmitting}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupInput
+                                            {...field}
+                                            id='registrationPassword'
+                                            type={pswVisibility ? 'text' : 'password'}
+                                            aria-invalid={fieldState.invalid}
+                                            placeholder='Enter password'
+                                            autoComplete='new-password'
+                                            disabled={isSubmitting}
+                                        />
+                                        <InputGroupAddon
+                                            align="inline-end"
+                                            className="cursor-pointer"
+                                            onClick={() => setPswVisibility(!pswVisibility)}
+                                        >
+                                            {pswVisibility ? <EyeIcon /> : <EyeOffIcon />}
+                                        </InputGroupAddon>
+                                    </InputGroup>
 
                                     {fieldState.invalid && (
                                         <FieldError errors={[fieldState.error]} />
@@ -113,15 +135,24 @@ export default function RegistrationForm() {
                                         Confirm Password
                                     </FieldLabel>
 
-                                    <Input
-                                        {...field}
-                                        id='registrationConfirmPassword'
-                                        type="password"
-                                        aria-invalid={fieldState.invalid}
-                                        placeholder='Confirm password'
-                                        autoComplete='current-password'
-                                        disabled={isSubmitting}
-                                    />
+                                    <InputGroup>
+                                        <InputGroupInput
+                                            {...field}
+                                            id='registrationConfirmPassword'
+                                            type={pswConfVisibility ? 'text' : 'password'}
+                                            aria-invalid={fieldState.invalid}
+                                            placeholder='Confirm password'
+                                            autoComplete='current-password'
+                                            disabled={isSubmitting}
+                                        />
+                                        <InputGroupAddon
+                                            align="inline-end"
+                                            className="cursor-pointer"
+                                            onClick={() => setPswConfVisibility(!pswConfVisibility)}
+                                        >
+                                            {pswConfVisibility ? <EyeIcon /> : <EyeOffIcon />}
+                                        </InputGroupAddon>
+                                    </InputGroup>
 
                                     {fieldState.invalid && (
                                         <FieldError errors={[fieldState.error]} />

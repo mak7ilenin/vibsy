@@ -54,7 +54,7 @@ function Slider({
           className="
             block size-4 rounded-full
             bg-primary
-            border-2 border-background
+            border-2 border-primary-foreground
             shadow-[0_0_10px_var(--primary)]
             transition
             hover:scale-110

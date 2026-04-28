@@ -12,7 +12,7 @@ import type { RegistrationCardProps } from "@/features/auth/model/types";
 
 export default function RegistrationCard({ openLogin }: RegistrationCardProps) {
     return (
-        <Card className="w-full max-w-sm mx-auto mt-10">
+        <Card className="w-full max-w-sm mx-auto">
             <CardHeader>
                 <CardTitle className="text-xl font-heading font-semibold">
                     Create your account

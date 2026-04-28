@@ -1,9 +1,14 @@
+import { useState } from "react";
 import { Link } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
+import { EyeOffIcon } from "lucide-react";
+import { EyeIcon } from "lucide-react";
+
 import { DialogClose, DialogFooter } from "@/shared/ui/dialog";
 import { Field, FieldGroup, FieldLabel, FieldError } from "@/shared/ui/field";
+import { InputGroup, InputGroupInput, InputGroupAddon, } from "@/shared/ui/input-group";
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
@@ -13,6 +18,8 @@ import { loginSchema } from "@/features/auth/model/schemas";
 import type { LoginFormValues, LoginFormProps } from '@/features/auth/model/types';
 
 export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
+    const [passwordVisibility, setPasswordVisibility] = useState(false);
+
     const form = useForm<LoginFormValues>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
@@ -86,15 +93,26 @@ export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
                             <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                            <Input
-                                {...field}
-                                id="login-password"
-                                type="password"
-                                placeholder="Enter password"
-                                autoComplete="current-password"
-                                aria-invalid={fieldState.invalid}
-                                disabled={isSubmitting}
-                            />
+
+                            <InputGroup>
+                                <InputGroupInput
+                                    {...field}
+                                    id="login-password"
+                                    type={passwordVisibility ? 'text' : 'password'}
+                                    placeholder="Enter password"
+                                    autoComplete="current-password"
+                                    aria-invalid={fieldState.invalid}
+                                    disabled={isSubmitting}
+                                />
+                                <InputGroupAddon
+                                    align="inline-end"
+                                    className="cursor-pointer"
+                                    onClick={() => setPasswordVisibility(!passwordVisibility)}
+                                >
+                                    {passwordVisibility ? <EyeIcon /> : <EyeOffIcon />}
+                                </InputGroupAddon>
+                            </InputGroup>
+
                             {fieldState.invalid && (
                                 <FieldError errors={[fieldState.error]} />
                             )}
