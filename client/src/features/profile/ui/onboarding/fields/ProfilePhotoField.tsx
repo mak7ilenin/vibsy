@@ -1,0 +1,144 @@
+import { useState } from "react";
+import { XIcon } from "lucide-react";
+
+import {
+    Item,
+    ItemMedia,
+    ItemContent,
+    ItemDescription,
+    ItemTitle,
+} from "@/shared/ui/item";
+import { Badge } from "@/shared/ui/badge";
+
+import type { OnboardingStepProps } from "@/features/profile/model/types";
+import { cn } from "@/shared/lib/utils";
+
+import FileInputField from "./FileInputField";
+import CropImageDialog from "@/features/profile/ui/CropImageDialog";
+
+type ProfilePhotoFieldProps = OnboardingStepProps;
+
+export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
+    const [isOpenDialog, setIsOpenDialog] = useState(false);
+    const [imageUrl, setImageUrl] = useState<string | null>(null);
+    const [preview, setPreview] = useState<string | null>(null);
+    const [croppedFile, setCroppedFile] = useState<File | null>(null);
+
+    function onUpload(file: File | null) {
+        if (!file) return;
+
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+
+        const url = URL.createObjectURL(file);
+
+        setImageUrl(url);
+        setIsOpenDialog(true);
+    }
+
+    function handleCropComplete(file: File, previewUrl: string) {
+        if (preview) URL.revokeObjectURL(preview);
+
+        setCroppedFile(file);
+        setPreview(previewUrl);
+        setIsOpenDialog(false);
+
+        // TODO: upload picture on server
+        form.setValue("pictureUrl", previewUrl);
+    }
+
+    function removePhoto() {
+        if (imageUrl) URL.revokeObjectURL(imageUrl);
+        if (preview) URL.revokeObjectURL(preview);
+
+        setImageUrl(null);
+        setPreview(null);
+        setCroppedFile(null);
+    }
+
+    return (
+        <>
+            {imageUrl && (
+                <CropImageDialog
+                    url={imageUrl}
+                    isOpen={isOpenDialog}
+                    onOpenChange={setIsOpenDialog}
+                    onComplete={handleCropComplete}
+                />
+            )}
+
+            <Item
+                variant="outline"
+                className="
+                    flex-col-reverse xs:flex-row
+                    items-center gap-4 rounded-lg
+                    bg-muted/20 p-4
+                "
+            >
+                <ItemMedia
+                    className={cn(
+                        'relative mx-auto xs:w-auto',
+                        !preview && 'w-full'
+                    )}
+                >
+                    {preview ? (
+                        <>
+                            <button
+                                type="button"
+                                onClick={() => setIsOpenDialog(true)}
+                                className="
+                                    group/preview relative mx-auto block
+                                    aspect-4/5 w-32 overflow-hidden rounded-lg
+                                    xs:w-24
+                                "
+                            >
+                                <img
+                                    src={preview}
+                                    alt="Profile picture"
+                                    className="size-full object-cover"
+                                />
+
+                                <span
+                                    className="
+                                        absolute inset-0 grid place-items-center
+                                        bg-black/35 text-xs font-medium text-white
+                                        opacity-0 transition group-hover/preview:opacity-100
+                                    "
+                                >
+                                    Edit
+                                </span>
+                            </button>
+
+                            <button
+                                type="button"
+                                onClick={removePhoto}
+                                className="
+                                    absolute right-0 top-0 grid size-5 place-items-center
+                                    ps-0.5 rounded-bl-lg bg-background/50 text-muted-foreground
+                                    transition hover:text-destructive hover:bg-background/90
+                                "
+                            >
+                                <XIcon size={15} />
+                            </button>
+                        </>
+                    ) : (
+                        <FileInputField onUpload={onUpload} />
+                    )}
+                </ItemMedia>
+
+                <ItemContent className="gap-2 items-center">
+                    <ItemTitle className="text-sm">
+                        {preview ? "Edit your photo" : "Upload your photo"}
+                    </ItemTitle>
+
+                    <ItemDescription className="max-w-52 text-center text-xs leading-relaxed">
+                        {preview
+                            ? "Click the image to adjust the crop, or remove it and choose another."
+                            : "Add a profile photo. PNG, JPG, or WEBP works best."}
+                    </ItemDescription>
+
+                    <Badge variant="secondary">{preview ? "Selected" : "Optional"}</Badge>
+                </ItemContent>
+            </Item>
+        </>
+    );
+}

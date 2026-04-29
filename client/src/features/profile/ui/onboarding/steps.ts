@@ -52,7 +52,7 @@ const onboardingSteps = [
         component: FinalStep,
         fields: [
             'aboutMe',
-            'avatarUrl',
+            'pictureUrl',
             'conversationHook',
         ] as const,
     },

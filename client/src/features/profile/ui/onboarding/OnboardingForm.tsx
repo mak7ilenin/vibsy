@@ -25,6 +25,7 @@ export default function OnboardingForm() {
             lookingFor: undefined,
             lookingForAgeRange: [18, 35],
             cortisol: 'medium',
+            pictureUrl: '',
         },
         mode: 'onChange',
     });

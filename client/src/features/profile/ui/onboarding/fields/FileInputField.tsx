@@ -4,13 +4,11 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { AnimatedDashedBorder } from "@/features/profile/ui/AnimatedDashedBorder";
 
-type AvatarFileInputProps = {
-    onChange?: (file: File | null) => void;
+type FileInputFieldProps = {
+    onUpload: (file: File | null) => void;
 };
 
-export function AvatarInputField({
-    onChange,
-}: AvatarFileInputProps) {
+export default function FileInputField({ onUpload }: FileInputFieldProps) {
     return (
         <Label
             htmlFor='onb-avatar'
@@ -31,7 +29,7 @@ export function AvatarInputField({
                 accept="image/*"
                 className="sr-only"
                 onChange={(e) => {
-                    onChange?.(e.target.files?.[0] ?? null);
+                    onUpload(e.target.files?.[0] ?? null);
                 }}
             />
         </Label>

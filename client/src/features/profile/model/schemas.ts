@@ -74,7 +74,7 @@ const onboardingSchema = z.object({
             'This field is required'
         ),
     // ---
-    avatarUrl: z.string().optional(),
+    pictureUrl: z.string().optional(),
     aboutMe:
         z.string()
             .max(250, 'Keep it under 250 characters')

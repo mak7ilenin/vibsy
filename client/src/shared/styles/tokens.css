@@ -82,7 +82,7 @@
     --text-secondary: rgba(24, 24, 27, 0.68);
 
     --surface-card: rgba(255, 255, 255, 0.82);
-    --surface-card-border: rgba(255, 255, 255, 0.65);
+    --surface-card-border: rgba(231, 231, 231, 0.65);
     --surface-card-shadow: var(--shadow-light-lg);
 
     --surface-input-border: rgba(124, 58, 237, 0.08);

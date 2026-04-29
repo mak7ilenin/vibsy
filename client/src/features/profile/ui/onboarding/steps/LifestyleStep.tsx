@@ -25,13 +25,13 @@ export default function LifestyleStep({ form }: OnboardingStepProps) {
                     control={form.control}
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel>Smoking</FieldLabel>
+                            <FieldLabel htmlFor="onb-smoking">Smoking</FieldLabel>
 
                             <Select
                                 value={field.value ?? ''}
                                 onValueChange={field.onChange}
                             >
-                                <SelectTrigger aria-invalid={fieldState.invalid}>
+                                <SelectTrigger id="onb-smoking" aria-invalid={fieldState.invalid}>
                                     <SelectValue placeholder="Do you smoke?" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -53,13 +53,13 @@ export default function LifestyleStep({ form }: OnboardingStepProps) {
                     control={form.control}
                     render={({ field, fieldState }) => (
                         <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel>Drinking</FieldLabel>
+                            <FieldLabel htmlFor="ong-drinking">Drinking</FieldLabel>
 
                             <Select
                                 value={field.value ?? ''}
                                 onValueChange={field.onChange}
                             >
-                                <SelectTrigger aria-invalid={fieldState.invalid}>
+                                <SelectTrigger id="ong-drinking" aria-invalid={fieldState.invalid}>
                                     <SelectValue placeholder="How about alcohol?" />
                                 </SelectTrigger>
                                 <SelectContent>
@@ -82,21 +82,19 @@ export default function LifestyleStep({ form }: OnboardingStepProps) {
                 control={form.control}
                 render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel>Activity</FieldLabel>
+                        <FieldLabel htmlFor="onb-activity">Activity</FieldLabel>
 
                         <Select
                             value={field.value ?? ''}
                             onValueChange={field.onChange}
                         >
-                            <SelectTrigger aria-invalid={fieldState.invalid}>
+                            <SelectTrigger id="onb-activity" aria-invalid={fieldState.invalid}>
                                 <SelectValue placeholder="How active are you?" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectContent>
-                                    <SelectItem value="low">🛋️ Mostly chill</SelectItem>
-                                    <SelectItem value="moderate">🚶‍♂️ Kinda active</SelectItem>
-                                    <SelectItem value="high">🏃 Always on the move</SelectItem>
-                                </SelectContent>
+                                <SelectItem value="low">🛋️ Mostly chill</SelectItem>
+                                <SelectItem value="moderate">🚶‍♂️ Kinda active</SelectItem>
+                                <SelectItem value="high">🏃 Always on the move</SelectItem>
                             </SelectContent>
                         </Select>
 
@@ -112,21 +110,19 @@ export default function LifestyleStep({ form }: OnboardingStepProps) {
                 control={form.control}
                 render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel>Sleep habits</FieldLabel>
+                        <FieldLabel htmlFor="onb-sleepSchedule">Sleep habits</FieldLabel>
 
                         <Select
                             value={field.value ?? ''}
                             onValueChange={field.onChange}
                         >
-                            <SelectTrigger aria-invalid={fieldState.invalid}>
+                            <SelectTrigger id="onb-sleepSchedule" aria-invalid={fieldState.invalid}>
                                 <SelectValue placeholder="When are you usually up?" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectContent>
-                                    <SelectItem value="early_bird">🌅 Up with the sun</SelectItem>
-                                    <SelectItem value="night_owl">🌙 I live at night</SelectItem>
-                                    <SelectItem value="flexible">🔄 Sleep is optional</SelectItem>
-                                </SelectContent>
+                                <SelectItem value="early_bird">🌅 Up with the sun</SelectItem>
+                                <SelectItem value="night_owl">🌙 I live at night</SelectItem>
+                                <SelectItem value="flexible">🔄 Sleep is optional</SelectItem>
                             </SelectContent>
                         </Select>
 

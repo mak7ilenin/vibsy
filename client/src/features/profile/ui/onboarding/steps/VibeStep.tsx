@@ -25,13 +25,13 @@ export default function VibeStep({ form }: OnboardingStepProps) {
                 control={form.control}
                 render={({ field, fieldState }) => (
                     <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel>Vibe</FieldLabel>
+                        <FieldLabel htmlFor="onb-vibe">Vibe</FieldLabel>
 
                         <Select
                             value={field.value ?? ''}
                             onValueChange={field.onChange}
                         >
-                            <SelectTrigger aria-invalid={fieldState.invalid}>
+                            <SelectTrigger id="onb-vibe" aria-invalid={fieldState.invalid}>
                                 <SelectValue placeholder="What's your vibe" />
                             </SelectTrigger>
 
