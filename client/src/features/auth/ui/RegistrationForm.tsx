@@ -28,6 +28,7 @@ import { Input } from "@/shared/ui/input";
 import { toast } from 'sonner';
 import { Spinner } from '@/shared/ui/spinner';
 
+import { register } from "../api";
 import { registrationSchema } from "@/features/auth/model/schemas";
 import type { RegistrationFormValues } from '@/features/auth/model/types';
 
@@ -52,19 +53,36 @@ export default function RegistrationForm() {
         control,
         handleSubmit,
         reset,
-        formState: { isSubmitting },
+        setError,
+        formState: { isSubmitting, errors },
     } = form;
 
-    function onSubmit(data: RegistrationFormValues) {
-        console.log(data);
-        toast.success("You have registered successfully!");
-        navigate('/onboarding');
+    async function onSubmit(data: RegistrationFormValues) {
+        try {
+            await register({
+                email: data.email,
+                password: data.password,
+            });
+
+            toast.success("You have registered successfully!");
+            navigate("/onboarding");
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Registration failed";
+            setError('root', { message });
+        }
     }
 
     return (
         <>
             <CardContent>
                 <form noValidate id='registration-form' onSubmit={handleSubmit(onSubmit)}>
+
+                    {errors.root?.message && (
+                        <div className="mb-4! rounded-md border border-destructive/25 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+                            {errors.root.message}
+                        </div>
+                    )}
+
                     <FieldGroup>
                         <Controller
                             name='email'
@@ -142,7 +160,7 @@ export default function RegistrationForm() {
                                             type={pswConfVisibility ? 'text' : 'password'}
                                             aria-invalid={fieldState.invalid}
                                             placeholder='Confirm password'
-                                            autoComplete='current-password'
+                                            autoComplete='new-password'
                                             disabled={isSubmitting}
                                         />
                                         <InputGroupAddon

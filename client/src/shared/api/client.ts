@@ -1,20 +1,22 @@
 import { handleError } from '@/shared/api/errors';
 
-type ApiOptions = RequestInit & {
+const API_ENDPOINT = import.meta.env.VITE_API_URL ?? "http://localhost:8080";
+
+type ApiOptions = Omit<RequestInit, "body"> & {
     bodyJson?: unknown;
 };
 
 export async function api<T>(url: string, options: ApiOptions = {}): Promise<T> {
     const { headers, bodyJson, ...rest } = options;
 
-    const res = await fetch(url, {
+    const res = await fetch(`${API_ENDPOINT}${url}`, {
         ...rest,
         headers: {
-            'Content-Type': 'application/json',
+            ...(bodyJson ? { "Content-Type": "application/json" } : {}),
             ...headers,
         },
-        body: bodyJson ? JSON.stringify(bodyJson) : rest.body,
-        credentials: 'include',
+        body: bodyJson ? JSON.stringify(bodyJson) : undefined,
+        credentials: "include",
     });
 
     if (!res.ok) {
@@ -25,5 +27,5 @@ export async function api<T>(url: string, options: ApiOptions = {}): Promise<T> 
         return undefined as T;
     }
 
-    return res.json() as Promise<T>;
+    return res.json();
 }

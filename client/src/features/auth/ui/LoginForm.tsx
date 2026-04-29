@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Controller, useForm } from "react-hook-form";
 
@@ -12,13 +12,16 @@ import { InputGroup, InputGroupInput, InputGroupAddon, } from "@/shared/ui/input
 import { Input } from "@/shared/ui/input";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
+import { toast } from 'sonner';
 import { cn } from "@/shared/lib/utils";
 
+import { login } from "../api";
 import { loginSchema } from "@/features/auth/model/schemas";
 import type { LoginFormValues, LoginFormProps } from '@/features/auth/model/types';
 
 export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
     const [passwordVisibility, setPasswordVisibility] = useState(false);
+    const navigate = useNavigate();
 
     const form = useForm<LoginFormValues>({
         resolver: zodResolver(loginSchema),
@@ -37,19 +40,21 @@ export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
     } = form;
 
     async function onSubmit(data: LoginFormValues) {
-        console.log(data);
         onSubmittingChange?.(true);
 
         try {
-            // TODO: add api request
-            await new Promise((r) => setTimeout(r, 2000));
-            setError("root", {
-                message: "Something went wrong. Please try again.",
+            const res = await login({
+                email: data.email,
+                password: data.password,
             });
-        } catch {
-            setError("root", {
-                message: "Something went wrong. Please try again.",
-            });
+
+            console.log(res);
+
+            toast.success("You have logged in successfully!");
+            navigate("/");
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Login failed";
+            setError('root', { message });
         } finally {
             onSubmittingChange?.(false);
         }
