@@ -20,18 +20,6 @@ export default function VibeStep({ form }: OnboardingStepProps) {
                 form={form}
                 name="vibe"
                 label="Vibe"
-                placeholder="How about alcohol?"
-                items={[
-                    { value: "no", label: "🤮 Naahh.." },
-                    { value: "yes", label: "🍺 Hell yeah!" },
-                    { value: "occasionally", label: "🤏 Occasionally" },
-                ]}
-            />
-
-            <SelectField
-                form={form}
-                name="vibe"
-                label="Vibe"
                 placeholder="What's your vibe"
                 items={[
                     { value: "locked_in", label: "🐐 Locked in" },
