@@ -12,7 +12,10 @@ class TestcontainersConfiguration {
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse("postgres:latest"));
+        DockerImageName imageName = DockerImageName.parse("postgis/postgis:16-3.4")
+                .asCompatibleSubstituteFor("postgres");
+
+        return new PostgreSQLContainer(imageName);
     }
 
 }
