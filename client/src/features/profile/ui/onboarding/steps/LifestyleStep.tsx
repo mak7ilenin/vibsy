@@ -1,136 +1,58 @@
-import { Controller } from "react-hook-form";
-
-import {
-    Field,
-    FieldGroup,
-    FieldLabel,
-    FieldError,
-} from "@/shared/ui/field";
-import {
-    Select,
-    SelectContent,
-    SelectTrigger,
-    SelectValue,
-    SelectItem,
-} from "@/shared/ui/select";
-
+import SelectField from "../fields/SelectField";
+import { FieldGroup } from "@/shared/ui/field";
 import type { OnboardingStepProps } from '@/features/profile/model/types'
 
 export default function LifestyleStep({ form }: OnboardingStepProps) {
     return (
         <FieldGroup>
             <div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
-                <Controller
+                <SelectField
+                    form={form}
                     name="smoking"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="onb-smoking">Smoking</FieldLabel>
-
-                            <Select
-                                value={field.value ?? ''}
-                                onValueChange={field.onChange}
-                            >
-                                <SelectTrigger id="onb-smoking" aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="Do you smoke?" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="no">🚭 Hell nah</SelectItem>
-                                    <SelectItem value="yes">🚬 Yep</SelectItem>
-                                    <SelectItem value="sometimes">🤫 Sometimes</SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            {fieldState.error && (
-                                <FieldError errors={[fieldState.error]} />
-                            )}
-                        </Field>
-                    )}
+                    label="Smoking"
+                    placeholder="Do you smoke?"
+                    items={[
+                        { value: "no", label: "🚭 Hell nah" },
+                        { value: "yes", label: "🚬 Yep" },
+                        { value: "sometimes", label: "🤫 Sometimes" },
+                    ]}
                 />
 
-                <Controller
+                <SelectField
+                    form={form}
                     name="drinking"
-                    control={form.control}
-                    render={({ field, fieldState }) => (
-                        <Field data-invalid={fieldState.invalid}>
-                            <FieldLabel htmlFor="ong-drinking">Drinking</FieldLabel>
-
-                            <Select
-                                value={field.value ?? ''}
-                                onValueChange={field.onChange}
-                            >
-                                <SelectTrigger id="ong-drinking" aria-invalid={fieldState.invalid}>
-                                    <SelectValue placeholder="How about alcohol?" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="no">🤮 Naahh..</SelectItem>
-                                    <SelectItem value="yes">🍺 Hell yeah!</SelectItem>
-                                    <SelectItem value="occasionally">🤏 Occasionally</SelectItem>
-                                </SelectContent>
-                            </Select>
-
-                            {fieldState.error && (
-                                <FieldError errors={[fieldState.error]} />
-                            )}
-                        </Field>
-                    )}
+                    label="Drinking"
+                    placeholder="How about alcohol?"
+                    items={[
+                        { value: "no", label: "🤮 Naahh.." },
+                        { value: "yes", label: "🍺 Hell yeah!" },
+                        { value: "occasionally", label: "🤏 Occasionally" },
+                    ]}
                 />
             </div>
 
-            <Controller
+            <SelectField
+                form={form}
                 name="activityLevel"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="onb-activity">Activity</FieldLabel>
-
-                        <Select
-                            value={field.value ?? ''}
-                            onValueChange={field.onChange}
-                        >
-                            <SelectTrigger id="onb-activity" aria-invalid={fieldState.invalid}>
-                                <SelectValue placeholder="How active are you?" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="low">🛋️ Mostly chill</SelectItem>
-                                <SelectItem value="moderate">🚶‍♂️ Kinda active</SelectItem>
-                                <SelectItem value="high">🏃 Always on the move</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                        )}
-                    </Field>
-                )}
+                label="Activity"
+                placeholder="How active are you?"
+                items={[
+                    { value: "low", label: "🛋️ Mostly chill" },
+                    { value: "moderate", label: "🚶‍♂️ Kinda active" },
+                    { value: "high", label: "🏃 Always on the move" },
+                ]}
             />
 
-            <Controller
+            <SelectField
+                form={form}
                 name="sleepSchedule"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="onb-sleepSchedule">Sleep habits</FieldLabel>
-
-                        <Select
-                            value={field.value ?? ''}
-                            onValueChange={field.onChange}
-                        >
-                            <SelectTrigger id="onb-sleepSchedule" aria-invalid={fieldState.invalid}>
-                                <SelectValue placeholder="When are you usually up?" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="early_bird">🌅 Up with the sun</SelectItem>
-                                <SelectItem value="night_owl">🌙 I live at night</SelectItem>
-                                <SelectItem value="flexible">🔄 Sleep is optional</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                        )}
-                    </Field>
-                )}
+                label="Sleep habits"
+                placeholder="When are you usually up?"
+                items={[
+                    { value: "early_bird", label: "🌅 Up with the sun" },
+                    { value: "night_owl", label: "🌙 I live at night" },
+                    { value: "flexible", label: "🔄 Sleep is optional" },
+                ]}
             />
         </FieldGroup>
     )

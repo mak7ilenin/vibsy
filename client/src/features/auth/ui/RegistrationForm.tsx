@@ -1,42 +1,30 @@
 import { useState } from "react";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, Controller, type UseFormReturn } from "react-hook-form";
 import { useNavigate } from "react-router";
+import { EyeOffIcon, EyeIcon } from "lucide-react";
+import { toast } from 'sonner';
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from 'zod';
 
-import { EyeOffIcon } from "lucide-react";
-import { EyeIcon } from "lucide-react";
-
-import {
-    Field,
-    FieldError,
-    FieldGroup,
-    FieldLabel,
-} from "@/shared/ui/field";
-import {
-    CardContent,
-    CardFooter
-} from "@/shared/ui/card";
-import {
-    InputGroup,
-    InputGroupInput,
-    InputGroupAddon,
-} from "@/shared/ui/input-group";
-
+import { CardContent, CardFooter } from "@/shared/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel, } from "@/shared/ui/field";
+import { InputGroup, InputGroupInput, InputGroupAddon, } from "@/shared/ui/input-group";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
-import { toast } from 'sonner';
 import { Spinner } from '@/shared/ui/spinner';
 
 import { register } from "../api";
 import { registrationSchema } from "@/features/auth/model/schemas";
-import type { RegistrationFormValues } from '@/features/auth/model/types';
 
+type RegistrationFormValues = z.infer<typeof registrationSchema>;
+type RegistrationFormHook = { form: UseFormReturn<RegistrationFormValues> }
+type PasswordFieldProps = RegistrationFormHook & {
+    name: 'password' | 'confirmPassword';
+    placeholder: string;
+    label: string;
+}
 
 export default function RegistrationForm() {
-    const [pswVisibility, setPswVisibility] = useState(false);
-    const [pswConfVisibility, setPswConfVisibility] = useState(false);
-
     const navigate = useNavigate();
 
     const form = useForm<z.infer<typeof registrationSchema>>({
@@ -50,7 +38,6 @@ export default function RegistrationForm() {
     });
 
     const {
-        control,
         handleSubmit,
         reset,
         setError,
@@ -76,7 +63,6 @@ export default function RegistrationForm() {
         <>
             <CardContent>
                 <form noValidate id='registration-form' onSubmit={handleSubmit(onSubmit)}>
-
                     {errors.root?.message && (
                         <div className="mb-4! rounded-md border border-destructive/25 bg-destructive/5 px-3 py-2 text-sm text-destructive">
                             {errors.root.message}
@@ -84,99 +70,18 @@ export default function RegistrationForm() {
                     )}
 
                     <FieldGroup>
-                        <Controller
-                            name='email'
-                            control={control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='registrationEmail'>
-                                        Email
-                                    </FieldLabel>
-
-                                    <Input
-                                        {...field}
-                                        id='registrationEmail'
-                                        aria-invalid={fieldState.invalid}
-                                        placeholder='joe@gmail.com'
-                                        autoComplete='email'
-                                        disabled={isSubmitting}
-                                    />
-
-                                    {fieldState.invalid && (
-                                        <FieldError errors={[fieldState.error]} />
-                                    )}
-                                </Field>
-                            )}
+                        <EmailField form={form} />
+                        <PasswordField
+                            form={form}
+                            name="password"
+                            label="Password"
+                            placeholder="Enter password"
                         />
-
-                        <Controller
-                            name='password'
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='registrationPassword'>
-                                        Password
-                                    </FieldLabel>
-
-                                    <InputGroup>
-                                        <InputGroupInput
-                                            {...field}
-                                            id='registrationPassword'
-                                            type={pswVisibility ? 'text' : 'password'}
-                                            aria-invalid={fieldState.invalid}
-                                            placeholder='Enter password'
-                                            autoComplete='new-password'
-                                            disabled={isSubmitting}
-                                        />
-                                        <InputGroupAddon
-                                            align="inline-end"
-                                            className="cursor-pointer"
-                                            onClick={() => setPswVisibility(!pswVisibility)}
-                                        >
-                                            {pswVisibility ? <EyeIcon /> : <EyeOffIcon />}
-                                        </InputGroupAddon>
-                                    </InputGroup>
-
-                                    {fieldState.invalid && (
-                                        <FieldError errors={[fieldState.error]} />
-                                    )}
-                                </Field>
-                            )}
-                        />
-
-                        <Controller
-                            name='confirmPassword'
-                            control={form.control}
-                            render={({ field, fieldState }) => (
-                                <Field data-invalid={fieldState.invalid}>
-                                    <FieldLabel htmlFor='registrationConfirmPassword'>
-                                        Confirm Password
-                                    </FieldLabel>
-
-                                    <InputGroup>
-                                        <InputGroupInput
-                                            {...field}
-                                            id='registrationConfirmPassword'
-                                            type={pswConfVisibility ? 'text' : 'password'}
-                                            aria-invalid={fieldState.invalid}
-                                            placeholder='Confirm password'
-                                            autoComplete='new-password'
-                                            disabled={isSubmitting}
-                                        />
-                                        <InputGroupAddon
-                                            align="inline-end"
-                                            className="cursor-pointer"
-                                            onClick={() => setPswConfVisibility(!pswConfVisibility)}
-                                        >
-                                            {pswConfVisibility ? <EyeIcon /> : <EyeOffIcon />}
-                                        </InputGroupAddon>
-                                    </InputGroup>
-
-                                    {fieldState.invalid && (
-                                        <FieldError errors={[fieldState.error]} />
-                                    )}
-                                </Field>
-                            )}
+                        <PasswordField
+                            form={form}
+                            name="confirmPassword"
+                            label="Confirm password"
+                            placeholder="Confirm password"
                         />
                     </FieldGroup>
                 </form>
@@ -208,5 +113,79 @@ export default function RegistrationForm() {
                 </Field>
             </CardFooter>
         </>
+    );
+}
+
+function EmailField({ form }: RegistrationFormHook) {
+    return (
+        <Controller
+            name='email'
+            control={form.control}
+            render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor='registrationEmail'>
+                        Email
+                    </FieldLabel>
+
+                    <Input
+                        {...field}
+                        id='registrationEmail'
+                        aria-invalid={fieldState.invalid}
+                        placeholder='joe@gmail.com'
+                        autoComplete='email'
+                        disabled={form.formState.isSubmitting}
+                    />
+
+                    {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                    )}
+                </Field>
+            )}
+        />
+    );
+}
+
+function PasswordField({
+    form,
+    name,
+    label,
+    placeholder,
+}: PasswordFieldProps) {
+    const [pswVisibility, setPswVisibility] = useState(false);
+    const id = `registration-${name}`;
+
+    return (
+        <Controller
+            name={name}
+            control={form.control}
+            render={({ field, fieldState }) => (
+                <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor={id}>{label}</FieldLabel>
+
+                    <InputGroup>
+                        <InputGroupInput
+                            {...field}
+                            id={id}
+                            type={pswVisibility ? 'text' : 'password'}
+                            aria-invalid={fieldState.invalid}
+                            placeholder={placeholder}
+                            autoComplete='new-password'
+                            disabled={form.formState.isSubmitting}
+                        />
+                        <InputGroupAddon
+                            align="inline-end"
+                            className="cursor-pointer"
+                            onClick={() => setPswVisibility(!pswVisibility)}
+                        >
+                            {pswVisibility ? <EyeIcon /> : <EyeOffIcon />}
+                        </InputGroupAddon>
+                    </InputGroup>
+
+                    {fieldState.invalid && (
+                        <FieldError errors={[fieldState.error]} />
+                    )}
+                </Field>
+            )}
+        />
     );
 }

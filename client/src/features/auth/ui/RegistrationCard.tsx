@@ -1,4 +1,3 @@
-import { Button } from "@/shared/ui/button";
 import {
     Card,
     CardHeader,
@@ -6,9 +5,11 @@ import {
     CardDescription,
     CardAction,
 } from "@/shared/ui/card";
+import { Button } from "@/shared/ui/button";
 
 import RegistrationForm from "@/features/auth/ui/RegistrationForm";
-import type { RegistrationCardProps } from "@/features/auth/model/types";
+
+type RegistrationCardProps = { openLogin: () => void }
 
 export default function RegistrationCard({ openLogin }: RegistrationCardProps) {
     return (
@@ -30,7 +31,6 @@ export default function RegistrationCard({ openLogin }: RegistrationCardProps) {
             </CardHeader>
 
             <RegistrationForm />
-
         </Card>
     )
 }

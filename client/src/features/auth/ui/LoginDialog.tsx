@@ -9,7 +9,11 @@ import {
 } from "@/shared/ui/dialog";
 
 import LoginForm from "@/features/auth/ui/LoginForm";
-import type { LoginDialogProps } from "@/features/auth/model/types";
+
+type LoginDialogProps = {
+    isOpen: boolean;
+    onOpenChange: (open: boolean) => void;
+}
 
 export default function LoginDialog({ isOpen, onOpenChange }: LoginDialogProps) {
     const [isLocked, setIsLocked] = useState(false);

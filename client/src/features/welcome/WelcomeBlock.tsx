@@ -1,11 +1,9 @@
-import { Link, useOutletContext } from 'react-router';
+import { Link } from 'react-router';
 
 import { Button } from '@/shared/ui/button';
 import hero from '@/shared/assets/hero.png';
 
 export default function WelcomeBlock() {
-    const { openLogin } = useOutletContext<{ openLogin: () => void }>();
-
     return (
         <main className="flex justify-center lg:justify-start items-center gap-12 mt-20 lg:mt-10">
             <div className="w-full flex flex-col items-start sm:max-lg:items-center">
@@ -24,36 +22,29 @@ export default function WelcomeBlock() {
                     Connect.
                 </h1>
 
-                <p className="
+                <p
+                    className="
                         mt-4! max-w-md 
                         font-light text-left text-base leading-6
                         lg:max-w-xs sm:text-center lg:text-left sm:text-lg
-                    ">
+                    "
+                >
                     Not just another chat app. Find your people, match your{" "}
                     <span className="font-semibold text-primary">vibe</span>, and talk like you
                     actually mean it.
                 </p>
 
-                <div className="w-full mt-7 flex flex-col gap-4 xs:flex-row xs:max-lg:justify-center">
+                <div className="w-full mt-7 flex xs:max-lg:justify-center">
                     <Button
                         asChild
                         variant='accent'
                         size='xl'
-                        className='
-                                text-base sm:text-lg uppercase font-bold tracking-[0.05rem] 
-                                sm:w-full sm:max-w-sm xs:max-sm:flex-1'
+                        className="
+                            text-base sm:text-lg uppercase font-bold tracking-[0.05rem] 
+                            w-full max-w-md sm:max-w-2xs
+                        "
                     >
                         <Link to={'/sign-up'}>Start your vibe</Link>
-                    </Button>
-
-                    <Button
-                        asChild
-                        variant='secondary'
-                        size='xl'
-                        className='xs:max-sm:flex-1'
-                        onClick={openLogin}
-                    >
-                        Sign in
                     </Button>
                 </div>
             </div>

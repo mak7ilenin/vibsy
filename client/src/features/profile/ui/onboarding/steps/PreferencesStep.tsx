@@ -5,78 +5,39 @@ import {
     FieldDescription,
     FieldTitle,
     FieldGroup,
-    FieldLabel,
     FieldError,
 } from "@/shared/ui/field";
-import {
-    Select,
-    SelectContent,
-    SelectTrigger,
-    SelectValue,
-    SelectItem,
-} from "@/shared/ui/select";
 import { Slider } from "@/shared/ui/slider";
 
 import type { OnboardingStepProps } from "@/features/profile/model/types";
+import SelectField from '../fields/SelectField';
 
 export default function PreferencesStep({ form }: OnboardingStepProps) {
     return (
         <FieldGroup>
-            <Controller
+            <SelectField
+                form={form}
                 name="lookingFor"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="onb-lookingFor">Looking for</FieldLabel>
-
-                        <Select
-                            value={field.value ?? ""}
-                            onValueChange={field.onChange}
-                        >
-                            <SelectTrigger aria-invalid={fieldState.invalid} id="onb-lookingFor">
-                                <SelectValue placeholder="Who are you looking for?" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="male">Male</SelectItem>
-                                <SelectItem value="female">Female</SelectItem>
-                                <SelectItem value="both">Both</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                        )}
-                    </Field>
-                )}
+                label="Looking for"
+                placeholder="Who are you looking for?"
+                items={[
+                    { value: "male", label: "Male" },
+                    { value: "female", label: "Female" },
+                    { value: "both", label: "Both" },
+                ]}
             />
 
-            <Controller
+            <SelectField
+                form={form}
                 name="relationshipType"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                    <Field data-invalid={fieldState.invalid}>
-                        <FieldLabel htmlFor="onb-relationshipType">Relationship</FieldLabel>
-
-                        <Select
-                            value={field.value ?? ""}
-                            onValueChange={field.onChange}
-                        >
-                            <SelectTrigger aria-invalid={fieldState.invalid} id="onb-relationshipType">
-                                <SelectValue placeholder="What kind of connection?" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="friendship">💬 Friendship</SelectItem>
-                                <SelectItem value="dating">❤️ Dating</SelectItem>
-                                <SelectItem value="long_term">💍 Long-term</SelectItem>
-                                <SelectItem value="casual">🔥 Casual</SelectItem>
-                            </SelectContent>
-                        </Select>
-
-                        {fieldState.error && (
-                            <FieldError errors={[fieldState.error]} />
-                        )}
-                    </Field>
-                )}
+                label="Relationship"
+                placeholder="What kind of connection?"
+                items={[
+                    { value: "friendship", label: "💬 Friendship" },
+                    { value: "dating", label: "❤️ Dating" },
+                    { value: "long_term", label: "💍 Long-term" },
+                    { value: "casual", label: "🔥 Casual" },
+                ]}
             />
 
             <Controller
@@ -85,6 +46,7 @@ export default function PreferencesStep({ form }: OnboardingStepProps) {
                 render={({ field, fieldState }) => (
                     <Field className="gap-1" data-invalid={fieldState.invalid}>
                         <FieldTitle>Age range</FieldTitle>
+
                         <FieldDescription className="flex justify-between mb-3!">
                             <span>Set your preferences in age</span>
                             <span>{field.value.join(' - ')}&nbsp; years</span>

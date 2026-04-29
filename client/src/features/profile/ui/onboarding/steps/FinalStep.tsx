@@ -1,5 +1,4 @@
 import { Controller } from 'react-hook-form';
-import { cn } from '@/shared/lib/utils';
 
 import {
     Field,
@@ -14,35 +13,71 @@ import {
     InputGroupText,
     InputGroupTextarea,
 } from '@/shared/ui/input-group';
+import { cn } from '@/shared/lib/utils';
 
 import type { OnboardingStepProps } from '@/features/profile/model/types';
-
 import ProfilePhotoField from '../fields/ProfilePhotoField';
+
+type TextareaFieldProps = OnboardingStepProps & {
+    name: 'aboutMe' | 'conversationHook';
+    label: string;
+    placeholder: string;
+    description?: string;
+    maxLength: number;
+}
 
 export default function FinalStep({ form }: OnboardingStepProps) {
     return (
         <FieldGroup>
             <ProfilePhotoField form={form} />
-            <AboutMeField form={form} />
-            <ConversationHookField form={form} />
+
+            <TextareaField
+                form={form}
+                name="aboutMe"
+                label="About me"
+                placeholder="Tell a bit about yourself (hobbies, interests, vibe)"
+                maxLength={250}
+            />
+
+            <TextareaField
+                form={form}
+                name="conversationHook"
+                label="Conversation hook"
+                description="Share something people can ask you about — hobbies, interests, favorite games, or weekend plans."
+                placeholder="Your hook.."
+                maxLength={130}
+            />
         </FieldGroup>
     );
 }
 
-function AboutMeField({ form }: OnboardingStepProps) {
+function TextareaField({
+    form,
+    name,
+    label,
+    description,
+    placeholder,
+    maxLength
+}: TextareaFieldProps) {
+    const id = `onb-${name}`;
+
     return (
         <Controller
-            name='aboutMe'
+            name={name}
             control={form.control}
             render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="onb-aboutMe">About me</FieldLabel>
+                    <FieldLabel htmlFor={id}>{label}</FieldLabel>
+
+                    {description && (
+                        <FieldDescription>{description}</FieldDescription>
+                    )}
 
                     <InputGroup>
                         <InputGroupTextarea
                             {...field}
-                            id="onb-aboutMe"
-                            placeholder="Tell a bit about yourself (hobbies, interests, vibe)"
+                            id={id}
+                            placeholder={placeholder}
                             aria-invalid={fieldState.invalid}
                         />
                         <InputGroupAddon className='justify-end' align="block-end">
@@ -51,48 +86,7 @@ function AboutMeField({ form }: OnboardingStepProps) {
                                 fieldState.invalid && 'text-destructive'
                             )}
                             >
-                                {field.value?.length || 0}/250
-                            </InputGroupText>
-                        </InputGroupAddon>
-                    </InputGroup>
-
-                    {fieldState.error && (
-                        <FieldError errors={[fieldState.error]} />
-                    )}
-                </Field>
-            )}
-        />
-    );
-}
-
-function ConversationHookField({ form }: OnboardingStepProps) {
-    return (
-        <Controller
-            name='conversationHook'
-            control={form.control}
-            render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="onb-conversationHook">
-                        Conversation hook
-                    </FieldLabel>
-
-                    <FieldDescription>
-                        Share something people can ask you about — hobbies, interests, favorite games, or weekend plans.
-                    </FieldDescription>
-
-                    <InputGroup>
-                        <InputGroupTextarea
-                            {...field}
-                            id="onb-conversationHook"
-                            placeholder="Your hook.."
-                            aria-invalid={fieldState.invalid}
-                        />
-                        <InputGroupAddon className='justify-end' align="block-end">
-                            <InputGroupText className={cn(
-                                'text-xs',
-                                fieldState.invalid && 'text-destructive'
-                            )}>
-                                {field.value?.length || 0}/130
+                                {field.value?.length || 0}/{maxLength}
                             </InputGroupText>
                         </InputGroupAddon>
                     </InputGroup>

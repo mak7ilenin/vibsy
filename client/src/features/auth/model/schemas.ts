@@ -30,7 +30,6 @@ export const registrationSchema = z.object({
     confirmPassword: z
         .string()
         .min(1, "Please confirm your password")
-
 }).refine((data) => data.password === data.confirmPassword, {
     error: "Passwords don't match",
     path: ['confirmPassword']

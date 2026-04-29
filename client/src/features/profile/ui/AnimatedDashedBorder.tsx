@@ -3,7 +3,7 @@ type DashedBorderProps = {
     className?: string;
 };
 
-export function AnimatedDashedBorder({
+export default function AnimatedDashedBorder({
     radius = 16,
     className = "",
 }: DashedBorderProps) {

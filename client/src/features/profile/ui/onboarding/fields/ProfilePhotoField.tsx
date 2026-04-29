@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { XIcon } from "lucide-react";
+import { XIcon, Upload } from "lucide-react";
 
 import {
     Item,
@@ -9,14 +9,17 @@ import {
     ItemTitle,
 } from "@/shared/ui/item";
 import { Badge } from "@/shared/ui/badge";
+import { Input } from "@/shared/ui/input";
+import { Label } from "@/shared/ui/label";
 
 import type { OnboardingStepProps } from "@/features/profile/model/types";
 import { cn } from "@/shared/lib/utils";
 
-import FileInputField from "./FileInputField";
 import CropImageDialog from "@/features/profile/ui/CropImageDialog";
+import AnimatedDashedBorder from "@/features/profile/ui/AnimatedDashedBorder";
 
 type ProfilePhotoFieldProps = OnboardingStepProps;
+type FileInputFieldProps = { onUpload: (file: File | null) => void }
 
 export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
     const [isOpenDialog, setIsOpenDialog] = useState(false);
@@ -140,5 +143,33 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
                 </ItemContent>
             </Item>
         </>
+    );
+}
+
+function FileInputField({ onUpload }: FileInputFieldProps) {
+    return (
+        <Label
+            htmlFor='onb-avatar'
+            className="
+                h-20 w-full xs:size-26
+                group relative cursor-pointer
+                flex items-center justify-center
+                rounded-2xl bg-muted/20 text-muted-foreground
+                transition hover:text-primary
+            "
+        >
+            <AnimatedDashedBorder />
+            <Upload strokeWidth={1.5} size={28} />
+
+            <Input
+                id='onb-avatar'
+                type="file"
+                accept="image/*"
+                className="sr-only"
+                onChange={(e) => {
+                    onUpload(e.target.files?.[0] ?? null);
+                }}
+            />
+        </Label>
     );
 }
