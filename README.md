@@ -1,1 +1,75 @@
-Match-Me (Web)
+# Match-Me (Web)
+
+**Java version:** **21** — enforced by the Gradle toolchain in [`server/build.gradle`](server/build.gradle) (`java.toolchain.languageVersion`).
+
+## Documentation
+
+| Document                                               | Contents                                                                                      |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| [`REQUIREMENTS_AND_PLAN.md`](REQUIREMENTS_AND_PLAN.md) | Original brief, **implementation outline** (features, endpoints, user stories), deliverables. |
+| [`DB_SCHEMA.md`](DB_SCHEMA.md)                         | Database structure in **DBML** (tables, indexes, refs).                                       |
+| [`KEY_PACKAGES_BACKEND.md`](KEY_PACKAGES_BACKEND.md)   | Backend **Gradle / Spring Boot** dependencies and roles.                                      |
+
+**Suggested read order:** requirements → schema → packages (or packages first if you are only setting up the JVM stack).
+
+---
+
+## Prerequisites
+
+- **JDK 21** (Gradle uses the toolchain from `server/build.gradle`).
+- **Docker** — the app uses Spring Boot’s Docker Compose integration to run PostgreSQL (PostGIS) from `server/compose.postgres.yaml` when you start the server.
+
+---
+
+## Start the backend
+
+All commands below assume your shell’s working directory is **`server/`** (where `gradlew` and `compose.postgres.yaml` live).
+
+1. **Start Docker** (Docker Desktop or the daemon on Linux).
+
+2. **Run the application:**
+
+   ```bash
+   cd server
+   ./gradlew bootRun
+   ```
+
+   On Windows:
+
+   ```bat
+   cd server
+   gradlew.bat bootRun
+   ```
+
+3. **Wait for** a log line like `Tomcat started on port 8080` and `Started WebApplication in … seconds`.
+
+4. **Open** the API base URL: [http://localhost:8080](http://localhost:8080).  
+   API docs (SpringDoc): [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) (path may vary slightly with your SpringDoc version).
+
+Spring Boot starts the Postgres container from `compose.postgres.yaml`, applies **Flyway** migrations, then serves the app. When you stop the process (Ctrl+C), the configured lifecycle can stop the compose services as well.
+
+### Run tests
+
+```bash
+cd server
+./gradlew test
+```
+
+### Build a runnable JAR
+
+```bash
+cd server
+./gradlew bootJar
+java -jar build/libs/app.jar
+```
+
+(Run the JAR from `server/` so `compose.postgres.yaml` resolves the same way, or set `spring.docker.compose.file` to an absolute path.)
+
+---
+
+## Configuration notes
+
+- Database URL and credentials are in `server/src/main/resources/application.properties` and match `compose.postgres.yaml` (`mydatabase` / `myuser` / `secret`).
+- Until you add custom security for the match-me flows, Spring Security may log a **generated development password**; replace that with your JWT/login setup per `REQUIREMENTS_AND_PLAN.md`.
+
+---
