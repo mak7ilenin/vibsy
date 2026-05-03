@@ -13,7 +13,7 @@ type RegistrationCardProps = { openLogin: () => void }
 
 export default function RegistrationCard({ openLogin }: RegistrationCardProps) {
     return (
-        <Card className="w-full max-w-sm mx-auto">
+        <Card className="w-full max-w-sm h-fit">
             <CardHeader>
                 <CardTitle className="text-xl font-heading font-semibold">
                     Create your account

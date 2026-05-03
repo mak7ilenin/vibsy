@@ -34,16 +34,13 @@ async function reverseGeocode(lat: number, lon: number) {
     );
 
     const data = await res.json();
+    const location = data.address;
 
-    const name =
-        data.address?.city ||
-        data.address?.town ||
-        data.address?.village ||
-        data.address?.municipality ||
-        data.display_name;
+    const city = location.town ?? location.municipality ?? location.city_district;
+    const countryCode = location.country_code?.toUpperCase();
 
     return {
-        name,
+        name: `${city}, ${countryCode}`,
         latitude: Number(data.lat),
         longitude: Number(data.lon),
     };

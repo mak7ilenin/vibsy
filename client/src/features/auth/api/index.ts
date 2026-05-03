@@ -1,20 +1,13 @@
 import { api } from "@/shared/api/client";
 
-type AuthPayload = {
-    email: string;
-    password: string;
-}
+type AuthPayload = { email: string; password: string }
+type RegistrationResponse = { id: number; email: string }
 
 type LoginResponse = {
     id: number;
     email: string;
     token: string;
     tokenType: string;
-}
-
-type RegistrationResponse = {
-    id: number;
-    email: string;
 }
 
 export function register(payload: AuthPayload) {

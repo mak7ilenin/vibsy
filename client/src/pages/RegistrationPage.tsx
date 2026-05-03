@@ -4,5 +4,9 @@ import RegistrationCard from "@/features/auth/ui/RegistrationCard";
 export default function RegistrationPage() {
     const { openLogin } = useOutletContext<{ openLogin: () => void }>();
 
-    return <RegistrationCard openLogin={openLogin} />
+    return (
+        <section className="flex flex-1 justify-center">
+            <RegistrationCard openLogin={openLogin} />
+        </section>
+    )   
 }

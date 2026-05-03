@@ -12,7 +12,7 @@ export default function RootLayout() {
         <div className="mx-auto w-full min-h-screen max-w-6xl px-7 sm:px-16 flex flex-col">
             <Header />
 
-            <main className="flex flex-1 flex-col py-[7svh] sm:py-[3%]">
+            <main className="flex flex-1 flex-col py-[7svh] sm:py-[3svh]">
                 <Outlet context={context} />
             </main>
         </div>

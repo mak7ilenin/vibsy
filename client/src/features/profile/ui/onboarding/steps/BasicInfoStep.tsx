@@ -37,7 +37,6 @@ export default function BasicInfoStep({ form }: OnboardingStepProps) {
             </div>
 
             <BirthdateField form={form} />
-
             <LocationSearchField form={form} />
         </FieldGroup>
     );

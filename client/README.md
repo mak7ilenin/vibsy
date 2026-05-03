@@ -7,6 +7,7 @@ Frontend for the project.
 - TypeScript
 - Vite
 - Tailwind
+- Shadcn/ui
 
 ## Run locally
 
