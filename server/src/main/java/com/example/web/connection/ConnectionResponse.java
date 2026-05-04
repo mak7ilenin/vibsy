@@ -16,7 +16,7 @@ public record ConnectionResponse(
                 connection.getId(),
                 connection.getRequester().getId(),
                 connection.getReceiver().getId(),
-                connection.getStatus()
+                connection.getStatus().name().toLowerCase()
         );
     }
 }

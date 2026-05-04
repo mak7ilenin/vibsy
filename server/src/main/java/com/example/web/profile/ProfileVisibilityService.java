@@ -1,7 +1,7 @@
 package com.example.web.profile;
 
-import com.example.web.connection.Connection;
 import com.example.web.connection.ConnectionRepository;
+import com.example.web.connection.ConnectionStatus;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 
@@ -21,9 +21,10 @@ public class ProfileVisibilityService {
     public boolean canView(Long viewerUserId, Long targetUserId) {
         if (viewerUserId.equals(targetUserId))
             return true;
-        Optional<Connection> link = connectionRepository.findBetweenUsers(viewerUserId, targetUserId);
-        return link.filter(connection -> "pending".equals(connection.getStatus())
-                        || "accepted".equals(connection.getStatus()))
+        Optional<ConnectionStatus> status = connectionRepository
+                .findBetweenUsers(viewerUserId, targetUserId)
+                .map(c -> c.getStatus());
+        return status.filter(s -> s == ConnectionStatus.PENDING || s == ConnectionStatus.ACCEPTED)
                 .isPresent();
     }
 }

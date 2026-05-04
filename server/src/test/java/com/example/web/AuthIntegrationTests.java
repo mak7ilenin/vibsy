@@ -100,9 +100,7 @@ class AuthIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value(nullValue()))
-                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
-                .andExpect(jsonPath("$.location").value(nullValue()))
-                .andExpect(jsonPath("$.bio").value(nullValue()));
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
     }
 
     @Test

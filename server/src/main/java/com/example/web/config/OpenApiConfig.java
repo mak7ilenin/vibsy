@@ -15,7 +15,7 @@ public class OpenApiConfig {
                         .title("match-me API")
                         .version("0.0.1")
                         .description("""
-                                REST surface for match-me: authentication, profiles, connections, dismissals.
+                                REST for match-me: authentication, profiles, connections, dismissals.
 
                                 **Auth:** use `POST /auth/register` or `POST /auth/login` to obtain a JWT. \
                                 Send `Authorization: Bearer <token>` on all other routes.

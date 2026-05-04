@@ -56,14 +56,6 @@ public class AuthService {
                 "Bearer");
     }
 
-    @Transactional(readOnly = true)
-    public CurrentUserResponse getCurrentUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Authenticated user was not found"));
-
-        return CurrentUserResponse.from(user);
-    }
-
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
     }

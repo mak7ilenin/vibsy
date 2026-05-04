@@ -48,14 +48,13 @@ public class UserResourceController {
             })
     @GetMapping("/users/{id}")
     public UserSummaryResponse getUser(
-            @Parameter(
+            @PathVariable @Parameter(
                             name = "id",
                             description = "Target user id",
                             in = ParameterIn.PATH,
                             required = true,
                             schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable("id")
-                    Long id,
+            Long id,
             Authentication authentication) {
         Long viewerId = Long.parseLong(authentication.getName());
         return profileService.getUserSummary(viewerId, id);
@@ -80,14 +79,13 @@ public class UserResourceController {
             })
     @GetMapping("/users/{id}/profile")
     public PublicProfileResponse getProfile(
-            @Parameter(
+            @PathVariable @Parameter(
                             name = "id",
                             description = "Target user id",
                             in = ParameterIn.PATH,
                             required = true,
                             schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable("id")
-                    Long id,
+            Long id,
             Authentication authentication) {
         Long viewerId = Long.parseLong(authentication.getName());
         return profileService.getPublicProfile(viewerId, id);
@@ -112,14 +110,13 @@ public class UserResourceController {
             })
     @GetMapping("/users/{id}/bio")
     public BioResponse getBio(
-            @Parameter(
+            @PathVariable @Parameter(
                             name = "id",
                             description = "Target user id",
                             in = ParameterIn.PATH,
                             required = true,
                             schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable("id")
-                    Long id,
+            Long id,
             Authentication authentication) {
         Long viewerId = Long.parseLong(authentication.getName());
         return profileService.getBio(viewerId, id);
