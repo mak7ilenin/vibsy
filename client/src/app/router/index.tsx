@@ -1,0 +1,27 @@
+import { createBrowserRouter } from "react-router";
+
+import RootLayout from "@/app/layouts/RootLayout";
+import AppLayout from "@/app/layouts/AppLayout";
+
+import WelcomePage from "@/pages/WelcomePage";
+import RegistrationPage from "@/pages/RegistrationPage";
+import OnboardingPage from "@/pages/OnboardingPage";
+
+export const router = createBrowserRouter([
+    {
+        element: <AppLayout />,
+        children: [
+            {
+                path: '/',
+                element: <WelcomePage />
+            },
+            {
+                element: <RootLayout />,
+                children: [
+                    { path: '/sign-up', element: <RegistrationPage /> },
+                    { path: '/onboarding', element: <OnboardingPage /> },
+                ]
+            }
+        ]
+    }
+]);

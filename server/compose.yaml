@@ -11,6 +11,7 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/mydatabase
       SPRING_DATASOURCE_USERNAME: myuser
       SPRING_DATASOURCE_PASSWORD: secret
+      APP_JWT_SECRET: gsf8ILYtlUl5Wnoedil7szWcxNSIWBaER-J7uMpDelM=
     depends_on:
       postgres:
         condition: service_healthy
