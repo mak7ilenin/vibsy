@@ -27,6 +27,7 @@
     --surface-card: rgba(255, 255, 255, 0.05);
     --surface-card-border: rgba(255, 255, 255, 0.08);
     --surface-card-shadow: 0 0 5px rgba(168, 85, 247, 0.3);
+    --surface-active-card-shadow: 0 0 10px #be79ff53;
 
     --surface-input-border: rgba(255, 255, 255, 0.08);
     --surface-input-placeholder: rgba(248, 250, 252, 0.45);
@@ -83,7 +84,8 @@
 
     --surface-card: rgba(255, 255, 255, 0.82);
     --surface-card-border: rgba(231, 231, 231, 0.65);
-    --surface-card-shadow: var(--shadow-light-lg);
+    --surface-card-shadow: 0 0 5px rgba(203, 148, 255, 0.241);
+    --surface-active-card-shadow: 0 0 10px #be79ff53;
 
     --surface-input-border: rgba(124, 58, 237, 0.08);
     --surface-input-placeholder: rgba(24, 24, 27, 0.4);

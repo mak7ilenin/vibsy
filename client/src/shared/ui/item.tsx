@@ -44,6 +44,7 @@ const itemVariants = cva(
       },
       size: {
         default: "gap-2.5 px-3 py-2.5",
+        lg: "gap-4 px-4 py-2.5 h-20",
         sm: "gap-2.5 px-3 py-2.5",
         xs: "gap-2 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0",
       },
@@ -69,7 +70,11 @@ function Item({
       data-slot="item"
       data-variant={variant}
       data-size={size}
-      className={cn(itemVariants({ variant, size, className }))}
+      className={cn(
+        "bg-(--surface-card)",
+        "border-(--surface-card-border)",
+        itemVariants({ variant, size, className })
+      )}
       {...props}
     />
   )
@@ -101,7 +106,10 @@ function ItemMedia({
     <div
       data-slot="item-media"
       data-variant={variant}
-      className={cn(itemMediaVariants({ variant, className }))}
+      className={cn(
+        'items-center h-full',
+        itemMediaVariants({ variant, className })
+      )}
       {...props}
     />
   )
