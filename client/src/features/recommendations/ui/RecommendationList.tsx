@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { DotIcon } from "lucide-react";
 
 import {
@@ -19,9 +20,9 @@ import {
     AvatarFallback,
     AvatarImage,
 } from "@/shared/ui/avatar";
+import { cn } from "@/shared/lib/utils";
 
 import AvatarPlaceholder from "@/shared/ui/avatar-placeholder";
-import { cn } from "@/shared/lib/utils";
 
 type UserItem = {
     id: number;
@@ -37,6 +38,7 @@ type UserItem = {
 type ListItemProps = {
     user: UserItem;
     isSelected: boolean;
+    onSelect: () => void;
 }
 
 const data: UserItem[] = [
@@ -83,7 +85,7 @@ const data: UserItem[] = [
 ]
 
 export default function RecommendationList() {
-    const selected = 1;
+    const [selectedUserId, setSelectedUserId] = useState(0);
 
     return (
         <Card className="w-100">
@@ -98,25 +100,28 @@ export default function RecommendationList() {
                     <ListItem
                         key={user.id}
                         user={user}
-                        isSelected={user.id === selected}
+                        isSelected={selectedUserId === user.id}
+                        onSelect={() => setSelectedUserId(user.id)}
                     />
                 ))}
             </CardContent>
         </Card>
-    )
+    );
 }
 
-function ListItem({ user, isSelected }: ListItemProps) {
+function ListItem({ user, isSelected, onSelect }: ListItemProps) {
     return (
         <Item
             size='lg'
             variant='outline'
+            onClick={onSelect}
             className={cn(
+                "cursor-pointer",
                 "transition-all duration-200",
                 isSelected &&
                 [
                     "border-primary",
-                    "bg-[linear-gradient(140deg,rgba(81,58,143,0.95),rgba(59,42,112,0.95))]",
+                    "bg-[linear-gradient(130deg,transparent_8%,var(--primary-dark)_35%,transparent_100%)]",
                     "shadow-(--surface-active-card-shadow)",
                 ]
             )}

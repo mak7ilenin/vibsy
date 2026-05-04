@@ -54,6 +54,7 @@
 
     --primary: #a855f7;
     --primary-foreground: #fff;
+    --primary-dark: #542a7b;
 
     --secondary: var(--surface-secondary-btn);
     --secondary-foreground: var(--surface-secondary-btn-text);
