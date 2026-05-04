@@ -1,6 +1,8 @@
 package com.example.web.connection;
 
-// What gets sent back to the frontend for each connection
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Connection request or relationship row")
 public record ConnectionResponse( 
     Long id,
     Long requesterId,

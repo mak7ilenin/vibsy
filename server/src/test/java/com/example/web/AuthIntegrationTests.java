@@ -1,6 +1,7 @@
 package com.example.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -98,7 +99,10 @@ class AuthIntegrationTests {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.email").value("bob@example.com"));
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.location").value(nullValue()))
+                .andExpect(jsonPath("$.bio").value(nullValue()));
     }
 
     @Test
