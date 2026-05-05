@@ -13,17 +13,17 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     List<Connection> findAllByUserId(@Param("userId") Long userId);
 
     // Find all accepted connections for a user (they are fully connected)
-    @Query("SELECT c FROM Connection c WHERE (c.requester.id = :userId OR c.receiver.id = :userId) AND c.status = 'accepted'")
-    List<Connection> findAcceptedByUserId(@Param("userId") Long userId);
+    @Query("SELECT c FROM Connection c WHERE (c.requester.id = :userId OR c.receiver.id = :userId) AND c.status = :status")
+    List<Connection> findAcceptedByUserId(@Param("userId") Long userId, @Param("status") ConnectionStatus status);
 
     // Find all incoming pending requests
-    List<Connection> findAllByReceiverIdAndStatus(Long receiverId, String status);
+    List<Connection> findAllByReceiverIdAndStatus(Long receiverId, ConnectionStatus status);
 
     // Check if a connection already exists between two users in either direction
     @Query("SELECT c FROM Connection c WHERE (c.requester.id = :userId AND c.receiver.id = :otherId) OR (c.requester.id = :otherId AND c.receiver.id = :userId)")
     Optional<Connection> findBetweenUsers(@Param("userId") Long userId, @Param("otherId") Long otherId);
 
     // Check if two users are connected (accepted)
-    @Query("SELECT COUNT(c) > 0 FROM Connection c WHERE ((c.requester.id = :userId AND c.receiver.id = :otherId) OR (c.requester.id = :otherId AND c.receiver.id = :userId)) AND c.status = 'accepted'")
+    @Query("SELECT COUNT(c) > 0 FROM Connection c WHERE ((c.requester.id = :userId AND c.receiver.id = :otherId) OR (c.requester.id = :otherId AND c.receiver.id = :userId)) AND c.status = com.example.web.connection.ConnectionStatus.ACCEPTED")
     boolean areConnected(@Param("userId") Long userId, @Param("otherId") Long otherId);
 }

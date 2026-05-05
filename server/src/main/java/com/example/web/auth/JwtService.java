@@ -41,6 +41,6 @@ public class JwtService {
     }
 
     private SecretKey signingKey() {
-        return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtProperties.secret()));
+        return Keys.hmacShaKeyFor(Decoders.BASE64URL.decode(jwtProperties.secret()));
     }
 }

@@ -41,8 +41,13 @@ public class ConnectionService {
     // Accept or reject an incoming connection request
     @Transactional
     public ConnectionResponse respondToRequest(Long userId, Long connectionId, String status) {
-        // Only accepted or rejected are valid responses
-        if (!status.equals("accepted") && !status.equals("rejected"))
+        ConnectionStatus newStatus;
+        try {
+            newStatus = ConnectionStatus.valueOf(status.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Status must be accepted or rejected");
+        }
+        if (newStatus == ConnectionStatus.PENDING)
             throw new IllegalArgumentException("Status must be accepted or rejected");
 
         Connection connection = connectionRepository.findById(connectionId)
@@ -53,10 +58,10 @@ public class ConnectionService {
             throw new IllegalArgumentException("You are not the receiver of this request");
 
         // Can only respond to pending requests
-        if (!connection.getStatus().equals("pending"))
+        if (connection.getStatus() != ConnectionStatus.PENDING)
             throw new IllegalStateException("Connection is no longer pending");
 
-        connection.setStatus(status);
+        connection.setStatus(newStatus);
         return ConnectionResponse.from(connectionRepository.save(connection));
     }
 
@@ -86,7 +91,7 @@ public class ConnectionService {
     // Get all incoming pending requests for a user
     @Transactional(readOnly = true)
     public List<ConnectionResponse> getIncomingRequests(Long userId) {
-        return connectionRepository.findAllByReceiverIdAndStatus(userId, "pending")
+        return connectionRepository.findAllByReceiverIdAndStatus(userId, ConnectionStatus.PENDING)
                 .stream()
                 .map(ConnectionResponse::from)
                 .toList();

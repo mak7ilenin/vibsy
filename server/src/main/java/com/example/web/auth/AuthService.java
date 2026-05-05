@@ -2,7 +2,6 @@ package com.example.web.auth;
 
 import com.example.web.user.CurrentUserResponse;
 import com.example.web.user.User;
-import com.example.web.user.UserNotFoundException;
 import com.example.web.user.UserRepository;
 import java.util.Locale;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -54,14 +53,6 @@ public class AuthService {
                 user.getEmail(),
                 jwtService.generateToken(user.getId()),
                 "Bearer");
-    }
-
-    @Transactional(readOnly = true)
-    public CurrentUserResponse getCurrentUser(Long userId) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("Authenticated user was not found"));
-
-        return CurrentUserResponse.from(user);
     }
 
     private String normalizeEmail(String email) {

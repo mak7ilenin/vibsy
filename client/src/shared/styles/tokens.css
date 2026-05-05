@@ -1,0 +1,126 @@
+:root {
+    --font-heading: "Manrope", sans-serif;
+    --font-body: "Plus Jakarta Sans", sans-serif;
+
+    --destructive: #ff3131;
+    --destructive-foreground: #fff;
+    --destructive-text: #ff3131;
+
+    --radius: 1rem;
+
+    --accent-gradient: linear-gradient(135deg, #FB4EB3 0%, #A855F7 50%, #60A5FA 100%);
+}
+
+/* DARK THEME */
+:root.dark {
+    --bg-app: linear-gradient(160deg, #0f172a 0%, #1e1b4b 40%, #6d28d9 100%);
+
+    --text-primary: #f8fafc;
+    --text-secondary: rgba(248, 250, 252, 0.72);
+
+    --shadow-primary-btn: 0 3px 25px rgba(255, 79, 249, 0.324);
+    --shadow-secondary-btn: 0 0 30px rgba(148, 54, 255, 0.229);
+
+    --primary-gradient-position-before: 0% 50%;
+    --primary-gradient-position-after: 100% 50%;
+
+    --surface-card: rgba(255, 255, 255, 0.05);
+    --surface-card-border: rgba(255, 255, 255, 0.08);
+    --surface-card-shadow: 0 0 5px rgba(168, 85, 247, 0.3);
+
+    --surface-input-border: rgba(255, 255, 255, 0.08);
+    --surface-input-placeholder: rgba(248, 250, 252, 0.45);
+
+    --surface-secondary-btn: rgba(255, 255, 255, 0.06);
+    --surface-secondary-btn-border: rgba(255, 255, 255, 0.08);
+    --surface-secondary-btn-text: #cccccc;
+
+    --surface-ghost-btn-border: rgba(255, 255, 255, 0.16);
+    --surface-ghost-btn-text: rgba(248, 250, 252, 0.8);
+
+    --focus-ring: 0 0 0 4px rgba(168, 85, 247, 0.18);
+
+
+    /* shadcn aliases */
+    --background: #0f172a;
+    --foreground: var(--text-primary);
+
+    --card: var(--surface-card);
+    --card-foreground: var(--text-primary);
+
+    --popover: rgba(30, 27, 75, 0.92);
+    --popover-foreground: var(--text-primary);
+
+    --primary: #a855f7;
+    --primary-foreground: #fff;
+
+    --secondary: var(--surface-secondary-btn);
+    --secondary-foreground: var(--surface-secondary-btn-text);
+
+    --muted: rgba(255, 255, 255, 0.08);
+    --muted-foreground: var(--text-secondary);
+
+    --accent: rgba(255, 255, 255, 0.1);
+    --accent-foreground: var(--text-primary);
+
+    --border: var(--surface-card-border);
+    --input: var(--surface-input-border);
+    --ring: var(--primary);
+}
+
+/* LIGHT THEME */
+:root.light {
+    --bg-app: linear-gradient(160deg, #ffffff 0%, #f3e8ff 40%, #d8b4fe 100%);
+
+    --shadow-primary-btn: 0 3px 15px rgba(100, 27, 225, 0.25);
+    --shadow-secondary-btn: 0 5px 24px rgba(235, 87, 252, 0.289);
+
+    --primary-gradient-position-before: 100% 50%;
+    --primary-gradient-position-after: 0% 50%;
+
+    --text-primary: #18181b;
+    --text-secondary: rgba(24, 24, 27, 0.68);
+
+    --surface-card: rgba(255, 255, 255, 0.82);
+    --surface-card-border: rgba(231, 231, 231, 0.65);
+    --surface-card-shadow: var(--shadow-light-lg);
+
+    --surface-input-border: rgba(124, 58, 237, 0.08);
+    --surface-input-placeholder: rgba(24, 24, 27, 0.4);
+
+    --surface-secondary-btn: rgba(255, 255, 255, 0.55);
+    --surface-secondary-btn-border: rgba(124, 58, 237, 0.08);
+    --surface-secondary-btn-text: #575757;
+
+    --surface-ghost-btn-border: rgba(124, 58, 237, 0.16);
+    --surface-ghost-btn-text: rgba(24, 24, 27, 0.72);
+
+    --focus-ring: 0 0 0 4px rgba(168, 85, 247, 0.12);
+
+
+    /* shadcn aliases */
+    --background: #ffffff;
+    --foreground: var(--text-primary);
+
+    --card: var(--surface-card);
+    --card-foreground: var(--text-primary);
+
+    --popover: rgba(255, 255, 255, 0.96);
+    --popover-foreground: var(--text-primary);
+
+    --primary: #7c3aed;
+    --primary-foreground: #fff;
+
+    --secondary: var(--surface-secondary-btn);
+    --secondary-foreground: var(--surface-secondary-btn-text);
+
+    --muted: rgba(124, 58, 237, 0.06);
+    --muted-foreground: var(--text-secondary);
+
+    --accent: rgba(124, 58, 237, 0.08);
+    --accent-foreground: var(--text-primary);
+
+    --border: var(--surface-card-border);
+    --input: var(--surface-input-border);
+    --ring: var(--primary);
+}
