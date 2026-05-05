@@ -3,7 +3,12 @@ package com.example.web.chat;
 import com.example.web.user.User;
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(
     name = "chats",
@@ -32,8 +37,6 @@ public class Chat {
     @Column(name = "updated_at", nullable = false)
     private Instant updatedAt;
 
-    protected Chat() {}
-
     public Chat(User user1, User user2) {
         this.user1 = user1;
         this.user2 = user2;
@@ -50,12 +53,6 @@ public class Chat {
     void onUpdate() {
         updatedAt = Instant.now();
     }
-
-    public Long getId() { return id; }
-    public User getUser1() { return user1; }
-    public User getUser2() { return user2; }
-    public Instant getCreatedAt() { return createdAt; }
-    public Instant getUpdatedAt() { return updatedAt; }
 
     // Called when a new message is sent to bump the updated_at timestamp
     public void touch() { this.updatedAt = Instant.now(); }

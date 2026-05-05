@@ -3,7 +3,12 @@ package com.example.web.chat;
 import com.example.web.user.User;
 import jakarta.persistence.*;
 import java.time.Instant;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Entity
 @Table(name = "messages")
 public class Message {
@@ -32,8 +37,6 @@ public class Message {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
-    protected Message() {}
-
     public Message(Chat chat, User sender, String content) {
         this.chat = chat;
         this.sender = sender;
@@ -46,11 +49,5 @@ public class Message {
             createdAt = Instant.now();
     }
 
-    public Long getId() { return id; }
-    public Chat getChat() { return chat; }
-    public User getSender() { return sender; }
-    public String getContent() { return content; }
-    public boolean isRead() { return isRead; }
-    public Instant getCreatedAt() { return createdAt; }
     public void markAsRead() { this.isRead = true; }
 }
