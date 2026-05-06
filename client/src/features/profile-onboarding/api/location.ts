@@ -1,6 +1,6 @@
-import type { Location } from "@/entities/profile/model/types";
+import type { ProfileLocation } from "@/entities/profile/model/types";
 
-export default function getLocation(): Promise<Location> {
+export default function getLocation(): Promise<ProfileLocation> {
     return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
             reject(new Error("Geolocation is not supported by this browser"));
@@ -65,7 +65,7 @@ function formatLocationName(address?: NominatimAddress, displayName?: string) {
     return countryCode ? `${placeName}, ${countryCode}` : placeName;
 }
 
-async function reverseGeocode(lat: number, lon: number): Promise<Location> {
+async function reverseGeocode(lat: number, lon: number): Promise<ProfileLocation> {
     const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=en`
     );

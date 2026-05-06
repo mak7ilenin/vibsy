@@ -1,4 +1,17 @@
 export type Gender = 'male' | 'female' | 'other';
+export type LookingForGender = "male" | "female" | "both";
+
+export type RelationshipType =
+    | "friendship"
+    | "dating"
+    | "long_term"
+    | "casual";
+
+export type Smoking = "yes" | "no" | "sometimes";
+export type Drinking = "yes" | "no" | "occasionally";
+export type ActivityLevel = "low" | "moderate" | "high";
+export type SleepSchedule = "early_bird" | "night_owl" | "flexible";
+export type Cortisol = "low" | "medium" | "high";
 
 export type Vibe =
     | 'locked_in'
@@ -8,13 +21,13 @@ export type Vibe =
     | 'main_character'
     | 'nerd';
 
-export type Location = {
+export type ProfileLocation = {
     name: string;
     latitude: number;
     longitude: number;
 }
 
-export type Profile = {
+export interface Profile {
     id: number;
     userId: number;
 
@@ -22,26 +35,24 @@ export type Profile = {
     lastName: string;
     birthDate: Date;
     gender: Gender;
-    
-    location: Location;
-    maxRadiusKm: number;
-    
-    lookingFor: 'male' | 'female' | 'both';
+    location: ProfileLocation;
+
+    lookingFor: LookingForGender;
     ageRange: [number, number];
-    relationshipType: 'friendship' | 'dating' | 'long_term' | 'casual';
-    
-    smoking: 'yes' | 'no' | 'sometimes';
-    drinking: 'yes' | 'no' | 'occasionally';
-    activityLevel: 'low' | 'moderate' | 'high';
-    sleepSchedule: 'early_bird' | 'night_owl' | 'flexible';
-    
+    relationshipType: RelationshipType;
+
+    smoking: Smoking;
+    drinking: Drinking;
+    activityLevel: ActivityLevel;
+    sleepSchedule: SleepSchedule;
+
     vibe: Vibe;
-    cortisol: 'low' | 'medium' | 'high';
+    cortisol: Cortisol;
 
     aboutMe: string;
     avatar: string;
     conversationHook: string;
-    
+
     online: boolean;
     createdAt: Date;
     updatedAt: Date;

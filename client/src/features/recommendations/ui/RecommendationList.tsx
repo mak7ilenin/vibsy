@@ -1,5 +1,5 @@
-import { useState } from "react";
 import { DotIcon } from "lucide-react";
+import { cn } from "@/shared/lib/utils";
 
 import {
     Card,
@@ -15,98 +15,57 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/shared/ui/item";
-import {
-    Avatar,
-    AvatarFallback,
-    AvatarImage,
-} from "@/shared/ui/avatar";
-import { cn } from "@/shared/lib/utils";
+import { ScrollArea } from "@/shared/ui/scroll-area";
+import { Button } from "@/shared/ui/button";
 
-import AvatarPlaceholder from "@/shared/ui/avatar-placeholder";
+import type { RecommendationListItem } from "../model/types";
 
-type UserItem = {
-    id: number;
-    avatar: string;
-    name: string;
-    age: number;
-    gender: 'male' | 'female' | 'other';
-    city: string;
-    distance: number;
-    matchPercentage: number;
+import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
+import RecommendationListSkeleton from "./RecommendationListSkeleton";
+
+type RecommendationListProps = {
+    selectedRecommendationId: number | null;
+    onSelect: (recommendationId: RecommendationListItem["id"]) => void;
+    isLoading?: boolean;
+    data: RecommendationListItem[];
 }
 
-type ListItemProps = {
-    user: UserItem;
-    isSelected: boolean;
-    onSelect: () => void;
-}
-
-const data: UserItem[] = [
-    {
-        id: 1,
-        avatar: "https://imaginus.ca/cdn/shop/products/S-KC66F.jpg?v=1655155068",
-        name: 'Rihanna',
-        age: 38,
-        gender: 'female',
-        city: 'Tartu',
-        distance: 34,
-        matchPercentage: 86
-    },
-    {
-        id: 2,
-        avatar: "https://imaginus.ca/cdn/shop/products/S-KC66F.jpg?v=1655155068",
-        name: 'Rihanna',
-        age: 38,
-        gender: 'female',
-        city: 'Tartu',
-        distance: 34,
-        matchPercentage: 86
-    },
-    {
-        id: 3,
-        avatar: "https://imaginus.ca/cdn/shop/products/S-KC66F.jpg?v=1655155068",
-        name: 'Rihanna',
-        age: 38,
-        gender: 'female',
-        city: 'Tartu',
-        distance: 34,
-        matchPercentage: 86
-    },
-    {
-        id: 4,
-        avatar: "https://imaginus.ca/cdn/shop/products/S-KC66F.jpg?v=1655155068",
-        name: 'Rihanna',
-        age: 38,
-        gender: 'female',
-        city: 'Tartu',
-        distance: 34,
-        matchPercentage: 86
-    },
-]
-
-export default function RecommendationList() {
-    const [selectedUserId, setSelectedUserId] = useState(0);
+export default function RecommendationList({
+    selectedRecommendationId,
+    onSelect,
+    isLoading,
+    data
+}: RecommendationListProps) {
+    if (isLoading) return <RecommendationListSkeleton />
 
     return (
-        <Card className="w-100">
-            <CardHeader>
-                <CardTitle className="text-xl text-secondary-foreground">
-                    Recommended
-                </CardTitle>
+        <Card className="w-90 h-130 flex-col p-0">
+            <CardHeader className="p-6 pb-0">
+                <CardTitle className="text-xl">Recommended</CardTitle>
             </CardHeader>
 
-            <CardContent className="space-y-3">
-                {data.map((user) => (
-                    <ListItem
-                        key={user.id}
-                        user={user}
-                        isSelected={selectedUserId === user.id}
-                        onSelect={() => setSelectedUserId(user.id)}
-                    />
-                ))}
+            <CardContent className="flex-1 min-h-0">
+                <ScrollArea className="h-full pb-6">
+                    <div className="space-y-3 p-6 pb-0 pt-1">
+                        {data.map((rec) => (
+                            <ListItem
+                                key={rec.id}
+                                user={rec}
+                                isSelected={selectedRecommendationId === rec.id}
+                                onSelect={() => onSelect(rec.id)}
+                            />
+                        ))}
+                    </div>
+                </ScrollArea>
             </CardContent>
         </Card>
     );
+}
+
+type ListItemProps = {
+    user: RecommendationListItem;
+    isSelected: boolean;
+    onSelect: () => void;
 }
 
 function ListItem({ user, isSelected, onSelect }: ListItemProps) {
@@ -114,42 +73,59 @@ function ListItem({ user, isSelected, onSelect }: ListItemProps) {
         <Item
             size='lg'
             variant='outline'
-            onClick={onSelect}
-            className={cn(
-                "cursor-pointer",
-                "transition-all duration-200",
-                isSelected &&
-                [
-                    "border-primary",
-                    "bg-[linear-gradient(130deg,transparent_8%,var(--primary-dark)_35%,transparent_100%)]",
-                    "shadow-(--surface-active-card-shadow)",
-                ]
-            )}
+            asChild
         >
-            <ItemMedia>
-                <Avatar size="lg">
-                    <AvatarImage src={user.avatar} />
-                    <AvatarFallback>
-                        <AvatarPlaceholder gender={user.gender} />
-                    </AvatarFallback>
-                </Avatar>
-            </ItemMedia>
+            <Button
+                type="button"
+                variant='outline'
+                onClick={onSelect}
+                aria-pressed={isSelected}
+                className={cn(
+                    "relative isolate flex w-full items-center overflow-hidden transition-all duration-400",
+                    "active:scale-[0.99]",
 
-            <ItemContent className="gap-0">
-                <ItemTitle className="text-base">
-                    {user.name}, {user.age}
-                </ItemTitle>
-                <ItemDescription className="flex items-center">
-                    {user.city}
-                    <DotIcon />
-                    {user.distance} km away
-                </ItemDescription>
-            </ItemContent>
+                    "before:absolute before:inset-0 before:-z-10",
+                    "before:bg-[linear-gradient(130deg,transparent_8%,color-mix(in_oklab,var(--primary)_18%,transparent)_35%,transparent_100%)]",
+                    "dark:before:bg-[linear-gradient(130deg,transparent_8%,color-mix(in_oklab,var(--primary)_35%,transparent)_35%,transparent_100%)]",
+                    "before:bg-[length:220%_220%]",
+                    "before:bg-[position: 60%_0%]",
+                    "before:opacity-0 before:transition-all before:duration-400",
+                    "hover:before:bg-[position:100%_50%] hover:before:opacity-100 hover:border-primary/50",
 
-            <ItemActions className="flex flex-col gap-1">
-                <span>{user.matchPercentage}%</span>
-                <span className="text-secondary-foreground">match</span>
-            </ItemActions>
+                    isSelected && [
+                        "border-primary",
+                        "ring-1 ring-primary/50",
+                        "shadow-(--surface-active-card-shadow)",
+                        "scale-[1.01]",
+                        "before:opacity-100",
+                    ]
+                )}
+            >
+                <ItemMedia className="shrink-0">
+                    <ProfileAvatar
+                        src={user.avatar}
+                        firstName={user.firstName}
+                        gender={user.gender}
+                        size="lg"
+                    />
+                </ItemMedia>
+
+                <ItemContent className="min-w-0 flex-1 gap-0">
+                    <ItemTitle className="text-base">
+                        {user.firstName}, {user.age}
+                    </ItemTitle>
+                    <ItemDescription className="flex items-center">
+                        {user.location.name}
+                        <DotIcon />
+                        {user.distanceKm} km away
+                    </ItemDescription>
+                </ItemContent>
+
+                <ItemActions className="ml-auto flex shrink-0 flex-col items-end gap-1">
+                    <span>{user.matchPercentage}%</span>
+                    <span className="text-secondary-foreground">match</span>
+                </ItemActions>
+            </Button>
         </Item>
     );
 }

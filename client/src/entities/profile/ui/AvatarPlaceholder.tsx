@@ -6,6 +6,7 @@ import NeutralPlaceholder from '@/shared/assets/avatar-neutral-placeholder.png';
 
 type AvatarGender = {
     variant: Gender;
+    className: string;
 }
 
 const placeholderByGender = {
@@ -14,12 +15,12 @@ const placeholderByGender = {
     other: NeutralPlaceholder,
 } as const;
 
-export default function AvatarPlaceholder({ variant }: AvatarGender) {
+export default function AvatarPlaceholder({ variant, className }: AvatarGender) {
     return (
         <img
             src={placeholderByGender[variant]}
-            alt={`${variant} avatar placeholder`}
-            className="size-full object-cover"
+            alt={`${variant} profile placeholder`}
+            className={`size-full object-cover ${className}`}
         />
     );
 }

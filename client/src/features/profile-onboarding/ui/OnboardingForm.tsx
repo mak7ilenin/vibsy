@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useForm } from 'react-hook-form';
+import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import OnboardingCard from "./OnboardingCard";
@@ -14,6 +15,8 @@ import onboardingSchema from "@/features/profile-onboarding/model/schemas";
 export default function OnboardingForm() {
     const [step, setStep] = useState(0);
     const progress = ((step + 1) / onboardingSteps.length) * 100;
+    
+    const navigate = useNavigate();
 
     const currentStep = onboardingSteps[step];
     const StepComponent = currentStep.component;

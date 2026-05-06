@@ -1,6 +1,10 @@
-import type { Gender, Vibe } from "../model/types";
+import type {
+    Gender, LookingForGender, RelationshipType,
+    Smoking, Drinking, ActivityLevel, SleepSchedule,
+    Cortisol, Vibe
+} from "../model/types";
 
-export type ProfileDto = {
+export interface ProfileDto {
     id: number;
     userId: number;
 
@@ -8,29 +12,29 @@ export type ProfileDto = {
     lastName: string;
     birthDate: string;
     gender: Gender;
-    
+
     location: string;
     latitude: number;
     longitude: number;
     maxRadiusKm: number;
-    
-    lookingFor: 'male' | 'female' | 'both';
+
+    lookingFor: LookingForGender;
     lookingForAgeMin: number;
     lookingForAgeMax: number;
-    relationshipType: 'friendship' | 'dating' | 'long_term' | 'casual';
-    
-    smoking: 'yes' | 'no' | 'sometimes';
-    drinking: 'yes' | 'no' | 'occasionally';
-    activityLevel: 'low' | 'moderate' | 'high';
-    sleepSchedule: 'early_bird' | 'night_owl' | 'flexible';
-    
+    relationshipType: RelationshipType;
+
+    smoking: Smoking;
+    drinking: Drinking;
+    activityLevel: ActivityLevel;
+    sleepSchedule: SleepSchedule;
+
     vibe: Vibe;
-    cortisol: 'low' | 'medium' | 'high';
+    cortisol: Cortisol;
 
     aboutMe: string;
     pictureUrl: string;
     conversationHook: string;
-    
+
     online: boolean;
     createdAt: string;
     updatedAt: string;
