@@ -15,4 +15,4 @@ export const buttonGroupVariants = cva(
             orientation: "horizontal",
         },
     }
-)
+);
