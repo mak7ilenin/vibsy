@@ -11,7 +11,6 @@ const onboardingSteps = [
         component: BasicInfoStep,
         fields: [
             'firstName',
-            'lastName',
             'birthDate',
             'gender',
             'location',

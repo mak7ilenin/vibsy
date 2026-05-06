@@ -9,33 +9,31 @@ import LocationSearchField from '../fields/LocationSearchField';
 import BirthdateField from "../fields/BirthdateField";
 import SelectField from "../fields/SelectField";
 
-type InputFieldProps = OnboardingStepProps & {
-    name: 'firstName' | 'lastName';
-    label: string;
-    placeholder: string;
-    autoComplete: 'given-name' | 'family-name';
-}
-
 export default function BasicInfoStep({ form }: OnboardingStepProps) {
     return (
         <FieldGroup>
-            <div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
-                <InputField
-                    form={form}
-                    name="firstName"
-                    label="First name"
-                    placeholder="Enter first name"
-                    autoComplete="given-name"
-                />
+            <Controller
+                name='firstName'
+                control={form.control}
+                render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel htmlFor='onb-firstName'>First name</FieldLabel>
 
-                <InputField
-                    form={form}
-                    name="lastName"
-                    label="Last name"
-                    placeholder="Enter last name"
-                    autoComplete="family-name"
-                />
-            </div>
+                        <Input
+                            {...field}
+                            id='onb-firstName'
+                            aria-invalid={fieldState.invalid}
+                            placeholder="Enter first name"
+                            autoComplete="given-name"
+                            autoCapitalize="words"
+                        />
+
+                        {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                        )}
+                    </Field>
+                )}
+            />
 
             <div className="grid grid-cols-1 gap-4 xs:grid-cols-2">
                 <BirthdateField form={form} />
@@ -55,40 +53,5 @@ export default function BasicInfoStep({ form }: OnboardingStepProps) {
 
             <LocationSearchField form={form} />
         </FieldGroup>
-    );
-}
-
-function InputField({
-    form,
-    name,
-    label,
-    placeholder,
-    autoComplete
-}: InputFieldProps) {
-    const id = `onb-${name}`;
-
-    return (
-        <Controller
-            name={name}
-            control={form.control}
-            render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={id}>{label}</FieldLabel>
-
-                    <Input
-                        {...field}
-                        id={id}
-                        aria-invalid={fieldState.invalid}
-                        placeholder={placeholder}
-                        autoComplete={autoComplete}
-                        autoCapitalize="words"
-                    />
-
-                    {fieldState.error && (
-                        <FieldError errors={[fieldState.error]} />
-                    )}
-                </Field>
-            )}
-        />
     );
 }

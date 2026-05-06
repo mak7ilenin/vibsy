@@ -7,7 +7,6 @@ export function mapProfileDtoToProfile(dto: ProfileDto): Profile {
         userId: dto.userId,
 
         firstName: dto.firstName,
-        lastName: dto.lastName,
         birthDate: new Date(dto.birthDate),
         gender: dto.gender,
         location: {

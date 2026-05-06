@@ -25,7 +25,6 @@ export default function OnboardingForm() {
         resolver: zodResolver(onboardingSchema),
         defaultValues: {
             firstName: "",
-            lastName: "",
             birthDate: undefined,
             gender: undefined,
             location: null,

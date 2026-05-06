@@ -32,7 +32,6 @@ export interface Profile {
     userId: number;
 
     firstName: string;
-    lastName: string;
     birthDate: Date;
     gender: Gender;
     location: ProfileLocation;

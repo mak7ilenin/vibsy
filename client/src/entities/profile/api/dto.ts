@@ -9,7 +9,6 @@ export interface ProfileDto {
     userId: number;
 
     firstName: string;
-    lastName: string;
     birthDate: string;
     gender: Gender;
 

@@ -1,10 +1,8 @@
 import { type FieldPath } from "react-hook-form";
 import { Button } from "@/shared/ui/button";
 
-import type {
-    OnboardingStepProps,
-    OnboardingFormValues
-} from "@/features/profile-onboarding/model/types";
+import type { OnboardingStepProps } from "../model/types";
+import type { OnboardingFormValues } from "../model/schemas";
 
 type OnboardingFooterProps = OnboardingStepProps & {
     step: number;
@@ -23,11 +21,14 @@ export default function OnboardingFooter({
     const isFirstStep = step === 0;
     const isLastStep = step === maxSteps - 1;
 
-    function handleBack() {
+    function handleBack(event: React.MouseEvent<HTMLButtonElement>) {
+        event.preventDefault();
         setStep((prev) => Math.max(prev - 1, 0));
     }
 
-    async function handleNext() {
+    async function handleNext(event: React.MouseEvent<HTMLButtonElement>) {
+        event.preventDefault();
+
         const isValid = await form.trigger([...fields]);
         if (!isValid) return;
 
@@ -49,6 +50,7 @@ export default function OnboardingFooter({
 
             {isLastStep ? (
                 <Button
+                    key="submit-button"
                     type="submit"
                     variant="primary"
                     className="w-full xs:w-auto"
@@ -57,6 +59,7 @@ export default function OnboardingFooter({
                 </Button>
             ) : (
                 <Button
+                    key="next-button"
                     type="button"
                     variant="primary"
                     className="w-full xs:w-auto"
