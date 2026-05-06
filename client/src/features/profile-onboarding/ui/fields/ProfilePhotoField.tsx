@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { XIcon, Upload } from "lucide-react";
 
 import {
@@ -20,41 +20,61 @@ import CropImageDialog from "@/features/profile-onboarding/ui/CropImageDialog";
 type ProfilePhotoFieldProps = OnboardingStepProps;
 type FileInputFieldProps = { onUpload: (file: File | null) => void }
 
+function revokeBlobUrl(url: string | null) {
+    if (url?.startsWith("blob:")) {
+        URL.revokeObjectURL(url);
+    }
+}
+
 export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
     const [isOpenDialog, setIsOpenDialog] = useState(false);
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
-    const [croppedFile, setCroppedFile] = useState<File | null>(null);
+
+    useEffect(() => {
+        return () => {
+            revokeBlobUrl(imageUrl);
+            revokeBlobUrl(preview);
+        };
+    }, [imageUrl, preview]);
 
     function onUpload(file: File | null) {
         if (!file) return;
 
-        if (imageUrl) URL.revokeObjectURL(imageUrl);
-
         const url = URL.createObjectURL(file);
 
+        revokeBlobUrl(imageUrl);
         setImageUrl(url);
         setIsOpenDialog(true);
     }
 
-    function handleCropComplete(file: File, previewUrl: string) {
-        if (preview) URL.revokeObjectURL(preview);
+    function handleCropComplete(_file: File, previewUrl: string) {
+        revokeBlobUrl(preview);
 
-        setCroppedFile(file);
         setPreview(previewUrl);
         setIsOpenDialog(false);
 
-        // TODO: upload picture on server
-        form.setValue("pictureUrl", previewUrl);
+        // TODO: upload picture to the server and store the real uploaded URL instead.
+        form.setValue("pictureUrl", previewUrl, {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
     }
 
     function removePhoto() {
-        if (imageUrl) URL.revokeObjectURL(imageUrl);
-        if (preview) URL.revokeObjectURL(preview);
+        revokeBlobUrl(imageUrl);
+        revokeBlobUrl(preview);
 
         setImageUrl(null);
         setPreview(null);
-        setCroppedFile(null);
+        setIsOpenDialog(false);
+
+        form.setValue("pictureUrl", "", {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
     }
 
     return (
@@ -187,6 +207,7 @@ function FileInputField({ onUpload }: FileInputFieldProps) {
                 className="sr-only"
                 onChange={(e) => {
                     onUpload(e.target.files?.[0] ?? null);
+                    e.target.value = "";
                 }}
             />
         </Label>

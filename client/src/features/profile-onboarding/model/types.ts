@@ -1,9 +1,6 @@
-import * as z from 'zod';
-import type onboardingSchema from './schemas';
-import type { UseFormReturn, } from 'react-hook-form';
-
-export type OnboardingFormValues = z.infer<typeof onboardingSchema>;
+import type { UseFormReturn } from 'react-hook-form';
+import type { OnboardingFormValues, OnboardingSubmitValues } from './schemas';
 
 export type OnboardingStepProps = {
-    form: UseFormReturn<OnboardingFormValues>;
-}
+    form: UseFormReturn<OnboardingFormValues, unknown, OnboardingSubmitValues>;
+};

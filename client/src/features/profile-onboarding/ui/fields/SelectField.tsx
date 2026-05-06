@@ -9,14 +9,15 @@ import {
 } from "@/shared/ui/select";
 import { Field, FieldLabel, FieldError } from "@/shared/ui/field";
 
+import type { OnboardingFormValues } from "@/features/profile-onboarding/model/schemas";
 import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 
-type SelectFieldProps = OnboardingStepProps & {
-    name: Path<OnboardingStepProps>;
+type SelectFieldProps = Pick<OnboardingStepProps, "form"> & {
+    name: Path<OnboardingFormValues>;
     label: string;
     placeholder: string;
     items: { value: string; label: string }[];
-}
+};
 
 export default function SelectField({
     form,
@@ -24,18 +25,21 @@ export default function SelectField({
     label,
     placeholder,
     items,
-}: SelectFieldProps<T>) {
+}: SelectFieldProps) {
     const id = `onb-${name}`;
 
     return (
-        <Controller
+        <Controller<OnboardingFormValues, Path<OnboardingFormValues>>
             name={name}
             control={form.control}
             render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>
                     <FieldLabel htmlFor={id}>{label}</FieldLabel>
 
-                    <Select value={String(field.value ?? "")} onValueChange={field.onChange}>
+                    <Select
+                        value={String(field.value ?? "")}
+                        onValueChange={field.onChange}
+                    >
                         <SelectTrigger id={id} aria-invalid={fieldState.invalid}>
                             <SelectValue placeholder={placeholder} />
                         </SelectTrigger>

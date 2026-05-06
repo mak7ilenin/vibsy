@@ -60,6 +60,13 @@ const profileLocationSchema = z.object({
     longitude: z.number(),
 });
 
+const requiredLocationSchema = profileLocationSchema
+    .nullable()
+    .refine((value) => value !== null, {
+        message: "Location is required",
+    })
+    .transform((value) => value!);
+
 function isAtLeastAge(date: Date, minAge: number) {
     const today = new Date();
 
@@ -72,10 +79,12 @@ function isAtLeastAge(date: Date, minAge: number) {
     return date <= minBirthDate;
 }
 
-const requiredLocationSchema = profileLocationSchema
-    .nullable()
-    .refine((value) => value !== null, {
-        message: "Location is required",
+const requiredBirthDateSchema = z
+    .date({
+        error: "Birth date is required",
+    })
+    .refine((date) => isAtLeastAge(date, 18), {
+        message: "You must be at least 18 years old",
     });
 
 export const onboardingSchema = z.object({
@@ -83,14 +92,7 @@ export const onboardingSchema = z.object({
     lastName: z.string().min(1, "Last name is required"),
     gender: genderSchema,
     location: requiredLocationSchema,
-    birthDate: z
-        .date({
-            error: "Birth date is required",
-        })
-        .refine((date) => isAtLeastAge(date, 18), {
-            message: "You must be at least 18 years old",
-        }),
-
+    birthDate: requiredBirthDateSchema,
 
     lookingFor: lookingForSchema,
     relationshipType: relationshipTypeSchema,
@@ -115,5 +117,8 @@ export const onboardingSchema = z.object({
         .max(130, "Keep it under 130 characters")
         .optional(),
 });
+
+export type OnboardingFormValues = z.input<typeof onboardingSchema>;
+export type OnboardingSubmitValues = z.output<typeof onboardingSchema>;
 
 export default onboardingSchema;

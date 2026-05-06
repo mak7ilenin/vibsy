@@ -3,7 +3,7 @@ import type { Location } from "@/entities/profile/model/types";
 export default function getLocation(): Promise<Location> {
     return new Promise((resolve, reject) => {
         if (!navigator.geolocation) {
-            reject("Geolocation not supported");
+            reject(new Error("Geolocation is not supported by this browser"));
             return;
         }
 
@@ -11,7 +11,6 @@ export default function getLocation(): Promise<Location> {
             async (pos) => {
                 try {
                     const { latitude, longitude } = pos.coords;
-
                     const location = await reverseGeocode(latitude, longitude);
 
                     resolve(location);
@@ -24,21 +23,63 @@ export default function getLocation(): Promise<Location> {
     });
 }
 
-async function reverseGeocode(lat: number, lon: number) {
+type NominatimAddress = {
+    city?: string;
+    town?: string;
+    village?: string;
+    municipality?: string;
+    city_district?: string;
+    suburb?: string;
+    county?: string;
+    state?: string;
+    country?: string;
+    country_code?: string;
+};
+
+type NominatimReverseResponse = {
+    lat?: string;
+    lon?: string;
+    display_name?: string;
+    address?: NominatimAddress;
+};
+
+function getPlaceName(address?: NominatimAddress, displayName?: string) {
+    return (
+        address?.city ??
+        address?.town ??
+        address?.village ??
+        address?.municipality ??
+        address?.city_district ??
+        address?.suburb ??
+        address?.county ??
+        address?.state ??
+        displayName?.split(",")[0]?.trim() ??
+        "Unknown location"
+    );
+}
+
+function formatLocationName(address?: NominatimAddress, displayName?: string) {
+    const placeName = getPlaceName(address, displayName);
+    const countryCode = address?.country_code?.toUpperCase();
+
+    return countryCode ? `${placeName}, ${countryCode}` : placeName;
+}
+
+async function reverseGeocode(lat: number, lon: number): Promise<Location> {
     const res = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=en`
     );
 
-    const data = await res.json();
-    const location = data.address;
+    if (!res.ok) {
+        throw new Error("Failed to fetch location name");
+    }
 
-    const city = location.town ?? location.municipality ?? location.city_district;
-    const countryCode = location.country_code?.toUpperCase();
+    const data = (await res.json()) as NominatimReverseResponse;
 
     return {
-        name: `${city}, ${countryCode}`,
-        latitude: Number(data.lat),
-        longitude: Number(data.lon),
+        name: formatLocationName(data.address, data.display_name),
+        latitude: Number(data.lat ?? lat),
+        longitude: Number(data.lon ?? lon),
     };
 }
 

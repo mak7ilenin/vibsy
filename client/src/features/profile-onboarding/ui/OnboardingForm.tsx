@@ -5,7 +5,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import OnboardingCard from "./OnboardingCard";
 import OnboardingFooter from "./OnboardingFooter";
 import onboardingSteps from "./onboardingSteps";
-import type { OnboardingFormValues } from "@/features/profile-onboarding/model/types";
+import type {
+    OnboardingFormValues,
+    OnboardingSubmitValues
+} from "@/features/profile-onboarding/model/schemas";
 import onboardingSchema from "@/features/profile-onboarding/model/schemas";
 
 export default function OnboardingForm() {
@@ -15,23 +18,38 @@ export default function OnboardingForm() {
     const currentStep = onboardingSteps[step];
     const StepComponent = currentStep.component;
 
-    const form = useForm<OnboardingFormValues>({
+    const form = useForm<OnboardingFormValues, unknown, OnboardingSubmitValues>({
         resolver: zodResolver(onboardingSchema),
         defaultValues: {
-            firstName: '',
-            lastName: '',
+            firstName: "",
+            lastName: "",
             birthDate: undefined,
+            gender: undefined,
             location: null,
+
             lookingFor: undefined,
+            relationshipType: undefined,
             lookingForAgeRange: [18, 35],
-            cortisol: 'medium',
-            pictureUrl: '',
+
+            smoking: undefined,
+            drinking: undefined,
+            activityLevel: undefined,
+            sleepSchedule: undefined,
+
+            vibe: undefined,
+            cortisol: "medium",
+
+            pictureUrl: "",
+            aboutMe: "",
+            conversationHook: "",
         },
-        mode: 'onChange',
+        mode: "onChange",
     });
 
-    function onSubmit(data: OnboardingFormValues) {
-        console.log(data);
+    function onSubmit(data: OnboardingSubmitValues) {
+        // TODO: replace this with the real create-profile API call.
+        console.log("Onboarding submitted:", data);
+        navigate("/recommendations");
     }
 
     return (
