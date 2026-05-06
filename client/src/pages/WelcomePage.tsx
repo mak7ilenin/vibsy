@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { cn } from '@/shared/lib/utils';
 
 import { Button } from '@/shared/ui/button';
 import hero from '@/shared/assets/hero.png';
@@ -81,15 +82,15 @@ function HeroVisual() {
         <div
             aria-hidden="true"
             className="
-                    hidden pointer-events-none absolute right-0 -bottom-3/7 z-0 rotate-45
-                    w-4xl lg:w-[49vw] sm:block lg:top-1/5 lg:rotate-0 lg:bottom-0
-                "
+                hidden pointer-events-none absolute right-0 -bottom-3/7 z-0 rotate-45
+                w-4xl lg:w-[49vw] sm:block lg:top-1/5 lg:rotate-0 lg:bottom-0
+            "
         >
             <DecorativeEl
-                className="
-                        'h-full w-auto max-w-none translate-x-[16%] scale-[1.35] translate-y-[5%] origin-bottom-right lg:scale-[1.2]',
-                        'dark:text-primary/30 text-primary/15 lg:text-primary/50'
-                    "
+                className={cn(
+                    'h-full w-auto max-w-none translate-x-[16%] scale-[1.35] translate-y-[5%] origin-bottom-right lg:scale-[1.2]',
+                    'dark:text-primary/30 text-primary/15 lg:text-primary/50'
+                )}
             />
         </div>
     );

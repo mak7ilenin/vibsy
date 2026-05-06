@@ -9,7 +9,7 @@ import {
 } from "@/shared/ui/field";
 import { Slider } from "@/shared/ui/slider";
 
-import type { OnboardingStepProps } from "@/features/profile/model/types";
+import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 import SelectField from '../fields/SelectField';
 
 export default function PreferencesStep({ form }: OnboardingStepProps) {

@@ -11,7 +11,7 @@ import { Slider } from "@/shared/ui/slider";
 import { cn } from "@/shared/lib/utils";
 
 import SelectField from "../fields/SelectField";
-import type { OnboardingStepProps } from '@/features/profile/model/types'
+import type { OnboardingStepProps } from '@/features/profile-onboarding/model/types'
 
 export default function VibeStep({ form }: OnboardingStepProps) {
     return (

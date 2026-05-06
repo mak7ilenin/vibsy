@@ -15,7 +15,7 @@ import {
 } from '@/shared/ui/input-group';
 import { cn } from '@/shared/lib/utils';
 
-import type { OnboardingStepProps } from '@/features/profile/model/types';
+import type { OnboardingStepProps } from '@/features/profile-onboarding/model/types';
 import ProfilePhotoField from '../fields/ProfilePhotoField';
 
 type TextareaFieldProps = OnboardingStepProps & {

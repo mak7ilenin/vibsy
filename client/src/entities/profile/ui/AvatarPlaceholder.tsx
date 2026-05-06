@@ -1,9 +1,11 @@
+import type { Gender } from '../model/types';
+
 import MalePlaceholder from '@/shared/assets/avatar-male-placeholder.png';
 import FemalePlaceholder from '@/shared/assets/avatar-female-placeholder.png';
 import NeutralPlaceholder from '@/shared/assets/avatar-neutral-placeholder.png';
 
 type AvatarGender = {
-    gender: 'male' | 'female' | 'other';
+    variant: Gender;
 }
 
 const placeholderByGender = {
@@ -12,12 +14,12 @@ const placeholderByGender = {
     other: NeutralPlaceholder,
 } as const;
 
-export default function AvatarPlaceholder({ gender }: AvatarGender) {
+export default function AvatarPlaceholder({ variant }: AvatarGender) {
     return (
         <img
-            src={placeholderByGender[gender]}
-            alt={`${gender} avatar placeholder`}
-            className="h-full w-full object-cover"
+            src={placeholderByGender[variant]}
+            alt={`${variant} avatar placeholder`}
+            className="size-full object-cover"
         />
     );
 }

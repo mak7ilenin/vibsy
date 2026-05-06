@@ -4,7 +4,7 @@ import { Button } from "@/shared/ui/button";
 import type {
     OnboardingStepProps,
     OnboardingFormValues
-} from "@/features/profile/model/types";
+} from "@/features/profile-onboarding/model/types";
 
 type OnboardingFooterProps = OnboardingStepProps & {
     step: number;

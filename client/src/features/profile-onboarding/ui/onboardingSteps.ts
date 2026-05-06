@@ -13,6 +13,7 @@ const onboardingSteps = [
             'firstName',
             'lastName',
             'birthDate',
+            'gender',
             'location',
         ] as const,
     },

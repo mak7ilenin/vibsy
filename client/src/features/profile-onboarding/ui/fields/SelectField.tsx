@@ -9,7 +9,7 @@ import {
 } from "@/shared/ui/select";
 import { Field, FieldLabel, FieldError } from "@/shared/ui/field";
 
-import type { OnboardingStepProps } from "@/features/profile/model/types";
+import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 
 type SelectFieldProps = OnboardingStepProps & {
     name: Path<OnboardingStepProps>;

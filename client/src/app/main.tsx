@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router';
 
-import { ThemeProvider } from '@/app/providers/theme/ThemeProvider';
+import { ThemeProvider } from '@/shared/lib/theme/ThemeProvider';
 import { router } from '@/app/router';
 import '@/shared/styles';
 

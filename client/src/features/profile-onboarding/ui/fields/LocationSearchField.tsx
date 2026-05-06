@@ -11,24 +11,17 @@ import {
     ComboboxList,
 } from "@/shared/ui/combobox";
 
-import {
-    Field,
-    FieldLabel,
-    FieldError,
-} from "@/shared/ui/field";
-
+import { Field, FieldLabel, FieldError } from "@/shared/ui/field";
 import { ButtonGroup } from "@/shared/ui/button-group";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
-import getLocation, { estonianCities } from "@/features/profile/api/location";
-import type { OnboardingStepProps, OnboardingFormValues, } from "@/features/profile/model/types";
-
+import getLocation, { estonianCities } from "@/features/profile-onboarding/api/location";
+import type { OnboardingStepProps, OnboardingFormValues, } from "@/features/profile-onboarding/model/types";
 
 type LocationControllerProps = {
     field: ControllerRenderProps<OnboardingFormValues, 'location'>;
 }
-
 type LocationValue = OnboardingFormValues["location"];
 
 export default function LocationSearchField({ form }: OnboardingStepProps) {

@@ -4,9 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import OnboardingCard from "./OnboardingCard";
 import OnboardingFooter from "./OnboardingFooter";
-import onboardingSteps from "./steps";
-import type { OnboardingFormValues } from "@/features/profile/model/types";
-import onboardingSchema from "@/features/profile/model/schemas";
+import onboardingSteps from "./onboardingSteps";
+import type { OnboardingFormValues } from "@/features/profile-onboarding/model/types";
+import onboardingSchema from "@/features/profile-onboarding/model/schemas";
 
 export default function OnboardingForm() {
     const [step, setStep] = useState(0);

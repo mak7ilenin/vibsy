@@ -1,6 +1,6 @@
 import SelectField from "../fields/SelectField";
 import { FieldGroup } from "@/shared/ui/field";
-import type { OnboardingStepProps } from '@/features/profile/model/types'
+import type { OnboardingStepProps } from '@/features/profile-onboarding/model/types'
 
 export default function LifestyleStep({ form }: OnboardingStepProps) {
     return (

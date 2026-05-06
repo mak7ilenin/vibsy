@@ -12,11 +12,10 @@ import { Badge } from "@/shared/ui/badge";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 
-import type { OnboardingStepProps } from "@/features/profile/model/types";
+import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 import { cn } from "@/shared/lib/utils";
 
-import CropImageDialog from "@/features/profile/ui/CropImageDialog";
-import AnimatedDashedBorder from "@/features/profile/ui/AnimatedDashedBorder";
+import CropImageDialog from "@/features/profile-onboarding/ui/CropImageDialog";
 
 type ProfilePhotoFieldProps = OnboardingStepProps;
 type FileInputFieldProps = { onUpload: (file: File | null) => void }
@@ -158,7 +157,27 @@ function FileInputField({ onUpload }: FileInputFieldProps) {
                 transition hover:text-primary
             "
         >
-            <AnimatedDashedBorder />
+            <svg
+                className="pointer-events-none absolute inset-0 size-full"
+                fill="none"
+                aria-hidden="true"
+            >
+                <rect
+                    x="1"
+                    y="1"
+                    width="calc(100% - 2px)"
+                    height="calc(100% - 2px)"
+                    rx={16}
+                    vectorEffect="non-scaling-stroke"
+                    className="
+                        stroke-muted-foreground/50 stroke-2
+                        [stroke-dasharray:6_6]
+                        group-hover:stroke-primary
+                        group-hover:animate-[dash_700ms_linear_infinite]
+                    "
+                />
+            </svg>
+
             <Upload strokeWidth={1.5} size={28} />
 
             <Input

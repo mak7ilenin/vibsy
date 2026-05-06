@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { useTheme } from '@/app/providers/theme/useTheme';
+import { useTheme } from '@/shared/lib/theme/useTheme';
 import { Button } from '@/shared/ui/button';
 
 type ThemeMode = 'light' | 'dark';

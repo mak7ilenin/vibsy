@@ -1,4 +1,4 @@
-import OnboardingForm from "@/features/profile/ui/onboarding/OnboardingForm";
+import OnboardingForm from "@/features/profile-onboarding/ui/OnboardingForm";
 
 export default function OnboardingPage() {
 

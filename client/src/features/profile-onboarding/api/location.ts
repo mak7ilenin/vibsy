@@ -1,8 +1,4 @@
-type Location = {
-    name: string;
-    latitude: number;
-    longitude: number;
-}
+import type { Location } from "@/entities/profile/model/types";
 
 export default function getLocation(): Promise<Location> {
     return new Promise((resolve, reject) => {

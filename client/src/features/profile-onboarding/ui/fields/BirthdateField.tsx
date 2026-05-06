@@ -18,7 +18,7 @@ import { Calendar } from "@/shared/ui/calendar";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
-import type { OnboardingStepProps } from "@/features/profile/model/types";
+import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 
 export default function BirthdateField({ form }: OnboardingStepProps) {
     const [dateOpen, setDateOpen] = useState(false);

@@ -5,6 +5,8 @@
 @import "./base.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
 
 @theme inline {
     --font-heading: "Manrope", sans-serif;
