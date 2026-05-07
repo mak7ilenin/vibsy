@@ -12,7 +12,7 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   }, 
-  // server: {
-  //   allowedHosts: ['coppiced-breanne-worried.ngrok-free.dev']
-  // }
+  server: {
+    allowedHosts: ['coppiced-breanne-worried.ngrok-free.dev']
+  }
 })

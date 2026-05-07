@@ -2,12 +2,6 @@ import { DotIcon } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 import {
-    Card,
-    CardHeader,
-    CardContent,
-    CardTitle
-} from "@/shared/ui/card";
-import {
     Item,
     ItemActions,
     ItemContent,
@@ -15,10 +9,11 @@ import {
     ItemMedia,
     ItemTitle,
 } from "@/shared/ui/item";
+import { Card, CardHeader, CardContent, CardTitle } from "@/shared/ui/card";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 import { Button } from "@/shared/ui/button";
 
-import type { RecommendationListItem } from "../model/types";
+import type { RecommendationListItem } from '@/features/recommendations/model/types';
 
 import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
 import RecommendationListSkeleton from "./RecommendationListSkeleton";
@@ -39,7 +34,7 @@ export default function RecommendationList({
     if (isLoading) return <RecommendationListSkeleton />
 
     return (
-        <Card className="w-90 h-130 flex-col p-0">
+        <Card className="flex h-full min-w-0 flex-col p-0">
             <CardHeader className="p-6 pb-0">
                 <CardTitle className="text-xl">Recommended</CardTitle>
             </CardHeader>

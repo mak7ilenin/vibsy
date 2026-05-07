@@ -17,7 +17,8 @@ import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
 import getLocation, { estonianCities } from "@/features/profile-onboarding/api/location";
-import type { OnboardingStepProps, OnboardingFormValues } from "@/features/profile-onboarding/model/types";
+import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
+import type { OnboardingFormValues } from "@/features/profile-onboarding/model/schemas";
 
 type LocationControllerProps = {
     field: ControllerRenderProps<OnboardingFormValues, 'location'>;

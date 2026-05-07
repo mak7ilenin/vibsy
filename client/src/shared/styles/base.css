@@ -8,19 +8,6 @@ html {
     color-scheme: light dark;
 }
 
-.theme-transition *:not(.theme-icon),
-.theme-transition *::before,
-.theme-transition *::after {
-    transition:
-        color .4s ease,
-        background-color .4s ease,
-        background-position .4s ease,
-        border-color .4s ease,
-        box-shadow .4s ease,
-        transform .4s ease,
-        opacity .4s ease !important;
-}
-
 body {
     position: relative;
     margin: 0;

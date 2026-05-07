@@ -6,7 +6,7 @@ import NeutralPlaceholder from '@/shared/assets/avatar-neutral-placeholder.png';
 
 type AvatarGender = {
     variant: Gender;
-    className: string;
+    className?: string;
 }
 
 const placeholderByGender = {

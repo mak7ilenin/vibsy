@@ -1,51 +1,42 @@
 import { useState, useMemo, useEffect } from "react";
 
 import { mockRecommendations } from "@/features/recommendations/api/seed";
-import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
 
-import RecommendationList from "@/features/recommendations/ui/RecommendationList";
-import RecommendationPreview from "@/features/recommendations/ui/RecommendationPreview";
+import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
+import DesktopRecommendations from "@/features/recommendations/ui/desktop/DesktopRecommendations";
+import MobileSwipeRecommendations from "@/features/recommendations/ui/mobile/MobileSwipeRecommendations";
 
 export default function RecommendationsPage() {
     const [isLoading, setIsLoading] = useState(true);
 
-    const mockData = useMemo(
-        () =>
-            [...mockRecommendations].sort(
-                (a, b) => b.matchPercentage - a.matchPercentage
-            ),
-        []
+    const mockData = useMemo(() =>
+        [...mockRecommendations].sort(
+            (a, b) => b.matchPercentage - a.matchPercentage
+        ), []
     );
-
-    const [selectedRecommendationId, setSelectedRecommendationId] =
-        useState<RecommendationPreviewData["id"] | null>(
-            mockData[0]?.id ?? null
-        );
 
     // Fake loading
     useEffect(() => {
         const timeoutId = setTimeout(() => {
             setIsLoading(false);
-        }, 800);
+        }, 400);
 
         return () => clearTimeout(timeoutId);
     }, []);
 
-    const selectedRecommendation = mockData
-        .find((rec) => rec.id === selectedRecommendationId) ?? null;
+    if (!mockData) return;
 
     return (
-        <section className="flex flex-1 gap-4">
-            <RecommendationList
-                selectedRecommendationId={selectedRecommendationId}
-                onSelect={setSelectedRecommendationId}
-                isLoading={isLoading}
-                data={mockData}
-            />
-            <RecommendationPreview
-                recommendation={selectedRecommendation}
+        <FittedPageLayout>
+            <DesktopRecommendations
+                recommendations={mockData}
                 isLoading={isLoading}
             />
-        </section>
+
+            <MobileSwipeRecommendations
+                recommendations={mockData}
+                isLoading={isLoading}
+            />
+        </FittedPageLayout>
     );
 }

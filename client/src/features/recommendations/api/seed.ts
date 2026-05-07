@@ -23,6 +23,7 @@ export const mockRecommendations: RecommendationPreviewData[] = [
             "You both enjoy relaxed city dates",
             "Your lifestyle preferences are compatible",
             "You are looking for similar relationship goals",
+            "You are looking for similar relationship goalsdfsdf"
         ],
     },
     {
