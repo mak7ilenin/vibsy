@@ -42,7 +42,7 @@ public class MeController {
                             description = "Missing or invalid JWT",
                             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             })
-    @GetMapping("/me")
+    @GetMapping({"/me", "/api/profile"})
     public UserSummaryResponse me(Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
         return profileService.getUserSummary(userId, userId);

@@ -17,8 +17,9 @@ public class OpenApiConfig {
                         .description("""
                                 REST for match-me: authentication, profiles, connections, dismissals.
 
-                                **Auth:** use `POST /auth/register` or `POST /auth/login` to obtain a JWT. \
-                                Send `Authorization: Bearer <token>` on all other routes.
+                                **Auth:** use `POST /auth/register` or `POST /auth/login`. Login sets an **HttpOnly** JWT cookie (`access_token` by default); \
+                                use `credentials: "include"` from the browser. `Authorization: Bearer <token>` is still accepted. \
+                                `POST /auth/logout` clears the cookie.
 
                                 **Users:** `GET /users/{id}` and related paths return **404** when the user does not exist \
                                 or the caller is not allowed to see that profile (same response in both cases).
