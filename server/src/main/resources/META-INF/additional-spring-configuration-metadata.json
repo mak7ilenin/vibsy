@@ -9,6 +9,21 @@
       "name": "app.jwt.expiration",
       "type": "java.time.Duration",
       "description": "JWT access token lifetime."
+    },
+    {
+      "name": "app.jwt.cookie.name",
+      "type": "java.lang.String",
+      "description": "Name of the HttpOnly cookie that stores the JWT after login."
+    },
+    {
+      "name": "app.jwt.cookie.secure",
+      "type": "java.lang.Boolean",
+      "description": "If true, the JWT cookie is sent only over HTTPS (required for cross-site cookies with SameSite=None)."
+    },
+    {
+      "name": "app.jwt.cookie.same-site",
+      "type": "java.lang.String",
+      "description": "SameSite attribute for the JWT cookie (e.g. Lax, Strict, None)."
     }
   ]
 }

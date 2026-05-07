@@ -41,18 +41,17 @@ public class AuthService {
     }
 
     @Transactional(readOnly = true)
-    public AuthResponse login(LoginRequest request) {
+    public LoginResult login(LoginRequest request) {
         String normalizedEmail = normalizeEmail(request.email());
 
         User user = userRepository.findByEmail(normalizedEmail)
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
                 .orElseThrow(() -> new InvalidCredentialsException("Invalid email or password"));
 
-        return new AuthResponse(
+        return new LoginResult(
                 user.getId(),
                 user.getEmail(),
-                jwtService.generateToken(user.getId()),
-                "Bearer");
+                jwtService.generateToken(user.getId()));
     }
 
     private String normalizeEmail(String email) {

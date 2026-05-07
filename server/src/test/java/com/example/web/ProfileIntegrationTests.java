@@ -1,5 +1,6 @@
 package com.example.web;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -10,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.util.Map;
 import java.util.UUID;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -272,6 +274,8 @@ class ProfileIntegrationTests {
                                 "password", PASSWORD))))
                 .andExpect(status().isOk())
                 .andReturn();
-        return objectMapper.readTree(loginResult.getResponse().getContentAsString()).get("token").asString();
+        Cookie accessToken = loginResult.getResponse().getCookie("access_token");
+        assertThat(accessToken).isNotNull();
+        return accessToken.getValue();
     }
 }
