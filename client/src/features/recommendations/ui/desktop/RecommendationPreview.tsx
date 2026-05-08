@@ -14,24 +14,26 @@ import { Button } from "@/shared/ui/button";
 import RecommendationPreviewSkeleton from "./RecommendationPreviewSkeleton";
 import RecommendationPreviewBadges from "../RecommendationPreviewBadges";
 import RecommendationPreviewLocation from "../RecommendationPreviewLocation";
-import RecommendationPreviewAvatar from "../RecommendationPreviewAvatar";
+import ProfilePicture from "@/entities/profile/ui/ProfilePicture";
 
 import type { RecommendationPreviewData } from "../../model/types";
 
 type RecommendationPreviewProps = {
     recommendation: RecommendationPreviewData | null;
     isLoading?: boolean;
+    onOpenProfile: () => void;
 }
 
 export default function RecommendationPreview({
     recommendation,
-    isLoading
+    isLoading,
+    onOpenProfile
 }: RecommendationPreviewProps) {
     if (isLoading || !recommendation) return <RecommendationPreviewSkeleton />;
 
     return (
         <Card className="flex h-full min-w-0 flex-row gap-4 overflow-hidden p-5 xl:gap-8 xl:p-6">
-            <RecommendationPreviewAvatar
+            <ProfilePicture
                 avatar={recommendation.avatar}
                 firstName={recommendation.firstName}
                 gender={recommendation.gender}
@@ -80,7 +82,11 @@ export default function RecommendationPreview({
                 </CardContent>
 
                 <CardFooter className="grid grid-cols-[1fr_auto_auto] gap-3 border-0">
-                    <Button variant='secondary'>
+                    <Button
+                        variant='secondary'
+                        onClick={onOpenProfile}
+                        disabled={isLoading || !recommendation}
+                    >
                         <Eye strokeWidth={1.5} />
                         View profile
                     </Button>

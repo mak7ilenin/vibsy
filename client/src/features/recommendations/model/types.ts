@@ -11,3 +11,5 @@ export type RecommendationPreviewData =
     RecommendationListItem &
     Pick<Profile, 'aboutMe' | 'vibe' | 'activityLevel' | 'cortisol'> &
     { reasons: string[] };
+
+export type SwipeDirection = "left" | "right";

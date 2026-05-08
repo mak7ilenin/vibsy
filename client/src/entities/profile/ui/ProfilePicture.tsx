@@ -1,6 +1,6 @@
 import { cn } from "@/shared/lib/utils";
-import type { RecommendationPreviewData } from "../model/types";
-import AvatarPlaceholder from "@/entities/profile/ui/AvatarPlaceholder";
+import type { Profile } from '../model/types';
+import AvatarPlaceholder from "./AvatarPlaceholder";
 
 const aspectClasses = {
     '9/16': 'aspect-[9/16]',
@@ -10,8 +10,8 @@ const aspectClasses = {
 
 type AspectRatio = keyof typeof aspectClasses;
 
-type RecommendationPreviewAvatarProps = Pick<
-    RecommendationPreviewData,
+type ProfilePictureProps = Pick<
+    Profile,
     'avatar' | 'firstName' | 'gender'
 > & {
     aspect?: AspectRatio;
@@ -20,7 +20,7 @@ type RecommendationPreviewAvatarProps = Pick<
     className?: string;
 }
 
-export default function RecommendationPreviewAvatar({
+export default function ProfilePicture({
     avatar,
     firstName,
     gender,
@@ -28,7 +28,7 @@ export default function RecommendationPreviewAvatar({
     draggable = false,
     fill,
     className
-}: RecommendationPreviewAvatarProps) {
+}: ProfilePictureProps) {
     return (
         <div
             className={cn(
@@ -54,5 +54,5 @@ export default function RecommendationPreviewAvatar({
                 />
             )}
         </div>
-    )
+    );
 }

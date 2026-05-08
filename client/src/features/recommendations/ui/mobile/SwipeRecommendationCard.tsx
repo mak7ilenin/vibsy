@@ -10,18 +10,22 @@ import { Button } from "@/shared/ui/button";
 
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
 
-import RecommendationPreviewAvatar from "../RecommendationPreviewAvatar";
+import ProfilePicture from "@/entities/profile/ui/ProfilePicture";
 import RecommendationPreviewLocation from "../RecommendationPreviewLocation";
 import RecommendationPreviewBadges from "../RecommendationPreviewBadges";
 
 type SwipeRecommendationCardProps = {
     recommendation: RecommendationPreviewData;
+    onOpenProfile: () => void;
 };
 
-export default function SwipeRecommendationCard({ recommendation }: SwipeRecommendationCardProps) {
+export default function SwipeRecommendationCard({
+    recommendation,
+    onOpenProfile
+}: SwipeRecommendationCardProps) {
     return (
         <Card className="grid h-full min-h-0 w-full grid-rows-[minmax(12rem,1fr)_auto] overflow-hidden p-0">
-            <RecommendationPreviewAvatar
+            <ProfilePicture
                 avatar={recommendation.avatar}
                 firstName={recommendation.firstName}
                 gender={recommendation.gender}
@@ -58,7 +62,10 @@ export default function SwipeRecommendationCard({ recommendation }: SwipeRecomme
                 </CardDescription>
 
                 <CardFooter className="justify-end px-0 pt-3 pb-0">
-                    <Button className="font-medium" variant='outline'>
+                    <Button
+                        className="font-medium" variant='outline'
+                        onClick={onOpenProfile}
+                    >
                         Show more
                     </Button>
                 </CardFooter>

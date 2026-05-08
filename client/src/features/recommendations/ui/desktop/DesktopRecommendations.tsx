@@ -7,15 +7,18 @@ import RecommendationPreview from './RecommendationPreview';
 type DesktopRecommendationsProps = {
     recommendations: RecommendationPreviewData[];
     isLoading: boolean;
+    onOpenProfile: (id: RecommendationPreviewData['id']) => void;
 }
 
 export default function DesktopRecommendations({
     recommendations,
-    isLoading
+    isLoading,
+    onOpenProfile
 }: DesktopRecommendationsProps) {
-
     const [selectedRecommendationId, setSelectedRecommendationId] =
-        useState<RecommendationPreviewData["id"] | null>(recommendations[0]?.id ?? null);
+        useState<RecommendationPreviewData["id"] | null>(
+            recommendations[0]?.id ?? null
+        );
 
     const selectedRecommendation =
         recommendations.find((rec) => rec.id === selectedRecommendationId) ??
@@ -40,6 +43,10 @@ export default function DesktopRecommendations({
             <RecommendationPreview
                 recommendation={selectedRecommendation}
                 isLoading={isLoading}
+                onOpenProfile={() => {
+                    if (!selectedRecommendation) return;
+                    onOpenProfile(selectedRecommendation.id);
+                }}
             />
         </div>
     );

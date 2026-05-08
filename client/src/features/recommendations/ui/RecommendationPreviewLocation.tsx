@@ -16,7 +16,7 @@ export default function RecommendationPreviewLocation({
     return (
         <div
             className='flex text-secondary-foreground'
-            style={{ gap: gap }}
+            style={{ gap: `calc(var(--spacing) * ${gap})` }}
         >
             <div className="flex items-center gap-2">
                 <MapPin size={iconSize} strokeWidth={1.5} />
