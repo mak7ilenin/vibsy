@@ -106,6 +106,7 @@ export default function RegistrationForm() {
                         variant='primary'
                         className='w-full xs:w-auto'
                         form='registration-form'
+                        disabled={isSubmitting}
                     >
                         {isSubmitting && <Spinner />}
                         {isSubmitting ? 'Signing up..' : 'Sign up'}

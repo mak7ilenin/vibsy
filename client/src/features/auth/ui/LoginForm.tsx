@@ -49,9 +49,7 @@ export default function LoginForm({ onSubmittingChange }: LoginFormProps) {
                 password: data.password,
             });
 
-            console.log(res);
-
-            toast.success("You have logged in successfully!");
+            toast.success("You have logged in successfully! " + res.email);
             navigate("/");
         } catch (error) {
             const message = error instanceof Error ? error.message : "Login failed";

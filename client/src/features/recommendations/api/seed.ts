@@ -15,7 +15,7 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         distanceKm: 4,
         matchPercentage: 94,
         aboutMe:
-            "Designer by day, playlist curator by night. I like spontaneous walks, cozy cafés, and people who can laugh at themselves.",
+            "Designer by day, playlist curator by night. I like spontaneous walks, cozy cafes, and people who can laugh at themselves.",
         vibe: "main_character",
         activityLevel: "moderate",
         cortisol: "medium",
@@ -23,7 +23,6 @@ export const mockRecommendations: RecommendationPreviewData[] = [
             "You both enjoy relaxed city dates",
             "Your lifestyle preferences are compatible",
             "You are looking for similar relationship goals",
-            "You are looking for similar relationship goalsdfsdf"
         ],
     },
     {
@@ -40,7 +39,7 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         distanceKm: 11,
         matchPercentage: 89,
         aboutMe:
-            "Software engineer, gym regular, and Sunday pancake loyalist. I’m into deep conversations and tiny road trips.",
+            "Software engineer, gym regular, and Sunday pancake loyalist. I am into deep conversations and tiny road trips.",
         vibe: "locked_in",
         activityLevel: "high",
         cortisol: "low",
@@ -112,7 +111,7 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         distanceKm: 31,
         matchPercentage: 91,
         aboutMe:
-            "I’m into slow mornings, film photography, baking cinnamon rolls, and finding beautiful corners in ordinary places.",
+            "I am into slow mornings, film photography, baking cinnamon rolls, and finding beautiful corners in ordinary places.",
         vibe: "romantic",
         activityLevel: "moderate",
         cortisol: "low",

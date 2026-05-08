@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { XIcon, Upload } from "lucide-react";
 
 import {
@@ -31,12 +31,23 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
     const [imageUrl, setImageUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(null);
 
+    const imageUrlRef = useRef<string | null>(null);
+    const previewRef = useRef<string | null>(null);
+
+    useEffect(() => {
+        imageUrlRef.current = imageUrl;
+    }, [imageUrl]);
+
+    useEffect(() => {
+        previewRef.current = preview;
+    }, [preview]);
+
     useEffect(() => {
         return () => {
-            revokeBlobUrl(imageUrl);
-            revokeBlobUrl(preview);
+            revokeBlobUrl(imageUrlRef.current);
+            revokeBlobUrl(previewRef.current);
         };
-    }, [imageUrl, preview]);
+    }, []);
 
     function onUpload(file: File | null) {
         if (!file) return;
@@ -44,7 +55,10 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
         const url = URL.createObjectURL(file);
 
         revokeBlobUrl(imageUrl);
+        revokeBlobUrl(preview);
+
         setImageUrl(url);
+        setPreview(null);
         setIsOpenDialog(true);
     }
 
@@ -55,11 +69,11 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
         setIsOpenDialog(false);
 
         // TODO: upload picture to the server and store the real uploaded URL instead.
-        form.setValue("pictureUrl", previewUrl, {
-            shouldDirty: true,
-            shouldTouch: true,
-            shouldValidate: true,
-        });
+        // form.setValue("pictureUrl", previewUrl, {
+        //     shouldDirty: true,
+        //     shouldTouch: true,
+        //     shouldValidate: true,
+        // });
     }
 
     function removePhoto() {
@@ -69,6 +83,9 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
         setImageUrl(null);
         setPreview(null);
         setIsOpenDialog(false);
+
+        imageUrlRef.current = null;
+        previewRef.current = null;
 
         form.setValue("pictureUrl", "", {
             shouldDirty: true,

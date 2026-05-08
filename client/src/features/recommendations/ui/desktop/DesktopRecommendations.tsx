@@ -17,8 +17,10 @@ export default function DesktopRecommendations({
     const [selectedRecommendationId, setSelectedRecommendationId] =
         useState<RecommendationPreviewData["id"] | null>(recommendations[0]?.id ?? null);
 
-    const selectedRecommendation = recommendations
-        .find((rec) => rec.id === selectedRecommendationId) ?? null;
+    const selectedRecommendation =
+        recommendations.find((rec) => rec.id === selectedRecommendationId) ??
+        recommendations[0] ??
+        null;
 
     return (
         <div
