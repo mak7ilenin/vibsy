@@ -1,12 +1,14 @@
 package com.example.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.Map;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,7 +18,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 @Import(TestcontainersConfiguration.class)
@@ -73,7 +74,7 @@ class AuthIntegrationTests {
     }
 
     @Test
-    void loginReturnsTokenAndMeUsesBearerAuthentication() throws Exception {
+    void loginSetsHttpOnlyCookieAndMeAcceptsCookieOrBearer() throws Exception {
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
@@ -87,18 +88,33 @@ class AuthIntegrationTests {
                                 "email", "bob@example.com",
                                 "password", "super-secret-password"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isString())
-                .andExpect(jsonPath("$.tokenType").value("Bearer"))
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.email").value("bob@example.com"))
                 .andReturn();
 
-        JsonNode loginBody = objectMapper.readTree(loginResult.getResponse().getContentAsString());
-        String token = loginBody.get("token").asString();
+        Cookie authCookie = loginResult.getResponse().getCookie("access_token");
+        assertThat(authCookie).isNotNull();
+        assertThat(authCookie.isHttpOnly()).isTrue();
+        assertThat(authCookie.getValue()).isNotBlank();
 
-        mockMvc.perform(get("/me")
-                        .header("Authorization", "Bearer " + token))
+        mockMvc.perform(get("/me").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.email").value("bob@example.com"));
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+
+        mockMvc.perform(get("/api/profile").cookie(authCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+
+        mockMvc.perform(get("/me")
+                        .header("Authorization", "Bearer " + authCookie.getValue()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
     }
 
     @Test
@@ -134,6 +150,41 @@ class AuthIntegrationTests {
     }
 
     @Test
+    void meRejectsMalformedCookieToken() throws Exception {
+        Cookie bad = new Cookie("access_token", "definitely-not-a-jwt");
+        mockMvc.perform(get("/me").cookie(bad))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid token"));
+    }
+
+    @Test
+    void logoutClearsCookie() throws Exception {
+        mockMvc.perform(post("/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "eve@example.com",
+                                "password", "super-secret-password"))))
+                .andExpect(status().isCreated());
+
+        MvcResult loginResult = mockMvc.perform(post("/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "email", "eve@example.com",
+                                "password", "super-secret-password"))))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        assertThat(loginResult.getResponse().getCookie("access_token")).isNotNull();
+
+        MvcResult logoutResult = mockMvc.perform(post("/auth/logout")).andExpect(status().isNoContent()).andReturn();
+
+        Cookie cleared = logoutResult.getResponse().getCookie("access_token");
+        assertThat(cleared).isNotNull();
+        assertThat(cleared.getMaxAge()).isZero();
+        assertThat(cleared.getValue()).isBlank();
+    }
+
+    @Test
     void loginIgnoresInvalidBearerHeaderBecauseEndpointIsPublic() throws Exception {
         mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -142,14 +193,19 @@ class AuthIntegrationTests {
                                 "password", "super-secret-password"))))
                 .andExpect(status().isCreated());
 
-        mockMvc.perform(post("/auth/login")
+        MvcResult loginResult = mockMvc.perform(post("/auth/login")
                         .header("Authorization", "Bearer definitely-not-a-jwt")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "dana@example.com",
                                 "password", "super-secret-password"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.token").isString());
+                .andExpect(jsonPath("$.email").value("dana@example.com"))
+                .andReturn();
+
+        Cookie setCookie = loginResult.getResponse().getCookie("access_token");
+        assertThat(setCookie).isNotNull();
+        assertThat(setCookie.getValue()).isNotBlank().isNotEqualTo("definitely-not-a-jwt");
     }
 
     @Test
@@ -157,6 +213,7 @@ class AuthIntegrationTests {
         mockMvc.perform(get("/v3/api-docs"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.components.securitySchemes.bearerAuth.scheme").value("bearer"))
-                .andExpect(jsonPath("$.paths['/me'].get.security[0].bearerAuth").isArray());
+                .andExpect(jsonPath("$.paths['/me'].get.security[0].bearerAuth").isArray())
+                .andExpect(jsonPath("$.paths['/api/profile'].get.security[0].bearerAuth").isArray());
     }
 }

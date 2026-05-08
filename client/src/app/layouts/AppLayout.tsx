@@ -12,6 +12,7 @@ export default function AppLayout() {
         <>
             <AppBackground />
             <Toaster />
+
             <LoginDialog
                 isOpen={loginOpen}
                 onOpenChange={setLoginOpen}
