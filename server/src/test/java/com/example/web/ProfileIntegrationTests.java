@@ -49,6 +49,7 @@ class ProfileIntegrationTests {
                 .andExpect(jsonPath("$.firstName").value(nullValue()))
                 .andExpect(jsonPath("$.aboutMe").value(nullValue()))
                 .andExpect(jsonPath("$.location").value(nullValue()))
+                .andExpect(jsonPath("$.gender").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
 
         mockMvc.perform(get("/me/bio")
@@ -73,7 +74,8 @@ class ProfileIntegrationTests {
                                 "latitude", 59.91,
                                 "longitude", 10.75,
                                 "maxRadiusKm", 25,
-                                "birthDate", "1995-06-20"))))
+                                "birthDate", "1995-06-20",
+                                "gender", "female"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Rosa"))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
@@ -178,7 +180,8 @@ class ProfileIntegrationTests {
                                 "latitude", 52.52,
                                 "longitude", 13.40,
                                 "maxRadiusKm", 50,
-                                "birthDate", "1992-01-01"))))
+                                "birthDate", "1992-01-01",
+                                "gender", "male"))))
                 .andExpect(status().isOk());
 
         mockMvc.perform(patch("/me/bio")
@@ -209,7 +212,8 @@ class ProfileIntegrationTests {
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.location").value("Berlin"))
-                .andExpect(jsonPath("$.aboutMe").value("Hi"));
+                .andExpect(jsonPath("$.aboutMe").value("Hi"))
+                .andExpect(jsonPath("$.gender").value("male"));
 
         mockMvc.perform(get("/users/" + idA + "/bio")
                         .header("Authorization", "Bearer " + tokenB))
