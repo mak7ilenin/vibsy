@@ -59,6 +59,9 @@ public class Profile {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "gender", length = 32)
+    private Gender gender;
+
     @Column(name = "looking_for", length = 32)
     private String lookingFor;
 

@@ -52,8 +52,8 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(p -> new PublicProfileResponse(p.getLocation(), p.getAboutMe()))
-                .orElseGet(() -> new PublicProfileResponse(null, null));
+                .map(p -> new PublicProfileResponse(p.getLocation(), p.getAboutMe(), p.getGender()))
+                .orElseGet(() -> new PublicProfileResponse(null, null, null));
     }
 
     @Transactional(readOnly = true)
@@ -84,6 +84,8 @@ public class ProfileService {
             profile.setMaxRadiusKm(body.maxRadiusKm());
         if (body.birthDate() != null)
             profile.setBirthDate(body.birthDate());
+        if (body.gender() != null)
+            profile.setGender(body.gender());
         recalculateCompletion(profile);
         return toMeProfile(profileRepository.save(profile));
     }
@@ -139,6 +141,7 @@ public class ProfileService {
                 && p.getMaxRadiusKm() != null
                 && p.getMaxRadiusKm() > 0
                 && p.getBirthDate() != null
+                && p.getGender() != null
                 && nonBlank(p.getLookingFor())
                 && p.getLookingForAgeMin() != null
                 && p.getLookingForAgeMax() != null
@@ -166,6 +169,7 @@ public class ProfileService {
                 p.getLongitude(),
                 p.getMaxRadiusKm(),
                 p.getBirthDate(),
+                p.getGender(),
                 p.isProfileCompleted());
     }
 
