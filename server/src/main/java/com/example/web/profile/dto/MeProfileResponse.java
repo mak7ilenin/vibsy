@@ -1,5 +1,6 @@
 package com.example.web.profile.dto;
 
+import com.example.web.profile.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 
@@ -13,9 +14,10 @@ public record MeProfileResponse(
         Double longitude,
         Integer maxRadiusKm,
         LocalDate birthDate,
+        Gender gender,
         boolean profileCompleted) {
 
     public static MeProfileResponse empty() {
-        return new MeProfileResponse(null, null, null, null, null, null, null, null, false);
+        return new MeProfileResponse(null, null, null, null, null, null, null, null, null, false);
     }
 }
