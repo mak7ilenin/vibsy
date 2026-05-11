@@ -15,13 +15,15 @@ type PasswordFieldProps<TFormValues extends FieldValues> = {
     form: UseFormReturn<TFormValues>;
     name: Extract<Path<TFormValues>, 'password' | 'confirmPassword'>;
     autoComplete: "current-password" | "new-password";
+    disabled: boolean;
 }
 
 export default function PasswordField<TFormValues extends FieldValues>({
     id,
     form,
     name,
-    autoComplete
+    autoComplete,
+    disabled
 }: PasswordFieldProps<TFormValues>) {
     const [passwordVisibility, setPasswordVisibility] = useState(false);
 
@@ -56,12 +58,13 @@ export default function PasswordField<TFormValues extends FieldValues>({
                             placeholder={passwordVariant.placeholder}
                             autoComplete={autoComplete}
                             aria-invalid={fieldState.invalid}
-                            disabled={form.formState.isSubmitting}
+                            disabled={disabled}
                         />
                         <InputGroupAddon
                             align="inline-end"
                             className="cursor-pointer"
                             onClick={() => setPasswordVisibility(!passwordVisibility)}
+                            hidden={disabled}
                         >
                             {passwordVisibility ? <EyeIcon /> : <EyeOffIcon />}
                         </InputGroupAddon>

@@ -2,19 +2,22 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from 'sonner';
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { CardContent, CardFooter } from "@/shared/ui/card";
 import { Field, FieldGroup } from "@/shared/ui/field";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from '@/shared/ui/spinner';
 
-import { register } from "../api";
+import { register, login, type AuthPayload } from "../api";
 import { registrationSchema, type RegistrationFormValues } from "@/features/auth/model/schemas";
+import { getErrorMessage } from "@/shared/api/errors";
 
 import PasswordField from "./fields/PasswordField";
 import EmailField from "./fields/EmailField";
 
 export default function RegistrationForm() {
+    const queryClient = useQueryClient();
     const navigate = useNavigate();
 
     const form = useForm<RegistrationFormValues>({
@@ -31,19 +34,34 @@ export default function RegistrationForm() {
         handleSubmit,
         reset,
         setError,
-        formState: { isSubmitting, errors },
+        formState: { errors },
     } = form;
 
-    async function onSubmit(data: RegistrationFormValues) {
-        try {
-            await register(data);
+    const registerMutation = useMutation({
+        mutationFn: async (payload: AuthPayload) => {
+            await register(payload);
+            return login(payload);
+        },
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({ queryKey: ["me"] });
 
             toast.success("You have registered successfully!");
             navigate("/onboarding");
-        } catch (error) {
-            const message = error instanceof Error ? error.message : "Registration failed";
-            setError('root', { message });
-        }
+        },
+        onError: (error) => {
+            setError('root', { message: getErrorMessage(error) });
+        },
+    });
+
+    const isLoading = registerMutation.isPending;
+
+    async function onSubmit(data: RegistrationFormValues) {
+        const payload: AuthPayload = {
+            email: data.email,
+            password: data.password
+        };
+
+        registerMutation.mutate(payload);
     }
 
     return (
@@ -61,6 +79,7 @@ export default function RegistrationForm() {
                             form={form}
                             name="email"
                             id="registrationEmail"
+                            disabled={isLoading}
                         />
 
                         <PasswordField
@@ -68,6 +87,7 @@ export default function RegistrationForm() {
                             name="password"
                             id="registrationPassword"
                             autoComplete="new-password"
+                            disabled={isLoading}
                         />
 
                         <PasswordField
@@ -75,6 +95,7 @@ export default function RegistrationForm() {
                             name="confirmPassword"
                             id="registrationConfirmPassword"
                             autoComplete="new-password"
+                            disabled={isLoading}
                         />
                     </FieldGroup>
                 </form>
@@ -87,7 +108,7 @@ export default function RegistrationForm() {
                         type='button'
                         variant='secondary'
                         className='w-full xs:w-auto'
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                         onClick={() => reset()}
                     >
                         Reset
@@ -99,10 +120,10 @@ export default function RegistrationForm() {
                         variant='primary'
                         className='w-full xs:w-auto'
                         form='registration-form'
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                     >
-                        {isSubmitting && <Spinner />}
-                        {isSubmitting ? 'Signing up..' : 'Sign up'}
+                        {isLoading && <Spinner />}
+                        {isLoading ? 'Signing up..' : 'Sign up'}
                     </Button>
                 </Field>
             </CardFooter>

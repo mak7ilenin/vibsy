@@ -42,9 +42,9 @@ export default function LoginDialog({ isOpen, onOpenChange }: LoginDialogProps) 
                     </DialogDescription>
                 </DialogHeader>
 
-                <LoginForm 
-                onLockChange={setIsLocked} 
-                onOpenChange={onOpenChange}
+                <LoginForm
+                    onLockChange={setIsLocked}
+                    onClose={() => onOpenChange(false)}
                 />
             </DialogContent>
         </Dialog>

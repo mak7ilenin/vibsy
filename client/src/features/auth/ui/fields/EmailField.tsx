@@ -12,12 +12,14 @@ type EmailFieldProps<TFormValues extends FieldValues> = {
     id: string;
     name: Path<TFormValues>;
     form: UseFormReturn<TFormValues>;
+    disabled: boolean;
 }
 
 export default function EmailField<TFormValues extends FieldValues>({
     id,
     name,
     form,
+    disabled
 }: EmailFieldProps<TFormValues>) {
     return (
         <Controller
@@ -35,7 +37,7 @@ export default function EmailField<TFormValues extends FieldValues>({
                         aria-invalid={fieldState.invalid}
                         placeholder='joe@gmail.com'
                         autoComplete='email'
-                        disabled={form.formState.isSubmitting}
+                        disabled={disabled}
                     />
 
                     {fieldState.invalid && (

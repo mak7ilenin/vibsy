@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { toast } from 'sonner';
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
@@ -12,16 +12,17 @@ import { Spinner } from "@/shared/ui/spinner";
 
 import { login, getMe } from "../api";
 import { loginSchema, type LoginFormValues } from "@/features/auth/model/schemas";
+import { getErrorMessage } from "@/shared/api/errors";
 
 import PasswordField from "./fields/PasswordField";
 import EmailField from "./fields/EmailField";
 
 type LoginFormProps = {
     onLockChange: (locked: boolean) => void;
-    onOpenChange: (open: boolean) => void;
+    onClose: () => void;
 }
 
-export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps) {
+export default function LoginForm({ onLockChange, onClose }: LoginFormProps) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();
 
@@ -36,34 +37,41 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
 
     const {
         handleSubmit,
-        formState: { isSubmitting, errors },
+        formState: { errors },
         setError,
         clearErrors
     } = form;
 
+    const loginMutation = useMutation({
+        mutationFn: login,
+    });
+
+    const isLoading = loginMutation.isPending;
+
     async function onSubmit(data: LoginFormValues) {
-        clearErrors('root');
+        clearErrors("root");
         onLockChange(true);
 
         try {
-            await login(data);
+            await loginMutation.mutateAsync(data);
 
             await queryClient.fetchQuery({
                 queryKey: ["me"],
                 queryFn: getMe,
             });
 
-            onOpenChange(false);
+            onClose();
             navigate("/recommendations");
 
             toast.success("You have logged in successfully!");
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Login failed";
-            setError('root', { message });
+            setError("root", {
+                message: getErrorMessage(error),
+            });
         } finally {
             onLockChange(false);
         }
-    };
+    }
 
     return (
         <form noValidate id="login-form" onSubmit={handleSubmit(onSubmit)}>
@@ -85,6 +93,7 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
                     form={form}
                     id="login-email"
                     name="email"
+                    disabled={isLoading}
                 />
 
                 <PasswordField
@@ -92,6 +101,7 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
                     form={form}
                     name="password"
                     autoComplete="current-password"
+                    disabled={isLoading}
                 />
             </FieldGroup>
 
@@ -99,10 +109,10 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
                 Don't have an account?{" "}
                 <Link
                     to="/sign-up"
-                    onClick={() => onOpenChange(false)}
+                    onClick={onClose}
                     className={cn(
                         `text-primary font-medium hover:underline`,
-                        isSubmitting && 'pointer-events-none opacity-50'
+                        isLoading && 'pointer-events-none opacity-50'
                     )}
                 >
                     Sign up
@@ -111,7 +121,7 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
 
             <DialogFooter>
                 <DialogClose asChild>
-                    <Button disabled={isSubmitting} type="button" variant="secondary">
+                    <Button disabled={isLoading} type="button" variant="secondary">
                         Cancel
                     </Button>
                 </DialogClose>
@@ -119,11 +129,11 @@ export default function LoginForm({ onLockChange, onOpenChange }: LoginFormProps
                 <Button
                     type="submit"
                     variant="primary"
-                    disabled={isSubmitting}
+                    disabled={isLoading}
                     className="flex items-center gap-2"
                 >
-                    {isSubmitting && <Spinner />}
-                    {isSubmitting ? "Signing in.." : "Sign in"}
+                    {isLoading && <Spinner />}
+                    {isLoading ? "Signing in.." : "Sign in"}
                 </Button>
             </DialogFooter>
         </form>
