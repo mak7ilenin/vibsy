@@ -30,7 +30,7 @@ export default function LoginDialog({ isOpen, onOpenChange }: LoginDialogProps) 
     return (
         <Dialog open={isOpen} onOpenChange={handleOpenChange}>
             <DialogContent
-                className="sm:max-w-sm"
+                className="sm:max-w-sm gap-3"
                 showCloseButton={!isLocked}
                 onPointerDownOutside={preventCloseWhileLocked}
                 onEscapeKeyDown={preventCloseWhileLocked}
@@ -42,7 +42,10 @@ export default function LoginDialog({ isOpen, onOpenChange }: LoginDialogProps) 
                     </DialogDescription>
                 </DialogHeader>
 
-                <LoginForm onSubmittingChange={setIsLocked} />
+                <LoginForm 
+                onLockChange={setIsLocked} 
+                onOpenChange={onOpenChange}
+                />
             </DialogContent>
         </Dialog>
     );

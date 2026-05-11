@@ -4,10 +4,11 @@ import { LogIn, User } from "lucide-react";
 import { Button } from "@/shared/ui/button";
 import LogoIcon from '@/shared/assets/logo-text.svg?react';
 
+import { useAuth } from '@/app/providers/auth';
 import ThemeToggle from "./ui/ThemeToggle";
 
 export default function Header() {
-    const isAuth = false;
+    const { isAuthenticated } = useAuth();
 
     return (
         <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
@@ -21,7 +22,7 @@ export default function Header() {
                 </div>
 
                 <div className='flex place-items-center'>
-                    {!isAuth ? <LoginButton /> : <ProfileButton />}
+                    {!isAuthenticated ? <LoginButton /> : <ProfileButton />}
                 </div>
             </div>
         </header>
