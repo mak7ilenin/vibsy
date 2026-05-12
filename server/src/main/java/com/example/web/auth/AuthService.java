@@ -1,6 +1,5 @@
 package com.example.web.auth;
 
-import com.example.web.user.CurrentUserResponse;
 import com.example.web.user.User;
 import com.example.web.user.UserRepository;
 import java.util.Locale;
@@ -23,7 +22,7 @@ public class AuthService {
     }
 
     @Transactional
-    public CurrentUserResponse register(RegisterRequest request) {
+    public LoginResult register(RegisterRequest request) {
         String normalizedEmail = normalizeEmail(request.email());
 
         if (userRepository.existsByEmail(normalizedEmail))
@@ -34,7 +33,8 @@ public class AuthService {
                     normalizedEmail,
                     passwordEncoder.encode(request.password())));
 
-            return CurrentUserResponse.from(user);
+            return new LoginResult(
+                    user.getId(), user.getEmail(), jwtService.generateToken(user.getId()));
         } catch (DataIntegrityViolationException exception) {
             throw new DuplicateEmailException("Email is already registered");
         }
