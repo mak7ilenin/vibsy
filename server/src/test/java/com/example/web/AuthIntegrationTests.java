@@ -38,15 +38,27 @@ class AuthIntegrationTests {
     private JdbcTemplate jdbcTemplate;
 
     @Test
-    void registerCreatesUserAndStoresBcryptPasswordHash() throws Exception {
-        mockMvc.perform(post("/auth/register")
+    void registerCreatesUserStoresBcryptHashAndSetsJwtCookie() throws Exception {
+        MvcResult registered = mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "alice@example.com",
                                 "password", "super-secret-password"))))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.email").value("alice@example.com"));
+                .andExpect(jsonPath("$.email").value("alice@example.com"))
+                .andReturn();
+
+        Cookie regCookie = registered.getResponse().getCookie("access_token");
+        assertThat(regCookie).isNotNull();
+        assertThat(regCookie.isHttpOnly()).isTrue();
+        assertThat(regCookie.getValue()).isNotBlank();
+
+        mockMvc.perform(get("/me").cookie(regCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.profileCompleted").value(false));
 
         String passwordHash = jdbcTemplate.queryForObject(
                 "select password_hash from users where email = ?",
@@ -75,12 +87,25 @@ class AuthIntegrationTests {
 
     @Test
     void loginSetsHttpOnlyCookieAndMeAcceptsCookieOrBearer() throws Exception {
-        mockMvc.perform(post("/auth/register")
+        MvcResult registered = mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "bob@example.com",
                                 "password", "super-secret-password"))))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andReturn();
+
+        Cookie regCookie = registered.getResponse().getCookie("access_token");
+        assertThat(regCookie).isNotNull();
+        assertThat(regCookie.isHttpOnly()).isTrue();
+        assertThat(regCookie.getValue()).isNotBlank();
+
+        mockMvc.perform(get("/me").cookie(regCookie))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
 
         MvcResult loginResult = mockMvc.perform(post("/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -101,20 +126,23 @@ class AuthIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value(nullValue()))
-                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
 
         mockMvc.perform(get("/api/profile").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value(nullValue()))
-                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
 
         mockMvc.perform(get("/me")
                         .header("Authorization", "Bearer " + authCookie.getValue()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
                 .andExpect(jsonPath("$.name").value(nullValue()))
-                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
     }
 
     @Test
@@ -159,22 +187,16 @@ class AuthIntegrationTests {
 
     @Test
     void logoutClearsCookie() throws Exception {
-        mockMvc.perform(post("/auth/register")
+        MvcResult registered = mockMvc.perform(post("/auth/register")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(Map.of(
                                 "email", "eve@example.com",
                                 "password", "super-secret-password"))))
-                .andExpect(status().isCreated());
-
-        MvcResult loginResult = mockMvc.perform(post("/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(Map.of(
-                                "email", "eve@example.com",
-                                "password", "super-secret-password"))))
-                .andExpect(status().isOk())
+                .andExpect(status().isCreated())
                 .andReturn();
 
-        assertThat(loginResult.getResponse().getCookie("access_token")).isNotNull();
+        Cookie accessCookie = registered.getResponse().getCookie("access_token");
+        assertThat(accessCookie).isNotNull();
 
         MvcResult logoutResult = mockMvc.perform(post("/auth/logout")).andExpect(status().isNoContent()).andReturn();
 

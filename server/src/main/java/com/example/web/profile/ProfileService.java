@@ -35,14 +35,9 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(p -> new UserSummaryResponse(targetUserId, p.getFirstName(), p.getPictureUrl()))
-                .orElseGet(() -> new UserSummaryResponse(targetUserId, null, null));
-    }
-
-    @Transactional(readOnly = true)
-    public MeProfileResponse getMeProfile(Long userId) {
-        requireExistingUser(userId);
-        return profileRepository.findByUserId(userId).map(this::toMeProfile).orElseGet(MeProfileResponse::empty);
+                .map(p -> new UserSummaryResponse(
+                        targetUserId, p.getFirstName(), p.getPictureUrl(), p.isProfileCompleted()))
+                .orElseGet(() -> new UserSummaryResponse(targetUserId, null, null, false));
     }
 
     @Transactional(readOnly = true)
@@ -52,8 +47,9 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(p -> new PublicProfileResponse(p.getLocation(), p.getAboutMe(), p.getGender()))
-                .orElseGet(() -> new PublicProfileResponse(null, null, null));
+                .map(p -> new PublicProfileResponse(
+                        targetUserId, p.getLocation(), p.getAboutMe(), p.getGender(), p.isProfileCompleted()))
+                .orElseGet(() -> new PublicProfileResponse(targetUserId, null, null, null, false));
     }
 
     @Transactional(readOnly = true)
@@ -61,7 +57,10 @@ public class ProfileService {
         requireExistingUser(targetUserId);
         if (!profileVisibilityService.canView(viewerUserId, targetUserId))
             throw new UserNotFoundException("User not found");
-        return profileRepository.findByUserId(targetUserId).map(this::toBio).orElseGet(BioResponse::empty);
+        return profileRepository
+                .findByUserId(targetUserId)
+                .map(this::toBio)
+                .orElseGet(() -> BioResponse.empty(targetUserId));
     }
 
     @Transactional
@@ -175,6 +174,7 @@ public class ProfileService {
 
     private BioResponse toBio(Profile p) {
         return new BioResponse(
+                p.getUser().getId(),
                 p.getLookingFor(),
                 p.getLookingForAgeMin(),
                 p.getLookingForAgeMax(),
@@ -185,6 +185,7 @@ public class ProfileService {
                 p.getSleepSchedule(),
                 p.getVibe(),
                 p.getCortisol(),
-                p.getConversationHook());
+                p.getConversationHook(),
+                p.isProfileCompleted());
     }
 }

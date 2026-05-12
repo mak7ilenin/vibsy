@@ -2,8 +2,9 @@ package com.example.web.profile.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-@Schema(description = "Biographical / matching attributes")
+@Schema(description = "User id plus biographical / matching attributes")
 public record BioResponse(
+        @Schema(description = "User id") Long id,
         String lookingFor,
         Integer lookingForAgeMin,
         Integer lookingForAgeMax,
@@ -14,9 +15,11 @@ public record BioResponse(
         String sleepSchedule,
         String vibe,
         String cortisol,
-        String conversationHook) {
+        String conversationHook,
+        @Schema(description = "True when required profile and bio fields are filled") boolean profileCompleted) {
 
-    public static BioResponse empty() {
-        return new BioResponse(null, null, null, null, null, null, null, null, null, null, null);
+    public static BioResponse empty(Long userId) {
+        return new BioResponse(
+                userId, null, null, null, null, null, null, null, null, null, null, null, false);
     }
 }
