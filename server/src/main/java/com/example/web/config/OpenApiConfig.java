@@ -17,7 +17,7 @@ public class OpenApiConfig {
                         .description("""
                                 REST for match-me: authentication, profiles, connections, dismissals.
 
-                                **Auth:** use `POST /auth/register` or `POST /auth/login`. Login sets an **HttpOnly** JWT cookie (`access_token` by default); \
+                                **Auth:** use `POST /auth/register` or `POST /auth/login`. Both set an **HttpOnly** JWT cookie (`access_token` by default); \
                                 use `credentials: "include"` from the browser. `Authorization: Bearer <token>` is still accepted. \
                                 `POST /auth/logout` clears the cookie.
 

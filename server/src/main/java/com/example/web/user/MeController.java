@@ -6,6 +6,7 @@ import com.example.web.profile.dto.BioResponse;
 import com.example.web.profile.dto.MeProfileResponse;
 import com.example.web.profile.dto.PatchMeBioRequest;
 import com.example.web.profile.dto.PatchMeProfileRequest;
+import com.example.web.profile.dto.PublicProfileResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -19,7 +20,10 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Profile (me)", description = "Authenticated user's summary, profile, bio, and partial updates")
+@Tag(
+        name = "Profile (me)",
+        description =
+                "GET /me, /me/profile, /me/bio mirror GET /users/{id} for self; PATCH returns full owner profile/bio for edits")
 @RestController
 public class MeController {
 
@@ -49,22 +53,22 @@ public class MeController {
     }
 
     @Operation(
-            summary = "My profile fields including coordinates",
+            summary = "My public profile (same shape as GET /users/{id}/profile)",
             security = @SecurityRequirement(name = "bearerAuth"),
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Profile including geo fields",
-                            content = @Content(schema = @Schema(implementation = MeProfileResponse.class))),
+                            description = "Location, about text, and gender (no coordinates)",
+                            content = @Content(schema = @Schema(implementation = PublicProfileResponse.class))),
                     @ApiResponse(
                             responseCode = "401",
                             description = "Missing or invalid JWT",
                             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             })
     @GetMapping("/me/profile")
-    public MeProfileResponse meProfile(Authentication authentication) {
+    public PublicProfileResponse meProfile(Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
-        return profileService.getMeProfile(userId);
+        return profileService.getPublicProfile(userId, userId);
     }
 
     @Operation(

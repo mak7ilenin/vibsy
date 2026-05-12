@@ -1,6 +1,5 @@
 package com.example.web.auth;
 
-import com.example.web.user.CurrentUserResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,7 +15,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Authentication", description = "Register and login (public). Login sets an HttpOnly JWT cookie; Bearer header is also accepted.")
+@Tag(
+        name = "Authentication",
+        description =
+                "Register and login (public). Both set an HttpOnly JWT cookie; `Authorization: Bearer` is also accepted for API calls.")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -34,8 +36,8 @@ public class AuthController {
             responses = {
                     @ApiResponse(
                             responseCode = "201",
-                            description = "User registered",
-                            content = @Content(schema = @Schema(implementation = CurrentUserResponse.class))),
+                            description = "User registered; JWT is sent in an HttpOnly cookie (same as login)",
+                            content = @Content(schema = @Schema(implementation = AuthResponse.class))),
                     @ApiResponse(
                             responseCode = "400",
                             description = "Validation failed",
@@ -47,8 +49,10 @@ public class AuthController {
             })
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
-    public CurrentUserResponse register(@Valid @RequestBody RegisterRequest request) {
-        return authService.register(request);
+    public AuthResponse register(@Valid @RequestBody RegisterRequest request, HttpServletResponse response) {
+        LoginResult result = authService.register(request);
+        response.addHeader(HttpHeaders.SET_COOKIE, authCookieService.accessTokenSetCookieHeader(result.accessToken()));
+        return new AuthResponse(result.id(), result.email());
     }
 
     @Operation(

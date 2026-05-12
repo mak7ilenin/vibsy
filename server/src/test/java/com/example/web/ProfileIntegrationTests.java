@@ -41,12 +41,13 @@ class ProfileIntegrationTests {
     @Test
     void meProfileAndMeBioStartEmpty() throws Exception {
         String email = "me-profile-" + UUID.randomUUID() + "@example.com";
-        String token = registerAndGetToken(email);
+        long userId = registerReturningId(email);
+        String token = loginToken(email);
 
         mockMvc.perform(get("/me/profile")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.firstName").value(nullValue()))
+                .andExpect(jsonPath("$.id").value(userId))
                 .andExpect(jsonPath("$.aboutMe").value(nullValue()))
                 .andExpect(jsonPath("$.location").value(nullValue()))
                 .andExpect(jsonPath("$.gender").value(nullValue()))
@@ -55,14 +56,22 @@ class ProfileIntegrationTests {
         mockMvc.perform(get("/me/bio")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId))
                 .andExpect(jsonPath("$.lookingFor").value(nullValue()))
-                .andExpect(jsonPath("$.vibe").value(nullValue()));
+                .andExpect(jsonPath("$.vibe").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
+
+        mockMvc.perform(get("/me").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
     }
 
     @Test
     void patchProfileAndBioCompletesProfile() throws Exception {
         String email = "complete-" + UUID.randomUUID() + "@example.com";
-        String token = registerAndGetToken(email);
+        long userId = registerReturningId(email);
+        String token = loginToken(email);
 
         mockMvc.perform(patch("/me/profile")
                         .header("Authorization", "Bearer " + token)
@@ -94,18 +103,39 @@ class ProfileIntegrationTests {
                                 "sleepSchedule", "flexible",
                                 "vibe", "nerd"))))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.vibe").value("nerd"));
+                .andExpect(jsonPath("$.vibe").value("nerd"))
+                .andExpect(jsonPath("$.id").value(userId));
+
+        mockMvc.perform(patch("/me/profile")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.profileCompleted").value(true));
 
         mockMvc.perform(get("/me/profile")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId))
+                .andExpect(jsonPath("$.aboutMe").value("Likes board games and live music"))
+                .andExpect(jsonPath("$.location").value("Oslo"))
+                .andExpect(jsonPath("$.gender").value("female"))
                 .andExpect(jsonPath("$.profileCompleted").value(true));
 
         mockMvc.perform(get("/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId))
                 .andExpect(jsonPath("$.name").value("Rosa"))
-                .andExpect(jsonPath("$.pictureUrl").value(nullValue()));
+                .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
+                .andExpect(jsonPath("$.profileCompleted").value(true));
+
+        mockMvc.perform(get("/me/bio")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(userId))
+                .andExpect(jsonPath("$.vibe").value("nerd"))
+                .andExpect(jsonPath("$.profileCompleted").value(true));
     }
 
     @Test
@@ -125,7 +155,8 @@ class ProfileIntegrationTests {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Kim"))
-                .andExpect(jsonPath("$.pictureUrl").value("https://cdn.example.com/kim.webp"));
+                .andExpect(jsonPath("$.pictureUrl").value("https://cdn.example.com/kim.webp"))
+                .andExpect(jsonPath("$.profileCompleted").value(false));
     }
 
     @Test
@@ -206,20 +237,25 @@ class ProfileIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(idA))
                 .andExpect(jsonPath("$.name").value("Alex"))
-                .andExpect(jsonPath("$.email").doesNotExist());
+                .andExpect(jsonPath("$.email").doesNotExist())
+                .andExpect(jsonPath("$.profileCompleted").value(true));
 
         mockMvc.perform(get("/users/" + idA + "/profile")
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idA))
                 .andExpect(jsonPath("$.location").value("Berlin"))
                 .andExpect(jsonPath("$.aboutMe").value("Hi"))
-                .andExpect(jsonPath("$.gender").value("male"));
+                .andExpect(jsonPath("$.gender").value("male"))
+                .andExpect(jsonPath("$.profileCompleted").value(true));
 
         mockMvc.perform(get("/users/" + idA + "/bio")
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idA))
                 .andExpect(jsonPath("$.vibe").value("romantic"))
-                .andExpect(jsonPath("$.lookingFor").value("female"));
+                .andExpect(jsonPath("$.lookingFor").value("female"))
+                .andExpect(jsonPath("$.profileCompleted").value(true));
     }
 
     @Test
