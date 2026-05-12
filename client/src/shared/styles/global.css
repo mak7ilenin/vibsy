@@ -5,6 +5,8 @@
 @import "./base.css";
 
 @custom-variant dark (&:is(.dark *));
+@custom-variant data-vertical (&[data-orientation="vertical"]);
+@custom-variant data-horizontal (&[data-orientation="horizontal"]);
 
 @theme inline {
     --font-heading: "Manrope", sans-serif;
@@ -66,8 +68,83 @@
     animation: shake .2s ease-in-out infinite;
 }
 
-@keyframes dash {
+.theme-icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity;
+    transform-origin: center;
+    animation-duration: 500ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    animation-fill-mode: both;
+}
+
+/* Dark -> Light */
+
+.theme-icon-current-dark-to-light {
+    animation-name: theme-icon-current-dark-to-light;
+}
+
+.theme-icon-next-dark-to-light {
+    animation-name: theme-icon-next-dark-to-light;
+}
+
+@keyframes theme-icon-current-dark-to-light {
+    from {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
     to {
-        stroke-dashoffset: -12;
+        transform: translateY(-1.75rem) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes theme-icon-next-dark-to-light {
+    from {
+        transform: translateY(1.75rem) rotate(180deg);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+/* Light -> Dark */
+
+.theme-icon-current-light-to-dark {
+    animation-name: theme-icon-current-light-to-dark;
+}
+
+.theme-icon-next-light-to-dark {
+    animation-name: theme-icon-next-light-to-dark;
+}
+
+@keyframes theme-icon-current-light-to-dark {
+    from {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    to {
+        transform: translateY(1.75rem) rotate(180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes theme-icon-next-light-to-dark {
+    from {
+        transform: translateY(-1.75rem) rotate(-180deg);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
     }
 }

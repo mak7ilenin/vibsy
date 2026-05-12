@@ -1,21 +1,24 @@
-import LoginDialog from "@/features/auth/ui/LoginDialog";
 import { useState } from "react";
 import { Outlet } from "react-router";
 import { Toaster } from "@/shared/ui/sonner";
+
+import LoginDialog from "@/features/auth/ui/LoginDialog";
+import AppBackground from "@/widgets/background/AppBackground";
 
 export default function AppLayout() {
     const [loginOpen, setLoginOpen] = useState(false);
 
     return (
         <>
-            <Outlet context={{ openLogin: () => setLoginOpen(true) }} />
+            <AppBackground />
+            <Toaster />
 
             <LoginDialog
                 isOpen={loginOpen}
                 onOpenChange={setLoginOpen}
             />
 
-            <Toaster />
+            <Outlet context={{ openLogin: () => setLoginOpen(true) }} />
         </>
     );
 }

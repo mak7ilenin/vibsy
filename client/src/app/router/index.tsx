@@ -6,6 +6,7 @@ import AppLayout from "@/app/layouts/AppLayout";
 import WelcomePage from "@/pages/WelcomePage";
 import RegistrationPage from "@/pages/RegistrationPage";
 import OnboardingPage from "@/pages/OnboardingPage";
+import RecommendationsPage from "@/pages/RecommendationsPage";
 
 export const router = createBrowserRouter([
     {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
                 children: [
                     { path: '/sign-up', element: <RegistrationPage /> },
                     { path: '/onboarding', element: <OnboardingPage /> },
+                    { path: '/recommendations', element: <RecommendationsPage /> },
                 ]
             }
         ]

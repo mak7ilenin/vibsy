@@ -9,23 +9,20 @@ type ApiOptions = Omit<RequestInit, "body"> & {
 export async function api<T>(url: string, options: ApiOptions = {}): Promise<T> {
     const { headers, bodyJson, ...rest } = options;
 
+    const hasJsonBody = bodyJson !== undefined
+
     const res = await fetch(`${API_ENDPOINT}${url}`, {
         ...rest,
         headers: {
-            ...(bodyJson ? { "Content-Type": "application/json" } : {}),
+            ...(hasJsonBody ? { "Content-Type": "application/json" } : {}),
             ...headers,
         },
-        body: bodyJson ? JSON.stringify(bodyJson) : undefined,
+        body: hasJsonBody ? JSON.stringify(bodyJson) : undefined,
         credentials: "include",
     });
 
-    if (!res.ok) {
-        await handleError(res);
-    }
+    if (!res.ok) await handleError(res);
 
-    if (res.status === 204) {
-        return undefined as T;
-    }
-
-    return res.json();
+    const text = await res.text();
+    return (text ? JSON.parse(text) : undefined) as T;
 }
