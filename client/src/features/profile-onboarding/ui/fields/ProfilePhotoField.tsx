@@ -69,11 +69,11 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
         setIsOpenDialog(false);
 
         // TODO: upload picture to the server and store the real uploaded URL instead.
-        // form.setValue("pictureUrl", previewUrl, {
-        //     shouldDirty: true,
-        //     shouldTouch: true,
-        //     shouldValidate: true,
-        // });
+        form.setValue("pictureUrl", "", {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
     }
 
     function removePhoto() {

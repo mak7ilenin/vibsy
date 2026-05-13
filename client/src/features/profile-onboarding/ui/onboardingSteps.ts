@@ -23,7 +23,8 @@ const onboardingSteps = [
         fields: [
             'lookingFor',
             'relationshipType',
-            'lookingForAgeRange',
+            'maxRadiusKm',
+            'ageRange',
         ] as const,
     },
     {

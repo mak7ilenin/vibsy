@@ -1,10 +1,9 @@
-import type { ProfileDto } from "../api/dto";
-import type { Profile } from "../model/types";
+import type { Profile, PublicProfile } from "../model/types";
+import type { MeProfileDto, PublicProfileResponse } from "../api/dto";
 
-export function mapProfileDtoToProfile(dto: ProfileDto): Profile {
+export function mapMeProfileDtoToProfile(dto: MeProfileDto): Profile {
     return {
         id: dto.id,
-        userId: dto.userId,
 
         firstName: dto.firstName,
         birthDate: new Date(dto.birthDate),
@@ -18,6 +17,7 @@ export function mapProfileDtoToProfile(dto: ProfileDto): Profile {
         lookingFor: dto.lookingFor,
         ageRange: [dto.lookingForAgeMin, dto.lookingForAgeMax],
         relationshipType: dto.relationshipType,
+        maxRadiusKm: dto.maxRadiusKm,
 
         smoking: dto.smoking,
         drinking: dto.drinking,
@@ -31,8 +31,18 @@ export function mapProfileDtoToProfile(dto: ProfileDto): Profile {
         avatar: dto.pictureUrl,
         conversationHook: dto.conversationHook,
 
-        online: dto.online,
-        createdAt: new Date(dto.createdAt),
-        updatedAt: new Date(dto.updatedAt),
+        profileCompleted: dto.profileCompleted,
+    };
+}
+
+export function mapPublicProfileResponseToPublicProfile(
+    dto: PublicProfileResponse
+): PublicProfile {
+    return {
+        id: dto.id,
+        location: dto.location,
+        aboutMe: dto.aboutMe,
+        gender: dto.gender,
+        profileCompleted: dto.profileCompleted,
     };
 }

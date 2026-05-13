@@ -54,6 +54,11 @@ const cortisolSchema = z.enum(
     REQUIRED_MESSAGE
 );
 
+const aboutMeSchema = z
+    .string()
+    .min(1, REQUIRED_MESSAGE)
+    .max(250, "Keep it under 250 characters");
+
 const profileLocationSchema = z.object({
     name: z.string().min(1, "Location is required"),
     latitude: z.number(),
@@ -95,11 +100,12 @@ export const onboardingSchema = z.object({
 
     lookingFor: lookingForSchema,
     relationshipType: relationshipTypeSchema,
-    lookingForAgeRange: z
+    ageRange: z
         .tuple([z.number().min(18), z.number().min(18)])
         .refine(([min, max]) => min <= max, {
             message: "Minimum age cannot be greater than maximum age",
         }),
+    maxRadiusKm: z.number().min(0),
 
     smoking: smokingSchema,
     drinking: drinkingSchema,
@@ -110,7 +116,7 @@ export const onboardingSchema = z.object({
     cortisol: cortisolSchema,
 
     pictureUrl: z.string().optional(),
-    aboutMe: z.string().max(250, "Keep it under 250 characters").optional(),
+    aboutMe: aboutMeSchema,
     conversationHook: z
         .string()
         .max(130, "Keep it under 130 characters")

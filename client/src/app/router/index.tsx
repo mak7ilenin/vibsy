@@ -2,6 +2,9 @@ import { createBrowserRouter } from "react-router";
 
 import RootLayout from "@/app/layouts/RootLayout";
 import AppLayout from "@/app/layouts/AppLayout";
+import ProtectedRoute from "./ProtectedRoute";
+import OnboardingRoute from "./OnboardingRoute";
+import GuestRoute from "./GuestRoute";
 
 import WelcomePage from "@/pages/WelcomePage";
 import RegistrationPage from "@/pages/RegistrationPage";
@@ -19,9 +22,20 @@ export const router = createBrowserRouter([
             {
                 element: <RootLayout />,
                 children: [
-                    { path: '/sign-up', element: <RegistrationPage /> },
-                    { path: '/onboarding', element: <OnboardingPage /> },
-                    { path: '/recommendations', element: <RecommendationsPage /> },
+                    {
+                        element: <GuestRoute />,
+                        children: [{ path: '/sign-up', element: <RegistrationPage /> }],
+                    },
+                    {
+                        element: <OnboardingRoute />,
+                        children: [{ path: '/onboarding', element: <OnboardingPage /> }]
+                    },
+                    {
+                        element: <ProtectedRoute />,
+                        children: [
+                            { path: '/recommendations', element: <RecommendationsPage /> },
+                        ]
+                    }
                 ]
             }
         ]
