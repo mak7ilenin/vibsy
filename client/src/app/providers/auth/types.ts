@@ -2,6 +2,7 @@ export type AuthUser = {
     id: number;
     name: string;
     pictureUrl: string | null;
+    profileCompleted: boolean;
 };
 
 export type AuthContextValue = {

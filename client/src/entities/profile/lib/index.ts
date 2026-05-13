@@ -1,3 +1,5 @@
+import type { ActivityLevel } from "../model/types";
+
 export const getAge = (birthDate: Date): number => {
     const today = new Date();
 
@@ -14,14 +16,14 @@ export const getAge = (birthDate: Date): number => {
     }
 
     return age;
-}
+};
 
-export const getActivityLevelText = (activityLevel: string): string => {
-    const activityLevelMap: Record<string, string> = {
+export const getActivityLevelText = (activityLevel: ActivityLevel): string => {
+    const activityLevelMap: Record<ActivityLevel, string> = {
         low: "Chill",
         moderate: "Balanced",
         high: "Active",
     };
 
-    return activityLevelMap[activityLevel] ?? activityLevel;
+    return activityLevelMap[activityLevel];
 };

@@ -9,7 +9,7 @@ import { Field, FieldGroup } from "@/shared/ui/field";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from '@/shared/ui/spinner';
 
-import { register, login, type AuthPayload } from "../api";
+import { register, getMe, type AuthPayload } from "../api";
 import { registrationSchema, type RegistrationFormValues } from "@/features/auth/model/schemas";
 import { getErrorMessage } from "@/shared/api/errors";
 
@@ -31,37 +31,40 @@ export default function RegistrationForm() {
     });
 
     const {
-        handleSubmit,
-        reset,
-        setError,
+        handleSubmit, reset,
+        setError, clearErrors,
         formState: { errors },
     } = form;
 
     const registerMutation = useMutation({
-        mutationFn: async (payload: AuthPayload) => {
-            await register(payload);
-            return login(payload);
-        },
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: ["me"] });
-
-            toast.success("You have registered successfully!");
-            navigate("/onboarding");
-        },
-        onError: (error) => {
-            setError('root', { message: getErrorMessage(error) });
-        },
+        mutationFn: register
     });
 
     const isLoading = registerMutation.isPending;
 
     async function onSubmit(data: RegistrationFormValues) {
+        clearErrors("root");
+
         const payload: AuthPayload = {
             email: data.email,
             password: data.password
         };
 
-        registerMutation.mutate(payload);
+        try {
+            await registerMutation.mutateAsync(payload);
+
+            await queryClient.fetchQuery({
+                queryKey: ["me"],
+                queryFn: getMe,
+            });
+
+            toast.success("You have registered successfully!");
+            navigate("/onboarding");
+        } catch (error) {
+            setError("root", {
+                message: getErrorMessage(error),
+            });
+        }
     }
 
     return (

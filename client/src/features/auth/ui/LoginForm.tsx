@@ -37,9 +37,8 @@ export default function LoginForm({ onLockChange, onClose }: LoginFormProps) {
 
     const {
         handleSubmit,
-        formState: { errors },
-        setError,
-        clearErrors
+        setError, clearErrors,
+        formState: { errors }
     } = form;
 
     const loginMutation = useMutation({

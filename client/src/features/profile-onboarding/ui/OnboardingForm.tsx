@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { useForm } from 'react-hook-form';
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import OnboardingCard from "./OnboardingCard";
 import OnboardingFooter from "./OnboardingFooter";
@@ -11,12 +13,20 @@ import type {
     OnboardingSubmitValues
 } from "@/features/profile-onboarding/model/schemas";
 import onboardingSchema from "@/features/profile-onboarding/model/schemas";
+import { patchMeBio, patchMeProfile } from "@/entities/profile/api/profile-api";
+import {
+    mapOnboardingToPatchMeBioRequest,
+    mapOnboardingToPatchMeProfileRequest,
+} from "@/features/profile-onboarding/lib/mappers";
+import { getMe } from "@/features/auth/api";
+import { getErrorMessage } from "@/shared/api/errors";
 
 export default function OnboardingForm() {
     const [step, setStep] = useState(0);
     const progress = ((step + 1) / onboardingSteps.length) * 100;
-    
+
     const navigate = useNavigate();
+    const queryClient = useQueryClient();
 
     const currentStep = onboardingSteps[step];
     const StepComponent = currentStep.component;
@@ -31,7 +41,8 @@ export default function OnboardingForm() {
 
             lookingFor: undefined,
             relationshipType: undefined,
-            lookingForAgeRange: [18, 35],
+            maxRadiusKm: 100,
+            ageRange: [18, 35],
 
             smoking: undefined,
             drinking: undefined,
@@ -48,10 +59,26 @@ export default function OnboardingForm() {
         mode: "onChange",
     });
 
-    function onSubmit(data: OnboardingSubmitValues) {
-        // TODO: replace this with the real create-profile API call.
-        console.log("Onboarding submitted:", data);
-        navigate("/recommendations");
+    const onboardingMutation = useMutation({
+        mutationFn: async (values: OnboardingSubmitValues) => {
+            await patchMeProfile(mapOnboardingToPatchMeProfileRequest(values));
+            await patchMeBio(mapOnboardingToPatchMeBioRequest(values));
+        },
+    });
+
+    async function onSubmit(data: OnboardingSubmitValues) {
+        try {
+            await onboardingMutation.mutateAsync(data);
+
+            await queryClient.fetchQuery({
+                queryKey: ["me"],
+                queryFn: getMe,
+            });
+
+            navigate("/recommendations");
+        } catch (error) {
+            toast.error(getErrorMessage(error));
+        }
     }
 
     return (

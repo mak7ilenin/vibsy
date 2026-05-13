@@ -28,6 +28,4 @@ export const mockRecommendationProfile: RecommendationProfileData = {
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330",
 
     online: true,
-
-    createdAt: new Date("2026-01-12T10:30:00.000Z"),
 };

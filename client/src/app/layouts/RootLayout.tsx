@@ -1,7 +1,7 @@
 import { Outlet, useOutletContext } from "react-router";
 import Header from "@/widgets/header/Header";
 
-type AppOutletContext = {
+export type AppOutletContext = {
     openLogin: () => void;
 };
 

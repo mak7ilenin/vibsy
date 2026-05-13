@@ -1,4 +1,4 @@
-import { User } from "lucide-react";
+import { User, LogOut } from "lucide-react";
 
 import {
     DropdownMenu,
@@ -18,7 +18,7 @@ import { useAuth } from "@/app/providers/auth";
 import { useMutation } from "@tanstack/react-query";
 
 export default function ProfileDropdown() {
-    const { setUser } = useAuth();
+    const { user, setUser } = useAuth();
 
     const logoutMutation = useMutation({
         mutationFn: async () => {
@@ -33,6 +33,19 @@ export default function ProfileDropdown() {
     })
 
     const handleLogout = () => logoutMutation.mutate();
+
+    if (!user?.profileCompleted) {
+        return (
+            <Button
+                variant='secondary'
+                size='icon-lg'
+                className=''
+                onClick={handleLogout}
+            >
+                <LogOut size={20} />
+            </Button>
+        )
+    }
 
     return (
         <DropdownMenu>
