@@ -1,4 +1,5 @@
 import { User, LogOut } from "lucide-react";
+import { useNavigate } from "react-router";
 
 import {
     DropdownMenu,
@@ -18,6 +19,7 @@ import { useAuth } from "@/app/providers/auth";
 import { useMutation } from "@tanstack/react-query";
 
 export default function ProfileDropdown() {
+    const navigate = useNavigate();
     const { user, setUser } = useAuth();
 
     const logoutMutation = useMutation({
@@ -61,7 +63,7 @@ export default function ProfileDropdown() {
             <DropdownMenuContent className="w-40" align="start">
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
-                    <DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/me')}>
                         Profile
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
