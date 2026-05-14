@@ -148,3 +148,17 @@
         opacity: 1;
     }
 }
+
+@keyframes ellipsis {
+    0%,
+    20% {
+        opacity: 0;
+        transform: translateY(1px);
+    }
+
+    40%,
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

@@ -41,7 +41,35 @@ export default function PreferencesStep({ form }: OnboardingStepProps) {
             />
 
             <Controller
-                name="lookingForAgeRange"
+                name="maxRadiusKm"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                    <Field className="gap-1" data-invalid={fieldState.invalid}>
+                        <FieldTitle>Maximum distance</FieldTitle>
+
+                        <FieldDescription className="flex justify-between mb-3!">
+                            <span>Choose how far away matches can be</span>
+                            <span>{field.value} km</span>
+                        </FieldDescription>
+
+                        <Slider
+                            value={[field.value]}
+                            onValueChange={(value) => field.onChange(value[0])}
+                            max={500}
+                            min={0}
+                            step={5}
+                            aria-label="Maximum distance"
+                        />
+
+                        {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                        )}
+                    </Field>
+                )}
+            />
+
+            <Controller
+                name="ageRange"
                 control={form.control}
                 render={({ field, fieldState }) => (
                     <Field className="gap-1" data-invalid={fieldState.invalid}>

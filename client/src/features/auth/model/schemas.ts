@@ -34,3 +34,7 @@ export const registrationSchema = z.object({
     error: "Passwords don't match",
     path: ['confirmPassword']
 });
+
+
+export type LoginFormValues = z.infer<typeof loginSchema>;
+export type RegistrationFormValues = z.infer<typeof registrationSchema>;

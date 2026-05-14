@@ -1,4 +1,4 @@
-export type Gender = 'male' | 'female' | 'other';
+export type Gender = "male" | "female" | "other";
 export type LookingForGender = "male" | "female" | "both";
 
 export type RelationshipType =
@@ -14,28 +14,20 @@ export type SleepSchedule = "early_bird" | "night_owl" | "flexible";
 export type Cortisol = "low" | "medium" | "high";
 
 export type Vibe =
-    | 'locked_in'
-    | 'romantic'
-    | 'yapper'
-    | 'nonchalant'
-    | 'main_character'
-    | 'nerd';
+    | "locked_in"
+    | "romantic"
+    | "yapper"
+    | "nonchalant"
+    | "main_character"
+    | "nerd";
 
 export type ProfileLocation = {
     name: string;
     latitude: number;
     longitude: number;
-}
+};
 
-export interface Profile {
-    id: number;
-    userId: number;
-
-    firstName: string;
-    birthDate: Date;
-    gender: Gender;
-    location: ProfileLocation;
-
+export interface Bio {
     lookingFor: LookingForGender;
     ageRange: [number, number];
     relationshipType: RelationshipType;
@@ -48,11 +40,26 @@ export interface Profile {
     vibe: Vibe;
     cortisol: Cortisol;
 
-    aboutMe: string;
-    avatar: string;
     conversationHook: string;
+    profileCompleted: boolean;
+}
 
-    online: boolean;
-    createdAt: Date;
-    updatedAt: Date;
+export interface Profile extends Bio {
+    id: number;
+
+    firstName: string;
+    aboutMe: string;
+    birthDate: Date;
+    gender: Gender;
+    avatar: string;
+    location: ProfileLocation;
+    maxRadiusKm: number;
+}
+
+export interface PublicProfile {
+    id: number;
+    location: string;
+    aboutMe: string;
+    gender: Gender;
+    profileCompleted: boolean;
 }

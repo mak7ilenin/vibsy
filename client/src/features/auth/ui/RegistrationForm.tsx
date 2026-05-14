@@ -1,33 +1,26 @@
-import { useState } from "react";
-import { useForm, Controller, type UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
-import { EyeOffIcon, EyeIcon } from "lucide-react";
 import { toast } from 'sonner';
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from 'zod';
+import { useQueryClient, useMutation } from "@tanstack/react-query";
 
 import { CardContent, CardFooter } from "@/shared/ui/card";
-import { Field, FieldError, FieldGroup, FieldLabel, } from "@/shared/ui/field";
-import { InputGroup, InputGroupInput, InputGroupAddon, } from "@/shared/ui/input-group";
+import { Field, FieldGroup } from "@/shared/ui/field";
 import { Button } from "@/shared/ui/button";
-import { Input } from "@/shared/ui/input";
 import { Spinner } from '@/shared/ui/spinner';
 
-import { register } from "../api";
-import { registrationSchema } from "@/features/auth/model/schemas";
+import { register, getMe, type AuthPayload } from "../api";
+import { registrationSchema, type RegistrationFormValues } from "@/features/auth/model/schemas";
+import { getErrorMessage } from "@/shared/api/errors";
 
-type RegistrationFormValues = z.infer<typeof registrationSchema>;
-type RegistrationFormHook = { form: UseFormReturn<RegistrationFormValues> }
-type PasswordFieldProps = RegistrationFormHook & {
-    name: 'password' | 'confirmPassword';
-    placeholder: string;
-    label: string;
-}
+import PasswordField from "./fields/PasswordField";
+import EmailField from "./fields/EmailField";
 
 export default function RegistrationForm() {
+    const queryClient = useQueryClient();
     const navigate = useNavigate();
 
-    const form = useForm<z.infer<typeof registrationSchema>>({
+    const form = useForm<RegistrationFormValues>({
         resolver: zodResolver(registrationSchema),
         defaultValues: {
             email: '',
@@ -38,24 +31,39 @@ export default function RegistrationForm() {
     });
 
     const {
-        handleSubmit,
-        reset,
-        setError,
-        formState: { isSubmitting, errors },
+        handleSubmit, reset,
+        setError, clearErrors,
+        formState: { errors },
     } = form;
 
+    const registerMutation = useMutation({
+        mutationFn: register
+    });
+
+    const isLoading = registerMutation.isPending;
+
     async function onSubmit(data: RegistrationFormValues) {
+        clearErrors("root");
+
+        const payload: AuthPayload = {
+            email: data.email,
+            password: data.password
+        };
+
         try {
-            await register({
-                email: data.email,
-                password: data.password,
+            await registerMutation.mutateAsync(payload);
+
+            await queryClient.fetchQuery({
+                queryKey: ["me"],
+                queryFn: getMe,
             });
 
             toast.success("You have registered successfully!");
             navigate("/onboarding");
         } catch (error) {
-            const message = error instanceof Error ? error.message : "Registration failed";
-            setError('root', { message });
+            setError("root", {
+                message: getErrorMessage(error),
+            });
         }
     }
 
@@ -70,18 +78,27 @@ export default function RegistrationForm() {
                     )}
 
                     <FieldGroup>
-                        <EmailField form={form} />
+                        <EmailField
+                            form={form}
+                            name="email"
+                            id="registrationEmail"
+                            disabled={isLoading}
+                        />
+
                         <PasswordField
                             form={form}
                             name="password"
-                            label="Password"
-                            placeholder="Enter password"
+                            id="registrationPassword"
+                            autoComplete="new-password"
+                            disabled={isLoading}
                         />
+
                         <PasswordField
                             form={form}
                             name="confirmPassword"
-                            label="Confirm password"
-                            placeholder="Confirm password"
+                            id="registrationConfirmPassword"
+                            autoComplete="new-password"
+                            disabled={isLoading}
                         />
                     </FieldGroup>
                 </form>
@@ -94,7 +111,7 @@ export default function RegistrationForm() {
                         type='button'
                         variant='secondary'
                         className='w-full xs:w-auto'
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                         onClick={() => reset()}
                     >
                         Reset
@@ -106,87 +123,13 @@ export default function RegistrationForm() {
                         variant='primary'
                         className='w-full xs:w-auto'
                         form='registration-form'
-                        disabled={isSubmitting}
+                        disabled={isLoading}
                     >
-                        {isSubmitting && <Spinner />}
-                        {isSubmitting ? 'Signing up..' : 'Sign up'}
+                        {isLoading && <Spinner />}
+                        {isLoading ? 'Signing up..' : 'Sign up'}
                     </Button>
                 </Field>
             </CardFooter>
         </>
-    );
-}
-
-function EmailField({ form }: RegistrationFormHook) {
-    return (
-        <Controller
-            name='email'
-            control={form.control}
-            render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor='registrationEmail'>
-                        Email
-                    </FieldLabel>
-
-                    <Input
-                        {...field}
-                        id='registrationEmail'
-                        aria-invalid={fieldState.invalid}
-                        placeholder='joe@gmail.com'
-                        autoComplete='email'
-                        disabled={form.formState.isSubmitting}
-                    />
-
-                    {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                    )}
-                </Field>
-            )}
-        />
-    );
-}
-
-function PasswordField({
-    form,
-    name,
-    label,
-    placeholder,
-}: PasswordFieldProps) {
-    const [pswVisibility, setPswVisibility] = useState(false);
-    const id = `registration-${name}`;
-
-    return (
-        <Controller
-            name={name}
-            control={form.control}
-            render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor={id}>{label}</FieldLabel>
-
-                    <InputGroup>
-                        <InputGroupInput
-                            {...field}
-                            id={id}
-                            type={pswVisibility ? 'text' : 'password'}
-                            aria-invalid={fieldState.invalid}
-                            placeholder={placeholder}
-                            autoComplete='new-password'
-                            disabled={form.formState.isSubmitting}
-                        />
-                        <InputGroupAddon
-                            align="inline-end"
-                            className="cursor-pointer"
-                            onClick={() => setPswVisibility(!pswVisibility)}
-                        >
-                            {pswVisibility ? <EyeIcon /> : <EyeOffIcon />}
-                        </InputGroupAddon>
-                    </InputGroup>
-
-                    {fieldState.invalid && (
-                        <FieldError errors={[fieldState.error]} />
-                    )}
-                </Field>
-            )}
-        />
     );
 }

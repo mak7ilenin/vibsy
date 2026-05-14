@@ -1,13 +1,15 @@
 import { Link, useOutletContext } from 'react-router';
-import { LogIn, User } from "lucide-react";
+import { LogIn } from "lucide-react";
 
 import { Button } from "@/shared/ui/button";
 import LogoIcon from '@/shared/assets/logo-text.svg?react';
 
+import { useAuth } from '@/app/providers/auth';
 import ThemeToggle from "./ui/ThemeToggle";
+import ProfileDropdown from './ui/ProfileDropdown';
 
 export default function Header() {
-    const isAuth = false;
+    const { isAuthenticated } = useAuth();
 
     return (
         <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
@@ -21,11 +23,11 @@ export default function Header() {
                 </div>
 
                 <div className='flex place-items-center'>
-                    {!isAuth ? <LoginButton /> : <ProfileButton />}
+                    {!isAuthenticated ? <LoginButton /> : <ProfileButton />}
                 </div>
             </div>
         </header>
-    )
+    );
 }
 
 function Logo() {
@@ -48,7 +50,7 @@ function Logo() {
             ">
             </div>
         </Link>
-    )
+    );
 }
 
 function LoginButton() {
@@ -64,20 +66,9 @@ function LoginButton() {
             <span className="hidden xs:block">Sign in</span>
             <LogIn size={18} />
         </Button>
-    )
+    );
 }
 
 function ProfileButton() {
-    return (
-        <Button variant='secondary' size='icon-lg' className='group' >
-            <User
-                strokeWidth={2}
-                className="
-                    w-full
-                    transition-all 
-                    group-hover:text-primary
-                "
-            />
-        </Button>
-    )
+    return <ProfileDropdown />;
 }

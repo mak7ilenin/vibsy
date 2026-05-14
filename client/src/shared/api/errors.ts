@@ -1,14 +1,39 @@
-export async function handleError(res: Response): Promise<never> {
-    if (res.status === 401) {
-        throw new Error('Unable to get access.');
-    }
+export class ApiError extends Error {
+    status: number;
 
-    let message = 'Something went wrong';
+    constructor(status: number, message: string) {
+        super(message);
+
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
+export async function handleError(res: Response): Promise<never> {
+    let message = "Something went wrong";
 
     try {
         const data = await res.json();
         message = data.message ?? data.error ?? message;
-    } catch { /* ignore */ }
+    } catch {
+        // ignore empty/non-json response
+    }
 
-    throw new Error(message);
+    if (res.status === 401) {
+        throw new ApiError(401, "Unauthorized");
+    }
+
+    throw new ApiError(res.status, message);
+}
+
+export function getErrorMessage(error: unknown) {
+    if (error instanceof ApiError) {
+        return error.message;
+    }
+
+    if (error instanceof Error) {
+        return error.message;
+    }
+
+    return "Something went wrong";
 }
