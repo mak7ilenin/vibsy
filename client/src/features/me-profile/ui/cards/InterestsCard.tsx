@@ -1,18 +1,19 @@
 import { Badge } from "@/shared/ui/badge";
 
-import type { MeProfile } from "../../model/types";
+import type { Profile } from "@/entities/profile/model/types";
 
 import SectionCard from "../components/SectionCard";
 
 type InterestsCardProps = {
-    profile: MeProfile;
+    profile: Profile;
+    onEdit?: () => void;
 };
 
-export default function InterestsCard({ profile }: InterestsCardProps) {
+export default function InterestsCard({ profile, onEdit }: InterestsCardProps) {
     const interests = profile.interests ?? [];
 
     return (
-        <SectionCard title="Interests">
+        <SectionCard title="Interests" onEdit={onEdit}>
             {interests.length > 0 ? (
                 <div className="flex flex-wrap gap-2">
                     {interests.map((interest) => (

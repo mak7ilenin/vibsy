@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
 
-import type { MeProfile } from "@/features/me-profile/model/types";
+import type { Profile } from "@/entities/profile/model/types";
 import { getAge } from "@/entities/profile/lib";
 import { formatValue } from "@/features/me-profile/lib/format";
 import {
@@ -21,10 +21,11 @@ import ProfileCompletionCard from "./ProfileCompletionCard";
 import AvatarPlaceholder from "@/entities/profile/ui/AvatarPlaceholder";
 
 type ProfileHeroProps = {
-    profile: MeProfile;
+    profile: Profile;
+    onEditPhoto?: () => void;
 };
 
-export default function ProfileHero({ profile }: ProfileHeroProps) {
+export default function ProfileHero({ profile, onEditPhoto }: ProfileHeroProps) {
     const age = getAge(profile.birthDate);
 
     return (
@@ -53,9 +54,11 @@ export default function ProfileHero({ profile }: ProfileHeroProps) {
                             )}
 
                             <Button
+                                type="button"
                                 size="icon"
                                 variant="secondary"
                                 className="absolute bottom-3 right-3 size-10 rounded-full shadow-md"
+                                onClick={onEditPhoto}
                             >
                                 <CameraIcon className="size-4" />
                             </Button>
@@ -69,7 +72,7 @@ export default function ProfileHero({ profile }: ProfileHeroProps) {
 
                         <div className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                             <MapPinIcon className="size-4" />
-                            <span>{profile.location}</span>
+                            <span>{profile.location.name}</span>
                         </div>
 
                         <div className="mt-3 flex flex-wrap justify-center gap-2 lg:justify-start">

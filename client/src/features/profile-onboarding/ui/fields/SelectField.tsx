@@ -1,4 +1,9 @@
-import { Controller, type Path } from "react-hook-form";
+import {
+    Controller,
+    type Path,
+    type FieldValues,
+    type UseFormReturn
+} from "react-hook-form";
 
 import {
     Select,
@@ -9,27 +14,25 @@ import {
 } from "@/shared/ui/select";
 import { Field, FieldLabel, FieldError } from "@/shared/ui/field";
 
-import type { OnboardingFormValues } from "@/features/profile-onboarding/model/schemas";
-import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
-
-type SelectFieldProps = Pick<OnboardingStepProps, "form"> & {
-    name: Path<OnboardingFormValues>;
+type SelectFieldProps<TValues extends FieldValues> = {
+    form: UseFormReturn<TValues>;
+    name: Path<TValues>;
     label: string;
     placeholder: string;
     items: { value: string; label: string }[];
 };
 
-export default function SelectField({
+export default function SelectField<TValues extends FieldValues>({
     form,
     name,
     label,
     placeholder,
     items,
-}: SelectFieldProps) {
+}: SelectFieldProps<TValues>) {
     const id = `onb-${name}`;
 
     return (
-        <Controller<OnboardingFormValues, Path<OnboardingFormValues>>
+        <Controller
             name={name}
             control={form.control}
             render={({ field, fieldState }) => (

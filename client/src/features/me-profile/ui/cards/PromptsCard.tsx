@@ -1,19 +1,18 @@
-import type { MeProfile } from "../../model/types";
+import type { Profile } from "@/entities/profile/model/types";
 
 import SectionCard from "../components/SectionCard";
 import PromptAnswerCard from "../components/PromptAnswerCard";
 
-type VibeAndPromptsCardProps = {
-    profile: MeProfile;
+type PromptsCardProps = {
+    profile: Profile;
+    onEdit?: () => void;
 };
 
-export default function VibeAndPromptsCard({
-    profile,
-}: VibeAndPromptsCardProps) {
+export default function PromptsCard({ profile, onEdit }: PromptsCardProps) {
     const prompts = profile.prompts ?? [];
 
     return (
-        <SectionCard title="Vibe & prompts">
+        <SectionCard title="Prompts" onEdit={onEdit}>
             {prompts.length > 0 ? (
                 <div className="space-y-3">
                     {prompts.map((prompt) => (

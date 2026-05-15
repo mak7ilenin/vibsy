@@ -1,7 +1,7 @@
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
 
-import type { MeProfile } from "../../model/types";
+import type { Profile } from "@/entities/profile/model/types";
 import { formatValue } from "../../lib/format";
 import { getCortisolBadgeClass } from "../../lib/cortisol";
 
@@ -10,10 +10,11 @@ import InfoList from "../components/InfoList";
 import CortisolMeter from "../components/CortisolMeter";
 
 type LifestyleCardProps = {
-    profile: MeProfile;
+    profile: Profile;
+    onEdit?: () => void;
 };
 
-export default function LifestyleCard({ profile }: LifestyleCardProps) {
+export default function LifestyleCard({ profile, onEdit }: LifestyleCardProps) {
     const items = [
         ["Smoking", formatValue(profile.smoking)],
         ["Drinking", formatValue(profile.drinking)],
@@ -22,8 +23,31 @@ export default function LifestyleCard({ profile }: LifestyleCardProps) {
     ];
 
     return (
-        <SectionCard title="Lifestyle">
+        <SectionCard title="Lifestyle" onEdit={onEdit}>
             <div className="space-y-5">
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4">
+                    <div className="flex items-center justify-between gap-3">
+                        <div>
+                            <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                                Current vibe
+                            </p>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                Personality signal on your profile
+                            </p>
+                        </div>
+
+                        <Badge
+                            className="
+                            rounded-full px-4 py-3 
+                            bg-transparent border-primary/75 border-2 
+                            text-accent-foreground text-sm
+                        "
+                        >
+                            {formatValue(profile.vibe)}
+                        </Badge>
+                    </div>
+                </div>
+
                 <InfoList items={items} />
 
                 <div className="border-t border-foreground/20 pt-5">
