@@ -27,6 +27,11 @@ export type ProfileLocation = {
     longitude: number;
 };
 
+export type ProfilePrompt = {
+    question: string;
+    answer: string;
+};
+
 export interface Bio {
     lookingFor: LookingForGender;
     ageRange: [number, number];
@@ -40,7 +45,10 @@ export interface Bio {
     vibe: Vibe;
     cortisol: Cortisol;
 
-    conversationHook: string;
+    conversationHook?: string;
+    interests?: string[];
+    prompts?: ProfilePrompt[];
+
     profileCompleted: boolean;
 }
 

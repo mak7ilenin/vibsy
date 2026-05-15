@@ -35,17 +35,17 @@ function Logo() {
         <Link
             to='/'
             className="
-                group 
+                group
                 transition! will-change-transform 
-                hover:scale-[1.05] hover:rotate-1 
+                hover:scale-[1.03] hover:rotate-1 
             "
         >
             <LogoIcon className="w-full h-fit" />
             <div className="
-                size-full scale-x-110
+                w-full h-[80%] scale-x-110
                 blur-xl opacity-25 
-                absolute top-0 
-                transition! group-hover:scale-120 group-hover:opacity-15
+                absolute top-0
+                transition! group-hover:scale-x-120 group-hover:opacity-15
                 bg-[linear-gradient(94deg,rgba(251,78,179,1)_25%,rgba(211,82,231,1)_35%,rgba(168,85,247,1)_75%,rgba(96,165,250,1)_100%)]
             ">
             </div>
