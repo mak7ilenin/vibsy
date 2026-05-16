@@ -11,6 +11,7 @@ import PromptsCard from "./cards/PromptsCard";
 
 import EditProfileSheet from "./edit/EditProfileSheet";
 import type { EditProfileSection } from "./edit/editSections";
+import RecommendationProfileDialog from "@/features/recommendation-profile/ui/RecommendationProfileDialog";
 
 type MeProfileViewProps = {
     profile: Profile;
@@ -19,6 +20,7 @@ type MeProfileViewProps = {
 export default function MeProfileView({ profile }: MeProfileViewProps) {
     const [editSection, setEditSection] =
         useState<EditProfileSection | null>(null);
+    const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     return (
         <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-0">
@@ -34,6 +36,7 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
             <ProfileHero
                 profile={profile}
                 onEditPhoto={() => setEditSection("photo")}
+                onPreviewProfile={() => setIsPreviewOpen(true)}
             />
 
             <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
@@ -77,6 +80,13 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
                 onOpenChange={(open) => {
                     if (!open) setEditSection(null);
                 }}
+            />
+
+            <RecommendationProfileDialog
+                isOpen={isPreviewOpen}
+                onOpenChange={setIsPreviewOpen}
+                profile={profile}
+                mode="public-preview"
             />
         </div>
     );

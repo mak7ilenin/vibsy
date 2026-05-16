@@ -23,9 +23,14 @@ import AvatarPlaceholder from "@/entities/profile/ui/AvatarPlaceholder";
 type ProfileHeroProps = {
     profile: Profile;
     onEditPhoto?: () => void;
+    onPreviewProfile?: () => void;
 };
 
-export default function ProfileHero({ profile, onEditPhoto }: ProfileHeroProps) {
+export default function ProfileHero({
+    profile,
+    onEditPhoto,
+    onPreviewProfile,
+}: ProfileHeroProps) {
     const age = getAge(profile.birthDate);
 
     return (
@@ -97,7 +102,12 @@ export default function ProfileHero({ profile, onEditPhoto }: ProfileHeroProps) 
                             </p>
                         </div>
 
-                        <Button variant="outline" className="gap-2 mt-5">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="gap-2 mt-5"
+                            onClick={onPreviewProfile}
+                        >
                             <EyeIcon className="size-4" />
                             Preview public profile
                         </Button>

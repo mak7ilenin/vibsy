@@ -47,7 +47,7 @@ export const profile: Profile = {
             answer: "You like humor, deep talks, and spontaneous plans.",
         },
     ],
-    // conversationHook: "Ask me about basketball, League of Legends, or the app I’m building.",
+    conversationHook: "Ask me about basketball, League of Legends, or the app I'm building.",
 
     profileCompleted: true
 };

@@ -24,6 +24,18 @@ export const mockRecommendationProfile: RecommendationProfileData = {
 
     aboutMe:
         "I love cozy coffee places, spontaneous walks, and finding small adventures in everyday life. Usually down for basketball, good music, or a late-night conversation about absolutely random things.",
+    conversationHook:
+        "Ask me about coffee walks, basketball, or the best live music spot in town.",
+    prompts: [
+        {
+            question: "My ideal weekend looks like...",
+            answer: "A slow coffee, a city walk, then live music with people who make me laugh.",
+        },
+        {
+            question: "A green flag I appreciate is...",
+            answer: "Kindness with a little bit of playful confidence.",
+        },
+    ],
 
     avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330",
 
