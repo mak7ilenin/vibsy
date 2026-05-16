@@ -1,12 +1,12 @@
-import type { MeProfile } from "../model/types";
+import type { Profile } from "@/entities/profile/model/types";
 
 const BASE_COMPLETION = 60;
 
-function getAvatarScore(profile: MeProfile) {
+function getAvatarScore(profile: Profile) {
     return profile.avatar ? 15 : 0;
 }
 
-function getInterestScore(profile: MeProfile) {
+function getInterestScore(profile: Profile) {
     const count = profile.interests?.length ?? 0;
 
     if (count >= 5) return 10;
@@ -16,7 +16,7 @@ function getInterestScore(profile: MeProfile) {
     return 0;
 }
 
-function getPromptScore(profile: MeProfile) {
+function getPromptScore(profile: Profile) {
     const count = profile.prompts?.length ?? 0;
 
     if (count >= 3) return 10;
@@ -26,15 +26,15 @@ function getPromptScore(profile: MeProfile) {
     return 0;
 }
 
-function getConversationHookScore(profile: MeProfile) {
+function getConversationHookScore(profile: Profile) {
     return profile.conversationHook?.trim() ? 5 : 0;
 }
 
-function hasValidRadius(profile: MeProfile) {
+function hasValidRadius(profile: Profile) {
     return typeof profile.maxRadiusKm === "number" && profile.maxRadiusKm > 0;
 }
 
-export function getProfileCompletion(profile: MeProfile) {
+export function getProfileCompletion(profile: Profile) {
     const radiusPenalty = hasValidRadius(profile) ? 0 : -10;
 
     const completion =
@@ -48,7 +48,7 @@ export function getProfileCompletion(profile: MeProfile) {
     return Math.max(0, Math.min(100, completion));
 }
 
-export function getProfileCompletionItems(profile: MeProfile) {
+export function getProfileCompletionItems(profile: Profile) {
     return [
         {
             label: "Profile photo",
@@ -59,7 +59,7 @@ export function getProfileCompletionItems(profile: MeProfile) {
             done: (profile.interests?.length ?? 0) >= 3,
         },
         {
-            label: "Vibe prompts",
+            label: "Prompts",
             done: (profile.prompts?.length ?? 0) >= 1,
         },
         {

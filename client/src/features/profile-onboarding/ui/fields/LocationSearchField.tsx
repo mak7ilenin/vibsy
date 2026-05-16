@@ -1,5 +1,12 @@
 import { useState } from "react";
-import { Controller, type ControllerRenderProps } from "react-hook-form";
+import {
+    Controller,
+    type ControllerRenderProps,
+    type FieldValues,
+    type Path,
+    type PathValue,
+    type UseFormReturn,
+} from "react-hook-form";
 import { MapPin } from "lucide-react";
 
 import {
@@ -16,24 +23,56 @@ import { ButtonGroup } from "@/shared/ui/button-group";
 import { Button } from "@/shared/ui/button";
 import { Spinner } from "@/shared/ui/spinner";
 
-import getLocation, { estonianCities } from "@/features/profile-onboarding/api/location";
-import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
-import type { OnboardingFormValues } from "@/features/profile-onboarding/model/schemas";
+import type { ProfileLocation } from "@/entities/profile/model/types";
+import getLocation, {
+    estonianCities,
+} from "@/features/profile-onboarding/api/location";
 
-type LocationControllerProps = {
-    field: ControllerRenderProps<OnboardingFormValues, 'location'>;
-}
-type LocationValue = OnboardingFormValues["location"];
+type LocationValue = ProfileLocation | null;
 
-export default function LocationSearchField({ form }: OnboardingStepProps) {
+type LocationSearchFieldProps<TValues extends FieldValues> = {
+    form: UseFormReturn<TValues>;
+    name: Path<TValues>;
+    label?: string;
+};
+
+type LocationControllerProps<TValues extends FieldValues> = {
+    field: ControllerRenderProps<TValues, Path<TValues>>;
+    form: UseFormReturn<TValues>;
+    name: Path<TValues>;
+    setLocationText: (value: string) => void;
+    setLoading: (value: boolean) => void;
+};
+
+export default function LocationSearchField<TValues extends FieldValues>({
+    form,
+    name,
+    label = "Location",
+}: LocationSearchFieldProps<TValues>) {
+    const currentLocation = form.getValues(name) as LocationValue;
+
     const [locationText, setLocationText] = useState(
-        form.getValues("location")?.name ?? ""
+        currentLocation?.name ?? ""
     );
     const [loading, setLoading] = useState(false);
 
-    async function getLocationData({ field }: LocationControllerProps) {
+    function setLocationValue(value: LocationValue) {
+        form.setValue(name, value as PathValue<TValues, Path<TValues>>, {
+            shouldValidate: true,
+            shouldDirty: true,
+            shouldTouch: true,
+        });
+    }
+
+    async function getLocationData({
+        field,
+        form,
+        name,
+        setLocationText,
+        setLoading,
+    }: LocationControllerProps<TValues>) {
         setLoading(true);
-        form.clearErrors("location");
+        form.clearErrors(name);
 
         try {
             const location = await getLocation();
@@ -43,7 +82,7 @@ export default function LocationSearchField({ form }: OnboardingStepProps) {
         } catch (error) {
             console.error("Failed to get current location:", error);
 
-            form.setError("location", {
+            form.setError(name, {
                 type: "manual",
                 message: "Could not get your location. Search for your city instead.",
             });
@@ -52,91 +91,100 @@ export default function LocationSearchField({ form }: OnboardingStepProps) {
         }
     }
 
-    function onChange(cityName: string | null) {
-        if (!cityName) {
-            form.setValue("location", null as LocationValue, {
-                shouldValidate: true,
-                shouldDirty: true,
-                shouldTouch: true,
-            });
+    function onChange(city: LocationValue) {
+        if (!city) {
+            setLocationValue(null);
             setLocationText("");
             return;
         }
 
-        const city = estonianCities.find((c) => c.name === cityName);
-
-        if (!city) return;
-
-        form.setValue("location", city, {
-            shouldValidate: true,
-            shouldDirty: true,
-            shouldTouch: true,
-        });
-        form.clearErrors("location");
-
+        setLocationValue(city);
+        form.clearErrors(name);
         setLocationText(city.name);
     }
 
     return (
         <Controller
-            name="location"
+            name={name}
             control={form.control}
-            render={({ field, fieldState }) => (
-                <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel>Location</FieldLabel>
+            render={({ field, fieldState }) => {
+                const value = field.value as LocationValue;
 
-                    <Combobox
-                        items={estonianCities}
-                        value={field.value?.name ?? ''}
-                        onValueChange={(cityName) => onChange(cityName)}
-                    >
-                        <ButtonGroup>
-                            <ComboboxInput
-                                className="h-10 w-full"
-                                placeholder="Search your city"
-                                aria-invalid={fieldState.invalid}
-                                value={locationText}
-                                onChange={(e) => setLocationText(e.target.value)}
-                                disabled={loading}
-                            />
+                return (
+                    <Field data-invalid={fieldState.invalid}>
+                        <FieldLabel>{label}</FieldLabel>
 
-                            <Button
-                                type="button"
-                                size='md'
-                                variant='outline'
-                                animation='no'
-                                onClick={() => getLocationData({ field })}
-                                disabled={loading}
-                            >
-                                {loading ? (
-                                    <Spinner />
-                                ) : (
-                                    <MapPin
-                                        strokeWidth={1.5}
-                                        className="size-4.5 text-(--text-primary)"
-                                    />
-                                )}
-                            </Button>
-                        </ButtonGroup>
+                        <Combobox
+                            items={estonianCities}
+                            value={value}
+                            itemToStringLabel={(city) => city.name}
+                            itemToStringValue={(city) => city.name}
+                            isItemEqualToValue={(city, value) =>
+                                city.name === value.name
+                            }
+                            onValueChange={(city) => onChange(city)}
+                        >
+                            <ButtonGroup>
+                                <ComboboxInput
+                                    className="h-10 w-full"
+                                    placeholder="Search your city"
+                                    aria-invalid={fieldState.invalid}
+                                    value={locationText}
+                                    onChange={(e) =>
+                                        setLocationText(e.target.value)
+                                    }
+                                    disabled={loading}
+                                />
 
-                        <ComboboxContent>
-                            <ComboboxEmpty>No city found.</ComboboxEmpty>
+                                <Button
+                                    type="button"
+                                    size="md"
+                                    variant="outline"
+                                    animation="no"
+                                    onClick={() =>
+                                        getLocationData({
+                                            field,
+                                            form,
+                                            name,
+                                            setLocationText,
+                                            setLoading,
+                                        })
+                                    }
+                                    disabled={loading}
+                                >
+                                    {loading ? (
+                                        <Spinner />
+                                    ) : (
+                                        <MapPin
+                                            strokeWidth={1.5}
+                                            className="size-4.5 text-(--text-primary)"
+                                        />
+                                    )}
+                                </Button>
+                            </ButtonGroup>
 
-                            <ComboboxList>
-                                {(city) => (
-                                    <ComboboxItem key={city.name} value={city.name}>
-                                        {city.name}
-                                    </ComboboxItem>
-                                )}
-                            </ComboboxList>
-                        </ComboboxContent>
-                    </Combobox>
+                            <ComboboxContent>
+                                <ComboboxEmpty>No city found.</ComboboxEmpty>
 
-                    {fieldState.error && (
-                        <FieldError errors={[fieldState.error]} />
-                    )}
-                </Field>
-            )}
+                                <ComboboxList>
+                                    {(city) => (
+                                        <ComboboxItem
+                                            key={city.name}
+                                            value={city}
+                                        >
+                                            {city.name}
+                                        </ComboboxItem>
+                                    )}
+                                </ComboboxList>
+                            </ComboboxContent>
+                        </Combobox>
+
+                        {fieldState.error && (
+                            <FieldError errors={[fieldState.error]} />
+                        )}
+                    </Field>
+                );
+            }}
         />
     );
 }

@@ -1,11 +1,15 @@
 import { useState } from "react";
-import { Controller } from "react-hook-form";
+import {
+    Controller,
+    type Path,
+    type FieldValues,
+    type UseFormReturn
+} from "react-hook-form";
 
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-
 } from "@/shared/ui/popover";
 
 import {
@@ -18,14 +22,20 @@ import { Calendar } from "@/shared/ui/calendar";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 
-import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
+type BirthdateFieldProps<TValues extends FieldValues> = {
+    form: UseFormReturn<TValues>;
+    name: Path<TValues>;
+};
 
-export default function BirthdateField({ form }: OnboardingStepProps) {
+export default function BirthdateField<TValues extends FieldValues>({ 
+    form,
+    name
+}: BirthdateFieldProps<TValues>) {
     const [dateOpen, setDateOpen] = useState(false);
 
     return (
         <Controller
-            name="birthDate"
+            name={name}
             control={form.control}
             render={({ field, fieldState }) => (
                 <Field data-invalid={fieldState.invalid}>

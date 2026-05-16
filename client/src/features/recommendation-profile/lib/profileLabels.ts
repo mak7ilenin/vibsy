@@ -1,12 +1,13 @@
 export const relationshipTypeLabels = {
     long_term: "Long-term relationship",
-    short_term: "Short-term dating",
+    dating: "Dating",
+    casual: "Casual dating",
     friendship: "Friendship",
 } as const;
 
 export const activityLevelLabels = {
     low: "Low-key lifestyle",
-    medium: "Balanced lifestyle",
+    moderate: "Balanced lifestyle",
     high: "Active & healthy",
 } as const;
 
@@ -18,9 +19,8 @@ export const sleepScheduleLabels = {
 
 export const drinkingLabels = {
     no: "Doesn't drink",
+    yes: "Drinks",
     occasionally: "Occasionally",
-    socially: "Socially",
-    often: "Often",
 } as const;
 
 export const smokingLabels = {
@@ -31,13 +31,15 @@ export const smokingLabels = {
 
 export const vibeLabels = {
     romantic: "Romantic",
-    funny: "Funny",
-    calm: "Calm",
-    adventurous: "Adventurous",
+    locked_in: "Locked in",
+    yapper: "Yapper",
+    nonchalant: "Nonchalant",
+    main_character: "Main character",
+    nerd: "Nerd",
 } as const;
 
 export const cortisolLabels = {
-    low: "Very chill",
-    medium: "Balanced",
-    high: "High energy",
+    low: "Low",
+    medium: "Medium",
+    high: "High",
 } as const;

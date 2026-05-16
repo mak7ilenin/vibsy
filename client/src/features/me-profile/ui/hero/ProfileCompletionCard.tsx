@@ -1,7 +1,7 @@
 import { Card, CardContent } from "@/shared/ui/card";
 import { cn } from "@/shared/lib/utils";
 
-import type { MeProfile } from "../../model/types";
+import type { Profile } from "@/entities/profile/model/types";
 import {
     getProfileCompletion,
     getProfileCompletionItems,
@@ -11,7 +11,7 @@ import {
 import CircleProgress from "./CircleProgress";
 
 type ProfileCompletionCardProps = {
-    profile: MeProfile;
+    profile: Profile;
 };
 
 export default function ProfileCompletionCard({

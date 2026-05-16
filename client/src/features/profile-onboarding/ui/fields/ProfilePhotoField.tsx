@@ -1,4 +1,10 @@
 import { useState, useEffect, useRef } from "react";
+import {
+    type FieldValues,
+    type Path,
+    type PathValue,
+    type UseFormReturn,
+} from "react-hook-form";
 import { XIcon, Upload } from "lucide-react";
 
 import {
@@ -11,14 +17,20 @@ import {
 import { Badge } from "@/shared/ui/badge";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-
-import type { OnboardingStepProps } from "@/features/profile-onboarding/model/types";
 import { cn } from "@/shared/lib/utils";
 
 import CropImageDialog from "@/features/profile-onboarding/ui/CropImageDialog";
 
-type ProfilePhotoFieldProps = OnboardingStepProps;
-type FileInputFieldProps = { onUpload: (file: File | null) => void }
+type ProfilePhotoFieldProps<TValues extends FieldValues> = {
+    form: UseFormReturn<TValues>;
+    name: Path<TValues>;
+    inputId?: string;
+};
+
+type FileInputFieldProps = {
+    inputId: string;
+    onUpload: (file: File | null) => void;
+};
 
 function revokeBlobUrl(url: string | null) {
     if (url?.startsWith("blob:")) {
@@ -26,17 +38,27 @@ function revokeBlobUrl(url: string | null) {
     }
 }
 
-export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
+export default function ProfilePhotoField<TValues extends FieldValues>({
+    form,
+    name,
+    inputId = "profile-photo",
+}: ProfilePhotoFieldProps<TValues>) {
     const [isOpenDialog, setIsOpenDialog] = useState(false);
-    const [imageUrl, setImageUrl] = useState<string | null>(null);
-    const [preview, setPreview] = useState<string | null>(null);
+    const [cropSourceUrl, setCropSourceUrl] = useState<string | null>(null);
+    const [preview, setPreview] = useState<string | null>(() => {
+        const currentValue = form.getValues(name);
 
-    const imageUrlRef = useRef<string | null>(null);
+        return typeof currentValue === "string" && currentValue
+            ? currentValue
+            : null;
+    });
+
+    const cropSourceUrlRef = useRef<string | null>(null);
     const previewRef = useRef<string | null>(null);
 
     useEffect(() => {
-        imageUrlRef.current = imageUrl;
-    }, [imageUrl]);
+        cropSourceUrlRef.current = cropSourceUrl;
+    }, [cropSourceUrl]);
 
     useEffect(() => {
         previewRef.current = preview;
@@ -44,61 +66,70 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
 
     useEffect(() => {
         return () => {
-            revokeBlobUrl(imageUrlRef.current);
+            revokeBlobUrl(cropSourceUrlRef.current);
             revokeBlobUrl(previewRef.current);
         };
     }, []);
+
+    function setPhotoValue(value: string) {
+        form.setValue(name, value as PathValue<TValues, Path<TValues>>, {
+            shouldDirty: true,
+            shouldTouch: true,
+            shouldValidate: true,
+        });
+    }
 
     function onUpload(file: File | null) {
         if (!file) return;
 
         const url = URL.createObjectURL(file);
 
-        revokeBlobUrl(imageUrl);
+        revokeBlobUrl(cropSourceUrl);
         revokeBlobUrl(preview);
 
-        setImageUrl(url);
+        setCropSourceUrl(url);
         setPreview(null);
         setIsOpenDialog(true);
     }
 
     function handleCropComplete(_file: File, previewUrl: string) {
         revokeBlobUrl(preview);
+        revokeBlobUrl(cropSourceUrl);
 
         setPreview(previewUrl);
+        setCropSourceUrl(previewUrl);
         setIsOpenDialog(false);
 
         // TODO: upload picture to the server and store the real uploaded URL instead.
-        form.setValue("pictureUrl", "", {
-            shouldDirty: true,
-            shouldTouch: true,
-            shouldValidate: true,
-        });
+        setPhotoValue(previewUrl);
     }
 
     function removePhoto() {
-        revokeBlobUrl(imageUrl);
+        revokeBlobUrl(cropSourceUrl);
         revokeBlobUrl(preview);
 
-        setImageUrl(null);
+        setCropSourceUrl(null);
         setPreview(null);
         setIsOpenDialog(false);
 
-        imageUrlRef.current = null;
+        cropSourceUrlRef.current = null;
         previewRef.current = null;
 
-        form.setValue("pictureUrl", "", {
-            shouldDirty: true,
-            shouldTouch: true,
-            shouldValidate: true,
-        });
+        setPhotoValue("");
+    }
+
+    function openCropDialog() {
+        if (!preview) return;
+
+        setCropSourceUrl(preview);
+        setIsOpenDialog(true);
     }
 
     return (
         <>
-            {imageUrl && (
+            {cropSourceUrl && (
                 <CropImageDialog
-                    url={imageUrl}
+                    url={cropSourceUrl}
                     isOpen={isOpenDialog}
                     onOpenChange={setIsOpenDialog}
                     onComplete={handleCropComplete}
@@ -115,15 +146,15 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
             >
                 <ItemMedia
                     className={cn(
-                        'relative mx-auto xs:w-auto',
-                        !preview && 'w-full'
+                        "relative mx-auto xs:w-auto",
+                        !preview && "w-full"
                     )}
                 >
                     {preview ? (
                         <>
                             <button
                                 type="button"
-                                onClick={() => setIsOpenDialog(true)}
+                                onClick={openCropDialog}
                                 className="
                                     group/preview relative mx-auto block
                                     aspect-4/5 w-32 overflow-hidden rounded-lg
@@ -152,19 +183,19 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
                                 onClick={removePhoto}
                                 className="
                                     absolute right-0 top-0 grid size-5 place-items-center
-                                    ps-0.5 rounded-bl-lg bg-background/50 text-muted-foreground
-                                    transition hover:text-destructive hover:bg-background/90
+                                    rounded-bl-lg bg-background/50 ps-0.5 text-muted-foreground
+                                    transition hover:bg-background/90 hover:text-destructive
                                 "
                             >
                                 <XIcon size={15} />
                             </button>
                         </>
                     ) : (
-                        <FileInputField onUpload={onUpload} />
+                        <FileInputField inputId={inputId} onUpload={onUpload} />
                     )}
                 </ItemMedia>
 
-                <ItemContent className="gap-2 items-center">
+                <ItemContent className="items-center gap-2">
                     <ItemTitle className="text-sm">
                         {preview ? "Edit your photo" : "Upload your photo"}
                     </ItemTitle>
@@ -175,22 +206,24 @@ export default function ProfilePhotoField({ form }: ProfilePhotoFieldProps) {
                             : "Add a profile photo. PNG, JPG, or WEBP works best."}
                     </ItemDescription>
 
-                    <Badge variant="secondary">{preview ? "Selected" : "Optional"}</Badge>
+                    <Badge variant="secondary">
+                        {preview ? "Selected" : "Optional"}
+                    </Badge>
                 </ItemContent>
             </Item>
         </>
     );
 }
 
-function FileInputField({ onUpload }: FileInputFieldProps) {
+function FileInputField({ inputId, onUpload }: FileInputFieldProps) {
     return (
         <Label
-            htmlFor='onb-avatar'
+            htmlFor={inputId}
             className="
                 h-20 w-full xs:size-26
-                group relative cursor-pointer
-                flex items-center justify-center
-                rounded-2xl bg-muted/20 text-muted-foreground
+                group relative flex cursor-pointer
+                items-center justify-center rounded-2xl
+                bg-muted/20 text-muted-foreground
                 transition hover:text-primary
             "
         >
@@ -218,7 +251,7 @@ function FileInputField({ onUpload }: FileInputFieldProps) {
             <Upload strokeWidth={1.5} size={28} />
 
             <Input
-                id='onb-avatar'
+                id={inputId}
                 type="file"
                 accept="image/*"
                 className="sr-only"

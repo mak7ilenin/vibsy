@@ -35,6 +35,10 @@ export default function RecommendationsPage() {
         setIsOpenDialog(true);
     }
 
+    const selectedProfile = mockData.find(
+        (recommendation) => recommendation.id === selectedProfileId
+    );
+
     if (mockData.length === 0) return; /* TODO: add empty placeholder with refresh button */
 
     return (
@@ -43,6 +47,9 @@ export default function RecommendationsPage() {
                 isOpen={isOpenDialog}
                 onOpenChange={setIsOpenDialog}
                 recommendationId={selectedProfileId}
+                matchPercentage={selectedProfile?.matchPercentage}
+                reasons={selectedProfile?.reasons}
+                mode="recommendation"
             />
 
             <FittedPageLayout>

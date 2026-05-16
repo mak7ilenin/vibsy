@@ -5,7 +5,6 @@ export type RecommendationProfileData = Omit<
     | "location"
     | "lookingFor"
     | "ageRange"
-    | "conversationHook"
     | "maxRadiusKm"
     | "profileCompleted"
 > & {
