@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/shared/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage, AvatarBadge } from "@/shared/ui/avatar";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 import AvatarPlaceholder from "@/entities/profile/ui/AvatarPlaceholder";
@@ -10,6 +10,7 @@ type ProfileAvatarProps = {
     src?: string | null;
     firstName: string;
     gender: Gender;
+    online?: boolean;
     size?: "sm" | "default" | "lg";
 };
 
@@ -17,6 +18,7 @@ export default function ProfileAvatar({
     src,
     firstName,
     gender,
+    online,
     size = "lg",
 }: ProfileAvatarProps) {
     const [status, setStatus] = useState<"idle" | "loading" | "loaded" | "error">(
@@ -41,6 +43,10 @@ export default function ProfileAvatar({
                     <AvatarPlaceholder className="rounded-full" variant={gender} />
                 )}
             </AvatarFallback>
+
+            {online && (
+                <AvatarBadge className="bg-emerald-500" />
+            )}
         </Avatar>
     );
 }

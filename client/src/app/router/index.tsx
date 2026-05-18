@@ -11,6 +11,7 @@ import RegistrationPage from "@/pages/RegistrationPage";
 import OnboardingPage from "@/pages/OnboardingPage";
 import RecommendationsPage from "@/pages/RecommendationsPage";
 import MyProfilePage from "@/pages/MyProfilePage";
+import ConnectionsPage from "@/pages/ConnectionsPage";
 
 export const router = createBrowserRouter([
     {
@@ -34,8 +35,9 @@ export const router = createBrowserRouter([
                     {
                         element: <ProtectedRoute />,
                         children: [
+                            { path: '/me', element: <MyProfilePage /> },
                             { path: '/recommendations', element: <RecommendationsPage /> },
-                            { path: '/me', element: <MyProfilePage /> }
+                            { path: '/connections', element: <ConnectionsPage /> },
                         ]
                     }
                 ]

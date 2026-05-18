@@ -1,0 +1,133 @@
+import type { ConnectionResponse, ConnectionUser } from "../model/types";
+
+export const mockConnections: ConnectionResponse[] = [
+    {
+        id: 1,
+        requesterId: 3,
+        receiverId: 2,
+        status: "pending",
+        createdAt: new Date("2026-05-14T10:30:00"),
+    },
+    {
+        id: 2,
+        requesterId: 4,
+        receiverId: 2,
+        status: "pending",
+        createdAt: new Date("2026-05-13T16:45:00"),
+    },
+    {
+        id: 3,
+        requesterId: 2,
+        receiverId: 5,
+        status: "pending",
+        createdAt: new Date("2026-05-12T12:15:00"),
+    },
+    {
+        id: 4,
+        requesterId: 2,
+        receiverId: 6,
+        status: "pending",
+        createdAt: new Date("2026-05-11T18:20:00"),
+    },
+    {
+        id: 5,
+        requesterId: 1,
+        receiverId: 2,
+        status: "accepted",
+        createdAt: new Date("2026-05-10T09:00:00"),
+    },
+    {
+        id: 6,
+        requesterId: 2,
+        receiverId: 7,
+        status: "rejected",
+        createdAt: new Date("2026-05-06T09:00:00"),
+    },
+];
+
+export const mockConnectionProfiles: ConnectionUser[] = [
+    {
+        id: 1,
+        firstName: "Ava",
+        gender: "female",
+        birthDate: new Date("1998-04-12"),
+        location: {
+            name: "Tallinn, Estonia",
+            latitude: 59.437,
+            longitude: 24.7536,
+        },
+        avatar: "/mock/ava.jpg",
+        matchPercentage: 92,
+        online: true,
+    },
+    {
+        id: 3,
+        firstName: "Daniel",
+        gender: "male",
+        birthDate: new Date("1996-08-21"),
+        location: {
+            name: "Tartu, Estonia",
+            latitude: 58.3776,
+            longitude: 26.729,
+        },
+        avatar: "/mock/daniel.jpg",
+        matchPercentage: 87,
+        online: false,
+    },
+    {
+        id: 4,
+        firstName: "Maya",
+        gender: "female",
+        birthDate: new Date("1999-01-05"),
+        location: {
+            name: "Pärnu, Estonia",
+            latitude: 58.3859,
+            longitude: 24.4971,
+        },
+        avatar: "/mock/maya.jpg",
+        matchPercentage: 95,
+        online: true,
+    },
+    {
+        id: 5,
+        firstName: "Ethan",
+        gender: "male",
+        birthDate: new Date("1997-11-17"),
+        location: {
+            name: "Narva, Estonia",
+            latitude: 59.3772,
+            longitude: 28.1903,
+        },
+        avatar: "/mock/ethan.jpg",
+        matchPercentage: 90,
+        online: true,
+    },
+    {
+        id: 6,
+        firstName: "Sofia",
+        gender: "female",
+        birthDate: new Date("2000-06-30"),
+        location: {
+            name: "Kohtla-Järve, Estonia",
+            latitude: 59.3986,
+            longitude: 27.2731,
+        },
+        avatar: "/mock/sofia.jpg",
+        matchPercentage: 78,
+        online: false,
+    },
+    {
+        id: 7,
+        firstName: "Nora",
+        gender: "female",
+        birthDate: new Date("2001-03-19"),
+        location: {
+            name: "Viljandi, Estonia",
+            latitude: 58.3639,
+            longitude: 25.59,
+        },
+        avatar: "/mock/nora.jpg",
+        matchPercentage: 73,
+        online: false,
+    },
+];
