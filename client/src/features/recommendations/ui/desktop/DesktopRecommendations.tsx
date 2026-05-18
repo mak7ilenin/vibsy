@@ -32,6 +32,7 @@ export default function DesktopRecommendations({
         recommendations.find((rec) => rec.id === selectedRecommendationId) ??
         recommendations[0] ??
         null;
+    const visibleSelectedRecommendationId = selectedRecommendation?.id ?? null;
 
     return (
         <div
@@ -43,7 +44,7 @@ export default function DesktopRecommendations({
             "
         >
             <RecommendationList
-                selectedRecommendationId={selectedRecommendationId}
+                selectedRecommendationId={visibleSelectedRecommendationId}
                 onSelect={setSelectedRecommendationId}
                 isLoading={isLoading}
                 data={recommendations}

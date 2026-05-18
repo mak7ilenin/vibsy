@@ -10,8 +10,8 @@ import {
 } from "../api/queries";
 import { getConnectionRequests } from "../lib/getConnectionRequests";
 import { getCurrentConnections } from "../lib/getCurrentConnections";
+import { getMockIncomingConnectionRequests } from "../lib/getMockIncomingConnectionRequests";
 import { mapConnectionResponsesToRequests } from "../lib/mapConnectionRequests";
-import { mockConnections } from "../api/mock";
 import type {
     Connection,
     ConnectionRequest,
@@ -38,14 +38,18 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
         useState<Connection["id"][]>([]);
 
     const incomingRequests = useMemo(
-        () =>
-            mapConnectionResponsesToRequests(
-                // incomingRequestsQuery.data ?? [],
-                mockConnections,
-                "incoming"
-            ),
-        // [incomingRequestsQuery.data]
-        []
+        () => {
+            if (incomingRequestsQuery.data?.length) {
+                return mapConnectionResponsesToRequests(
+                    incomingRequestsQuery.data,
+                    "incoming"
+                );
+            }
+
+            // TODO: Remove this fallback once backend returns usable incoming requests plus profile display data.
+            return getMockIncomingConnectionRequests();
+        },
+        [incomingRequestsQuery.data]
     );
 
     const outgoingRequests = useMemo(
@@ -79,7 +83,7 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
                 setCancelledOutgoingRequestIds((ids) => [...ids, request.id]);
                 toast.success("Connection request cancelled.");
             } catch (error) {
-                toast.error(getErrorMessage(error));
+                toast.error(`Failed to cancel request: ${getErrorMessage(error)}`);
             } finally {
                 setActionRequestId(null);
             }
@@ -101,7 +105,11 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
                     : "Connection request declined."
             );
         } catch (error) {
-            toast.error(getErrorMessage(error));
+            toast.error(
+                action === "accept"
+                    ? `Failed to accept request: ${getErrorMessage(error)}`
+                    : `Failed to decline request: ${getErrorMessage(error)}`
+            );
         } finally {
             setActionRequestId(null);
         }
@@ -122,7 +130,7 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
                     toast.success("Connection removed.");
                 },
                 onError: (error) => {
-                    toast.error(getErrorMessage(error));
+                    toast.error(`Failed to disconnect: ${getErrorMessage(error)}`);
                 },
             });
             return;
@@ -149,7 +157,6 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
                     incomingRequests={incomingRequests}
                     outgoingRequests={outgoingRequests}
                     connections={connections}
-                    isIncomingLoading={incomingRequestsQuery.isPending}
                     actionRequestId={actionRequestId}
                     onRequestAction={handleRequestAction}
                     onConnectionAction={handleConnectionAction}

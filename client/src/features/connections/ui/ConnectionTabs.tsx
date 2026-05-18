@@ -23,7 +23,6 @@ type ConnectionTabsProps = {
     incomingRequests: ConnectionRequest[];
     outgoingRequests: ConnectionRequest[];
     connections: Connection[];
-    isIncomingLoading?: boolean;
     actionRequestId?: ConnectionRequest["id"] | null;
     onRequestAction: (
         action: ConnectionRequestAction,
@@ -39,7 +38,6 @@ export default function ConnectionTabs({
     incomingRequests,
     outgoingRequests,
     connections,
-    isIncomingLoading,
     actionRequestId,
     onRequestAction,
     onConnectionAction,
@@ -77,7 +75,6 @@ export default function ConnectionTabs({
                         title="Incoming requests"
                         emptyMessage="No incoming requests"
                         requests={incomingRequests}
-                        isLoading={isIncomingLoading}
                         actionRequestId={actionRequestId}
                         onAction={onRequestAction}
                         onViewProfile={setSelectedProfileId}

@@ -13,7 +13,6 @@ type ConnectionRequestsSectionProps = {
     title: string;
     emptyMessage: string;
     requests: ConnectionRequest[];
-    isLoading?: boolean;
     actionRequestId?: ConnectionRequest["id"] | null;
     onAction: (
         action: ConnectionRequestAction,
@@ -75,7 +74,6 @@ export default function ConnectionRequestsSection({
     title,
     emptyMessage,
     requests,
-    isLoading,
     actionRequestId,
     onAction,
     onViewProfile,
@@ -91,13 +89,7 @@ export default function ConnectionRequestsSection({
                 </p>
             </div>
 
-            {isLoading ? (
-                <Card className="items-center justify-center border-dashed py-10 text-center">
-                    <p className="text-sm font-medium text-muted-foreground">
-                        Loading requests...
-                    </p>
-                </Card>
-            ) : requests.length > 0 ? (
+            {requests.length > 0 ? (
                 <div className="grid gap-3">
                     {requests.map((request) => (
                         <ConnectionRequestCard

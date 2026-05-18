@@ -28,9 +28,11 @@ export default function MobileSwipeRecommendations({
     const [swipeDirection, setSwipeDirection] = useState<SwipeDirection | null>(null);
 
     const currentRecommendation = recommendations[0];
+    const isActionPending =
+        isSendingConnectionRequest || isDismissingRecommendation;
 
     const handleSwipe = async (direction: SwipeDirection) => {
-        if (!currentRecommendation) return;
+        if (!currentRecommendation || isActionPending) return;
 
         const didSucceed =
             direction === "right"
@@ -91,7 +93,7 @@ export default function MobileSwipeRecommendations({
                 <SwipeRecommendationActions
                     onDislike={() => handleSwipe("left")}
                     onLike={() => handleSwipe("right")}
-                    disabled={isSendingConnectionRequest || isDismissingRecommendation}
+                    disabled={isActionPending}
                 />
             </div>
         </div>
