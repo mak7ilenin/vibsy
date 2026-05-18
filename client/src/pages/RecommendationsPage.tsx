@@ -1,7 +1,11 @@
 import { useState, useMemo, useEffect } from "react";
+import { toast } from "sonner";
 
 import { mockRecommendations } from "@/features/recommendations/api/seed";
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
+import { getErrorMessage } from "@/shared/api/errors";
+import { useSendConnectionRequest } from "@/features/connections/api/queries";
+import { useDismissUser } from "@/features/dismissals/api/queries";
 
 import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
 import DesktopRecommendations from "@/features/recommendations/ui/desktop/DesktopRecommendations";
@@ -14,11 +18,25 @@ export default function RecommendationsPage() {
 
     const [isOpenDialog, setIsOpenDialog] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    const [hiddenRecommendationIds, setHiddenRecommendationIds] = useState<
+        RecommendationPreviewData["id"][]
+    >([]);
+    const sendConnectionRequestMutation = useSendConnectionRequest();
+    const dismissUserMutation = useDismissUser();
 
     const mockData = useMemo(() =>
         [...mockRecommendations].sort(
             (a, b) => b.matchPercentage - a.matchPercentage
         ), []
+    );
+
+    const visibleRecommendations = useMemo(
+        () =>
+            mockData.filter(
+                (recommendation) =>
+                    !hiddenRecommendationIds.includes(recommendation.id)
+            ),
+        [hiddenRecommendationIds, mockData]
     );
 
     // Fake loading
@@ -35,9 +53,37 @@ export default function RecommendationsPage() {
         setIsOpenDialog(true);
     }
 
-    const selectedProfile = mockData.find(
+    const selectedProfile = visibleRecommendations.find(
         (recommendation) => recommendation.id === selectedProfileId
     );
+
+    async function handleSendConnectionRequest(
+        receiverId: RecommendationPreviewData["id"]
+    ) {
+        try {
+            await sendConnectionRequestMutation.mutateAsync(receiverId);
+            setHiddenRecommendationIds((ids) => [...ids, receiverId]);
+            toast.success("Connection request sent.");
+            return true;
+        } catch (error) {
+            toast.error(getErrorMessage(error));
+            return false;
+        }
+    }
+
+    async function handleDismissRecommendation(
+        dismissedId: RecommendationPreviewData["id"]
+    ) {
+        try {
+            await dismissUserMutation.mutateAsync(dismissedId);
+            setHiddenRecommendationIds((ids) => [...ids, dismissedId]);
+            toast.success("Recommendation dismissed.");
+            return true;
+        } catch (error) {
+            toast.error(getErrorMessage(error));
+            return false;
+        }
+    }
 
     if (mockData.length === 0) return; /* TODO: add empty placeholder with refresh button */
 
@@ -56,15 +102,27 @@ export default function RecommendationsPage() {
 
             <FittedPageLayout>
                 <DesktopRecommendations
-                    recommendations={mockData}
+                    recommendations={visibleRecommendations}
                     isLoading={isLoading}
                     onOpenProfile={handleOpenProfile}
+                    onSendConnectionRequest={handleSendConnectionRequest}
+                    onDismissRecommendation={handleDismissRecommendation}
+                    isSendingConnectionRequest={
+                        sendConnectionRequestMutation.isPending
+                    }
+                    isDismissingRecommendation={dismissUserMutation.isPending}
                 />
 
                 <MobileSwipeRecommendations
-                    recommendations={mockData}
+                    recommendations={visibleRecommendations}
                     isLoading={isLoading}
                     onOpenProfile={handleOpenProfile}
+                    onSendConnectionRequest={handleSendConnectionRequest}
+                    onDismissRecommendation={handleDismissRecommendation}
+                    isSendingConnectionRequest={
+                        sendConnectionRequestMutation.isPending
+                    }
+                    isDismissingRecommendation={dismissUserMutation.isPending}
                 />
             </FittedPageLayout>
         </>

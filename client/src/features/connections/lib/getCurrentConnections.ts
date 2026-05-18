@@ -23,7 +23,7 @@ export function getCurrentConnections(userId: number): Connection[] {
                 id: connection.id,
                 user,
                 status: connection.status,
-                createdAt: connection.createdAt,
+                createdAt: new Date(connection.createdAt ?? Date.now()),
             };
         })
         .filter((connection): connection is Connection => connection !== null);

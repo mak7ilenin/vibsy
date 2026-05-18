@@ -22,12 +22,20 @@ type RecommendationPreviewProps = {
     recommendation: RecommendationPreviewData | null;
     isLoading?: boolean;
     onOpenProfile: () => void;
+    onSendConnectionRequest: () => void;
+    onDismissRecommendation: () => void;
+    isSendingConnectionRequest?: boolean;
+    isDismissingRecommendation?: boolean;
 }
 
 export default function RecommendationPreview({
     recommendation,
     isLoading,
-    onOpenProfile
+    onOpenProfile,
+    onSendConnectionRequest,
+    onDismissRecommendation,
+    isSendingConnectionRequest,
+    isDismissingRecommendation,
 }: RecommendationPreviewProps) {
     if (isLoading || !recommendation) return <RecommendationPreviewSkeleton />;
 
@@ -95,6 +103,8 @@ export default function RecommendationPreview({
                         size='icon'
                         variant='outline'
                         aria-label="Dislike recommendation"
+                        disabled={isDismissingRecommendation}
+                        onClick={onDismissRecommendation}
                     >
                         <ThumbsDown size={18} />
                     </Button>
@@ -103,6 +113,8 @@ export default function RecommendationPreview({
                         size="icon"
                         variant="primary"
                         aria-label="Like recommendation"
+                        disabled={isSendingConnectionRequest}
+                        onClick={onSendConnectionRequest}
                     >
                         <Heart fill="currentColor" strokeWidth={1.8} />
                     </Button>

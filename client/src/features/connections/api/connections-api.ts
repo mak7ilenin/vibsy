@@ -1,0 +1,36 @@
+import { api } from "@/shared/api/client";
+
+import type {
+    ConnectionResponse,
+    ConnectionResponseStatus,
+} from "../model/types";
+
+export function getIncomingConnectionRequests() {
+    return api<ConnectionResponse[]>("/connections/requests", {
+        method: "GET",
+    });
+}
+
+export function sendConnectionRequest(receiverId: number) {
+    return api<ConnectionResponse>(`/connections/${receiverId}`, {
+        method: "POST",
+    });
+}
+
+export function respondToConnectionRequest(
+    connectionId: number,
+    status: ConnectionResponseStatus
+) {
+    return api<ConnectionResponse>(
+        `/connections/${connectionId}?status=${status}`,
+        {
+            method: "PUT",
+        }
+    );
+}
+
+export function deleteConnection(connectionId: number) {
+    return api<void>(`/connections/${connectionId}`, {
+        method: "DELETE",
+    });
+}

@@ -3,14 +3,15 @@ import type { Profile } from "@/entities/profile/model/types";
 export type ConnectionStatus = "accepted" | "rejected" | "pending";
 export type ConnectionRequestDirection = "incoming" | "outgoing";
 export type ConnectionRequestAction = "accept" | "decline" | "cancel";
-export type CurrentConnectionAction = "message";
+export type CurrentConnectionAction = "message" | "disconnect";
+export type ConnectionResponseStatus = "accepted" | "rejected";
 
 export interface ConnectionResponse {
     id: number;
     requesterId: number;
     receiverId: number;
     status: ConnectionStatus;
-    createdAt: Date;
+    createdAt?: Date | string;
 }
 
 export type ConnectionUser = Pick<
@@ -35,5 +36,5 @@ export interface ConnectionRequest {
     id: number;
     user: ConnectionUser;
     direction: ConnectionRequestDirection;
-    createdAt: Date;
+    createdAt?: Date;
 }

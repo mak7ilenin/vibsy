@@ -1,4 +1,9 @@
-import { EyeIcon, MapPinIcon, MessageCircleIcon } from "lucide-react";
+import {
+    MapPinIcon,
+    MessageCircleIcon,
+    MoreHorizontalIcon,
+    UnlinkIcon,
+} from "lucide-react";
 
 import { getAge } from "@/entities/profile/lib";
 import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
@@ -9,6 +14,22 @@ import type {
 import { cn } from "@/shared/lib/utils";
 import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+} from "@/shared/ui/dialog";
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from "@/shared/ui/dropdown-menu";
+import { useState } from "react";
 
 type CurrentConnectionCardProps = {
     connection: Connection;
@@ -29,63 +50,111 @@ export default function CurrentConnectionCard({
     onAction,
     onViewProfile,
 }: CurrentConnectionCardProps) {
+    const [isDisconnectDialogOpen, setIsDisconnectDialogOpen] = useState(false);
+
     const { user } = connection;
     const age = getAge(user.birthDate);
 
     return (
-        <Card
-            size="sm"
-            className="flex-row flex-wrap items-center gap-4 sm:flex-nowrap"
-        >
-            <div className="relative shrink-0">
-                <ProfileAvatar
-                    src={user.avatar}
-                    firstName={user.firstName}
-                    gender={user.gender}
-                    online={user.online}
-                    size="lg"
-                />
-            </div>
-
-            <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-semibold">
-                        {user.firstName}, {age}
-                    </h2>
-                </div>
-
-                <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
-                    <MapPinIcon className="size-4 shrink-0" />
-                    <span className="truncate">{user.location.name}</span>
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                    Connected since {formatConnectedDate(connection.createdAt)}
-                </p>
-            </div>
-
-            <div
-                className={cn(
-                    "flex w-full flex-wrap gap-2",
-                    "sm:ml-auto sm:w-auto sm:justify-end"
-                )}
+        <>
+            <Card
+                size="sm"
+                className="flex-row flex-wrap items-center gap-4 sm:flex-nowrap"
             >
-                <Button
-                    variant="secondary"
-                    size="sm"
+                <button
+                    type="button"
                     onClick={() => onViewProfile(user.id)}
+                    className={cn(
+                        "flex min-w-0 flex-1 items-center gap-4 rounded-xl text-left",
+                        "transition-colors hover:bg-muted/40",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    )}
                 >
-                    <EyeIcon className="size-4" />
-                    View profile
-                </Button>
-                <Button
-                    variant="primary"
-                    size="sm"
-                    onClick={() => onAction("message", connection)}
-                >
-                    <MessageCircleIcon className="size-4" />
-                    Message
-                </Button>
-            </div>
-        </Card>
+                    <ProfileAvatar
+                        src={user.avatar}
+                        firstName={user.firstName}
+                        gender={user.gender}
+                        online={user.online}
+                        size="lg"
+                    />
+
+                    <div className="min-w-0 flex-1">
+                        <h2 className="truncate text-base font-semibold hover:underline">
+                            {user.firstName}, {age}
+                        </h2>
+
+                        <p className="mt-1! flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+                            <MapPinIcon className="size-4 shrink-0" />
+                            <span className="truncate">{user.location.name}</span>
+                        </p>
+
+                        <p className="mt-1! text-xs text-muted-foreground">
+                            Connected since {formatConnectedDate(connection.createdAt)}
+                        </p>
+                    </div>
+                </button>
+
+                <div className="ml-auto flex items-center gap-2">
+                    <Button
+                        variant="primary"
+                        size="sm"
+                        onClick={() => onAction("message", connection)}
+                    >
+                        <MessageCircleIcon className="size-4" />
+                        Message
+                    </Button>
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button variant="ghost" size="icon-sm" aria-label="Connection actions">
+                                <MoreHorizontalIcon className="size-4" />
+                            </Button>
+                        </DropdownMenuTrigger>
+
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                                className="text-destructive focus:text-destructive"
+                                onSelect={() => setIsDisconnectDialogOpen(true)}
+                            >
+                                <UnlinkIcon className="size-4" />
+                                Disconnect
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+                </div>
+            </Card>
+
+            <Dialog
+                open={isDisconnectDialogOpen}
+                onOpenChange={setIsDisconnectDialogOpen}
+            >
+                <DialogContent>
+                    <DialogHeader>
+                        <DialogTitle>Disconnect from {user.firstName}?</DialogTitle>
+                        <DialogDescription>
+                            You will no longer be connected with this person. You can send a
+                            new request later.
+                        </DialogDescription>
+                    </DialogHeader>
+
+                    <DialogFooter className="pb-1.5">
+                        <DialogClose asChild>
+                            <Button variant="secondary">Cancel</Button>
+                        </DialogClose>
+
+                        <Button
+                            variant="ghost"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => {
+                                onAction("disconnect", connection);
+                                setIsDisconnectDialogOpen(false);
+                            }}
+                        >
+                            Disconnect
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 }

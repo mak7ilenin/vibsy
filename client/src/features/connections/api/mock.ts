@@ -60,7 +60,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 59.437,
             longitude: 24.7536,
         },
-        avatar: "/mock/ava.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Ava",
         online: true,
     },
     {
@@ -73,7 +73,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 58.3776,
             longitude: 26.729,
         },
-        avatar: "/mock/daniel.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Daniel",
         online: false,
     },
     {
@@ -86,7 +86,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 58.3859,
             longitude: 24.4971,
         },
-        avatar: "/mock/maya.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Maya",
         online: true,
     },
     {
@@ -99,7 +99,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 59.3772,
             longitude: 28.1903,
         },
-        avatar: "/mock/ethan.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Ethan",
         online: true,
     },
     {
@@ -112,7 +112,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 59.3986,
             longitude: 27.2731,
         },
-        avatar: "/mock/sofia.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Sofia",
         online: false,
     },
     {
@@ -125,7 +125,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             latitude: 58.3639,
             longitude: 25.59,
         },
-        avatar: "/mock/nora.jpg",
+        avatar: "https://api.dicebear.com/9.x/adventurer/svg?seed=Nora",
         online: false,
     },
 ];

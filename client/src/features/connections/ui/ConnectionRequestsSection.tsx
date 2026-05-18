@@ -1,4 +1,4 @@
-import { CheckIcon, EyeIcon, XIcon } from "lucide-react";
+import { CheckIcon, XIcon } from "lucide-react";
 
 import type {
     ConnectionRequest,
@@ -13,6 +13,8 @@ type ConnectionRequestsSectionProps = {
     title: string;
     emptyMessage: string;
     requests: ConnectionRequest[];
+    isLoading?: boolean;
+    actionRequestId?: ConnectionRequest["id"] | null;
     onAction: (
         action: ConnectionRequestAction,
         request: ConnectionRequest
@@ -23,49 +25,49 @@ type ConnectionRequestsSectionProps = {
 function ConnectionRequestActions({
     request,
     onAction,
-    onViewProfile,
-}: Pick<ConnectionRequestsSectionProps, "onAction" | "onViewProfile"> & {
+    actionRequestId,
+}: Pick<ConnectionRequestsSectionProps, "onAction"> & {
     request: ConnectionRequest;
+    actionRequestId?: ConnectionRequest["id"] | null;
 }) {
-    return (
-        <>
-            <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => onViewProfile(request.user.id)}
-            >
-                <EyeIcon className="size-4" />
-                View profile
-            </Button>
+    const isActionPending = actionRequestId === request.id;
 
-            {request.direction === "incoming" ? (
-                <>
-                    <Button
-                        variant="ghost"
-                        size="icon-sm"
-                        onClick={() => onAction("decline", request)}
-                    >
-                        <XIcon className="size-4" />
-                    </Button>
-                    <Button
-                        variant="primary"
-                        size="icon-sm"
-                        onClick={() => onAction("accept", request)}
-                    >
-                        <CheckIcon className="size-4" />
-                    </Button>
-                </>
-            ) : (
+    if (request.direction === "incoming") {
+        return (
+            <>
                 <Button
                     variant="ghost"
-                    size="sm"
-                    onClick={() => onAction("cancel", request)}
+                    size="icon-sm"
+                    disabled={isActionPending}
+                    aria-label={`Decline ${request.user.firstName}'s request`}
+                    onClick={() => onAction("decline", request)}
                 >
                     <XIcon className="size-4" />
-                    Cancel
                 </Button>
-            )}
-        </>
+
+                <Button
+                    variant="primary"
+                    size="icon-sm"
+                    disabled={isActionPending}
+                    aria-label={`Accept ${request.user.firstName}'s request`}
+                    onClick={() => onAction("accept", request)}
+                >
+                    <CheckIcon className="size-4" />
+                </Button>
+            </>
+        );
+    }
+
+    return (
+        <Button
+            variant="ghost"
+            size="sm"
+            disabled={isActionPending}
+            onClick={() => onAction("cancel", request)}
+        >
+            <XIcon className="size-4" />
+            Cancel
+        </Button>
     );
 }
 
@@ -73,6 +75,8 @@ export default function ConnectionRequestsSection({
     title,
     emptyMessage,
     requests,
+    isLoading,
+    actionRequestId,
     onAction,
     onViewProfile,
 }: ConnectionRequestsSectionProps) {
@@ -87,17 +91,24 @@ export default function ConnectionRequestsSection({
                 </p>
             </div>
 
-            {requests.length > 0 ? (
+            {isLoading ? (
+                <Card className="items-center justify-center border-dashed py-10 text-center">
+                    <p className="text-sm font-medium text-muted-foreground">
+                        Loading requests...
+                    </p>
+                </Card>
+            ) : requests.length > 0 ? (
                 <div className="grid gap-3">
                     {requests.map((request) => (
                         <ConnectionRequestCard
                             key={request.id}
                             request={request}
+                            onViewProfile={onViewProfile}
                             actions={
                                 <ConnectionRequestActions
                                     request={request}
                                     onAction={onAction}
-                                    onViewProfile={onViewProfile}
+                                    actionRequestId={actionRequestId}
                                 />
                             }
                         />

@@ -10,32 +10,37 @@ type MobileSwipeRecommendationsProps = {
     recommendations: RecommendationPreviewData[];
     isLoading: boolean;
     onOpenProfile: (id: RecommendationPreviewData['id']) => void;
+    onSendConnectionRequest: (id: RecommendationPreviewData["id"]) => Promise<boolean>;
+    onDismissRecommendation: (id: RecommendationPreviewData["id"]) => Promise<boolean>;
+    isSendingConnectionRequest?: boolean;
+    isDismissingRecommendation?: boolean;
 };
 
 export default function MobileSwipeRecommendations({
     recommendations,
     isLoading,
     onOpenProfile,
+    onSendConnectionRequest,
+    onDismissRecommendation,
+    isSendingConnectionRequest,
+    isDismissingRecommendation,
 }: MobileSwipeRecommendationsProps) {
-    const [currentIndex, setCurrentIndex] = useState(0);
     const [swipeDirection, setSwipeDirection] = useState<SwipeDirection | null>(null);
 
-    const currentRecommendation = recommendations[currentIndex];
+    const currentRecommendation = recommendations[0];
 
-    const handleSwipe = (direction: SwipeDirection) => {
+    const handleSwipe = async (direction: SwipeDirection) => {
         if (!currentRecommendation) return;
 
-        setSwipeDirection(direction);
+        const didSucceed =
+            direction === "right"
+                ? await onSendConnectionRequest(currentRecommendation.id)
+                : await onDismissRecommendation(currentRecommendation.id);
 
-        if (direction === "right") {
-            console.log("liked", currentRecommendation.id);
-        } else {
-            console.log("disliked", currentRecommendation.id);
-        }
+        if (didSucceed) setSwipeDirection(direction);
     };
 
     const handleSwipeComplete = () => {
-        setCurrentIndex((index) => index + 1);
         setSwipeDirection(null);
     };
 
@@ -86,6 +91,7 @@ export default function MobileSwipeRecommendations({
                 <SwipeRecommendationActions
                     onDislike={() => handleSwipe("left")}
                     onLike={() => handleSwipe("right")}
+                    disabled={isSendingConnectionRequest || isDismissingRecommendation}
                 />
             </div>
         </div>
