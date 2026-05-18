@@ -17,12 +17,14 @@ type ConnectionRequestsSectionProps = {
         action: ConnectionRequestAction,
         request: ConnectionRequest
     ) => void;
+    onViewProfile: (userId: ConnectionRequest["user"]["id"]) => void;
 };
 
 function ConnectionRequestActions({
     request,
     onAction,
-}: Pick<ConnectionRequestsSectionProps, "onAction"> & {
+    onViewProfile,
+}: Pick<ConnectionRequestsSectionProps, "onAction" | "onViewProfile"> & {
     request: ConnectionRequest;
 }) {
     return (
@@ -30,7 +32,7 @@ function ConnectionRequestActions({
             <Button
                 variant="secondary"
                 size="sm"
-                onClick={() => onAction("view-profile", request)}
+                onClick={() => onViewProfile(request.user.id)}
             >
                 <EyeIcon className="size-4" />
                 View profile
@@ -72,6 +74,7 @@ export default function ConnectionRequestsSection({
     emptyMessage,
     requests,
     onAction,
+    onViewProfile,
 }: ConnectionRequestsSectionProps) {
     return (
         <section className="space-y-4">
@@ -94,6 +97,7 @@ export default function ConnectionRequestsSection({
                                 <ConnectionRequestActions
                                     request={request}
                                     onAction={onAction}
+                                    onViewProfile={onViewProfile}
                                 />
                             }
                         />

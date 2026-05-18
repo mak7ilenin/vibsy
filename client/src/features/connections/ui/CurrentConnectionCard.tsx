@@ -14,6 +14,7 @@ import { Card } from "@/shared/ui/card";
 type CurrentConnectionCardProps = {
     connection: Connection;
     onAction: (action: CurrentConnectionAction, connection: Connection) => void;
+    onViewProfile: (userId: Connection["user"]["id"]) => void;
 };
 
 function formatConnectedDate(date: Date) {
@@ -27,6 +28,7 @@ function formatConnectedDate(date: Date) {
 export default function CurrentConnectionCard({
     connection,
     onAction,
+    onViewProfile,
 }: CurrentConnectionCardProps) {
     const { user } = connection;
     const age = getAge(user.birthDate);
@@ -41,14 +43,9 @@ export default function CurrentConnectionCard({
                     src={user.avatar}
                     firstName={user.firstName}
                     gender={user.gender}
+                    online={user.online}
                     size="lg"
                 />
-                {user.online && (
-                    <span
-                        aria-label="Online"
-                        className="absolute bottom-0 right-0 z-10 size-3 rounded-full bg-emerald-500 ring-2 ring-background"
-                    />
-                )}
             </div>
 
             <div className="min-w-0 flex-1">
@@ -82,7 +79,7 @@ export default function CurrentConnectionCard({
                 <Button
                     variant="secondary"
                     size="sm"
-                    onClick={() => onAction("view-profile", connection)}
+                    onClick={() => onViewProfile(user.id)}
                 >
                     <EyeIcon className="size-4" />
                     View profile

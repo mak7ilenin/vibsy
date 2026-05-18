@@ -9,11 +9,13 @@ import CurrentConnectionCard from "./CurrentConnectionCard";
 type CurrentConnectionsSectionProps = {
     connections: Connection[];
     onAction: (action: CurrentConnectionAction, connection: Connection) => void;
+    onViewProfile: (userId: Connection["user"]["id"]) => void;
 };
 
 export default function CurrentConnectionsSection({
     connections,
     onAction,
+    onViewProfile,
 }: CurrentConnectionsSectionProps) {
     return (
         <section className="space-y-4">
@@ -33,6 +35,7 @@ export default function CurrentConnectionsSection({
                             key={connection.id}
                             connection={connection}
                             onAction={onAction}
+                            onViewProfile={onViewProfile}
                         />
                     ))}
                 </div>

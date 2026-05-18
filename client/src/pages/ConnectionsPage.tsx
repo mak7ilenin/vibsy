@@ -51,7 +51,7 @@ export default function ConnectionsPage() {
         action: CurrentConnectionAction,
         connection: Connection
     ) {
-        // TODO: replace with profile navigation and chat opening.
+        // TODO: replace with chat opening.
         console.log("Current connection action", {
             action,
             connectionId: connection.id,
