@@ -1,6 +1,6 @@
-import type { RecommendationProfileData } from "../model/types"; 
+import type { ProfilePreviewData } from "../model/types"; 
 
-export const mockRecommendationProfile: RecommendationProfileData = {
+export const mockProfilePreview: ProfilePreviewData = {
     id: 1,
 
     firstName: "Emma",

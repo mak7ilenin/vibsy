@@ -1,8 +1,7 @@
 import { useMemo, useState } from "react";
 
 import { getConnectionPreviewProfile } from "@/features/connections/lib/getConnectionPreviewProfile";
-import { getConnectionUser } from "@/features/connections/lib/getConnectionUser";
-import RecommendationProfileDialog from "@/features/recommendation-profile/ui/RecommendationProfileDialog";
+import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
 import type {
     Connection,
     ConnectionRequest,
@@ -52,23 +51,14 @@ export default function ConnectionTabs({
         [selectedProfileId]
     );
 
-    const selectedConnectionUser = useMemo(
-        () =>
-            selectedProfileId !== null
-                ? getConnectionUser(selectedProfileId)
-                : null,
-        [selectedProfileId]
-    );
-
     return (
         <>
-            <RecommendationProfileDialog
+            <ProfilePreviewDialog
                 isOpen={selectedPreviewProfile !== null}
                 onOpenChange={(open) => {
                     if (!open) setSelectedProfileId(null);
                 }}
                 profile={selectedPreviewProfile}
-                matchPercentage={selectedConnectionUser?.matchPercentage}
                 mode="public-preview"
             />
 

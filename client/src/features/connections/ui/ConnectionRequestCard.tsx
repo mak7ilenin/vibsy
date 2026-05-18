@@ -5,7 +5,6 @@ import { getAge } from "@/entities/profile/lib";
 import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
 import type { ConnectionRequest } from "@/features/connections/model/types";
 import { cn } from "@/shared/lib/utils";
-import { Badge } from "@/shared/ui/badge";
 import { Card } from "@/shared/ui/card";
 
 type ConnectionRequestCardProps = {
@@ -40,12 +39,6 @@ export default function ConnectionRequestCard({
                     <h2 className="truncate text-base font-semibold">
                         {user.firstName}, {age}
                     </h2>
-                    <Badge
-                        variant="secondary"
-                        className="h-6 px-2.5 text-xs"
-                    >
-                        {user.matchPercentage}% match
-                    </Badge>
                 </div>
 
                 <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">

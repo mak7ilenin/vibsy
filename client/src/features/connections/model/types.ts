@@ -17,7 +17,6 @@ export type ConnectionUser = Pick<
     Profile,
     'id' | 'firstName' | 'location' | 'birthDate' | 'avatar' | 'gender'
 > & {
-    matchPercentage: number;
     online: boolean;
 };
 

@@ -1,6 +1,6 @@
 import type { Profile } from "@/entities/profile/model/types";
 
-export type RecommendationProfileData = Omit<
+export type ProfilePreviewData = Omit<
     Profile,
     | "location"
     | "lookingFor"

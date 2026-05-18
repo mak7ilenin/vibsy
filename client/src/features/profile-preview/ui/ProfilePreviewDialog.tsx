@@ -11,26 +11,30 @@ import { cn } from "@/shared/lib/utils";
 import type { Profile } from "@/entities/profile/model/types";
 import { getAge } from "@/entities/profile/lib";
 
-import type { RecommendationProfileData } from "../model/types";
-import { mockRecommendationProfile } from "../api/mock";
-import { getRecommendationDetails } from "../lib/getRecommendationDetails";
+import type { ProfilePreviewData } from "../model/types";
+import { mockProfilePreview } from "../api/mock";
+import { getProfilePreviewDetails } from "../lib/getProfilePreviewDetails";
 import { getLabel } from "../lib/formatProfileValue";
 import { cortisolLabels, vibeLabels } from "../lib/profileLabels";
 
-import RecommendationProfileHero from "./RecommendationProfileHero";
-import RecommendationProfileDetails from "./RecommendationProfileDetails";
-import RecommendationProfileInterests from "./RecommendationProfileInterests";
-import RecommendationProfileWhyMatch from "./RecommendationProfileWhyMatch";
-import RecommendationProfileDialogSkeleton from "./RecommendationProfileDialogSkeleton";
+import ProfilePreviewHero from "./ProfilePreviewHero";
+import ProfilePreviewDetails from "./ProfilePreviewDetails";
+import ProfilePreviewInterests from "./ProfilePreviewInterests";
+import ProfilePreviewWhyMatch from "./ProfilePreviewWhyMatch";
+import ProfilePreviewDialogSkeleton from "./ProfilePreviewDialogSkeleton";
 
-type PreviewProfile = Profile | RecommendationProfileData;
+type PreviewProfile = Profile | ProfilePreviewData;
 
-type RecommendationProfileDialogProps = {
+type ProfilePreviewContext = {
+    matchPercentage?: number;
+};
+
+type ProfilePreviewDialogProps = {
     isOpen: boolean;
     onOpenChange: (open: boolean) => void;
-    recommendationId?: RecommendationProfileData["id"] | null;
+    profileId?: ProfilePreviewData["id"] | null;
     profile?: PreviewProfile | null;
-    matchPercentage?: number;
+    context?: ProfilePreviewContext;
     reasons?: string[];
     mode?: "recommendation" | "public-preview";
 };
@@ -90,23 +94,23 @@ function ProfilePrompts({ prompts }: Pick<PreviewProfile, "prompts">) {
     );
 }
 
-export default function RecommendationProfileDialog({
+export default function ProfilePreviewDialog({
     isOpen,
     onOpenChange,
-    recommendationId,
+    profileId,
     profile: profileProp,
-    matchPercentage,
+    context,
     reasons,
     mode = "recommendation",
-}: RecommendationProfileDialogProps) {
-    if (!profileProp && !recommendationId) return null;
+}: ProfilePreviewDialogProps) {
+    if (!profileProp && !profileId) return null;
 
-    // Later this will be replaced with real fetch logic for recommendations.
+    // Later this will be replaced with real fetch logic.
     const isLoading = false;
-    const profile = profileProp ?? mockRecommendationProfile;
+    const profile = profileProp ?? mockProfilePreview;
 
     const age = getAge(profile.birthDate);
-    const details = getRecommendationDetails(profile);
+    const details = getProfilePreviewDetails(profile);
     const interests = profile.interests ?? [];
     const showRecommendationCopy = mode === "recommendation";
 
@@ -122,7 +126,7 @@ export default function RecommendationProfileDialog({
                 "
             >
                 {isLoading ? (
-                    <RecommendationProfileDialogSkeleton />
+                    <ProfilePreviewDialogSkeleton />
                 ) : (
                     <div
                         className="
@@ -131,7 +135,7 @@ export default function RecommendationProfileDialog({
                             md:grid-cols-2 md:overflow-hidden
                         "
                     >
-                        <RecommendationProfileHero profile={profile} />
+                        <ProfilePreviewHero profile={profile} />
 
                         <div className="min-w-0 px-5 py-5 md:overflow-y-auto md:px-6 md:py-6">
                             <DialogHeader className="text-left">
@@ -148,9 +152,9 @@ export default function RecommendationProfileDialog({
                                         </DialogDescription>
                                     </div>
 
-                                    {matchPercentage !== undefined && (
+                                    {context?.matchPercentage !== undefined && (
                                         <div className="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
-                                            {matchPercentage}% match
+                                            {context.matchPercentage}% match
                                         </div>
                                     )}
                                 </div>
@@ -191,16 +195,16 @@ export default function RecommendationProfileDialog({
                                 value={profile.conversationHook}
                             />
 
-                            <RecommendationProfileInterests
+                            <ProfilePreviewInterests
                                 interests={interests}
                             />
 
                             <ProfilePrompts prompts={profile.prompts} />
 
-                            <RecommendationProfileDetails details={details} />
+                            <ProfilePreviewDetails details={details} />
 
                             {showRecommendationCopy && (
-                                <RecommendationProfileWhyMatch
+                                <ProfilePreviewWhyMatch
                                     reasons={reasons}
                                 />
                             )}

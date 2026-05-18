@@ -6,7 +6,7 @@ import type { RecommendationPreviewData } from "@/features/recommendations/model
 import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
 import DesktopRecommendations from "@/features/recommendations/ui/desktop/DesktopRecommendations";
 import MobileSwipeRecommendations from "@/features/recommendations/ui/mobile/MobileSwipeRecommendations";
-import RecommendationProfileDialog from "@/features/recommendation-profile/ui/RecommendationProfileDialog";
+import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
 
 export default function RecommendationsPage() {
     const [selectedProfileId, setSelectedProfileId] =
@@ -43,11 +43,13 @@ export default function RecommendationsPage() {
 
     return (
         <>
-            <RecommendationProfileDialog
+            <ProfilePreviewDialog
                 isOpen={isOpenDialog}
                 onOpenChange={setIsOpenDialog}
-                recommendationId={selectedProfileId}
-                matchPercentage={selectedProfile?.matchPercentage}
+                profileId={selectedProfileId}
+                context={{
+                    matchPercentage: selectedProfile?.matchPercentage,
+                }}
                 reasons={selectedProfile?.reasons}
                 mode="recommendation"
             />

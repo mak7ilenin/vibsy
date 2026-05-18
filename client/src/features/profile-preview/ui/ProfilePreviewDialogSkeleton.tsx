@@ -13,7 +13,7 @@ function DetailSkeletonRow() {
     );
 }
 
-export default function RecommendationProfileDialogSkeleton() {
+export default function ProfilePreviewDialogSkeleton() {
     return (
         <div
             className="

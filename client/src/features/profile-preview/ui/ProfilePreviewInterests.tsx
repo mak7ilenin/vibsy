@@ -1,10 +1,10 @@
-type RecommendationProfileInterestsProps = {
+type ProfilePreviewInterestsProps = {
     interests: string[];
 };
 
-export default function RecommendationProfileInterests({
+export default function ProfilePreviewInterests({
     interests,
-}: RecommendationProfileInterestsProps) {
+}: ProfilePreviewInterestsProps) {
     if (interests.length === 0) return null;
 
     return (

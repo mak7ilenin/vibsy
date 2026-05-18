@@ -61,7 +61,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 24.7536,
         },
         avatar: "/mock/ava.jpg",
-        matchPercentage: 92,
         online: true,
     },
     {
@@ -75,7 +74,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 26.729,
         },
         avatar: "/mock/daniel.jpg",
-        matchPercentage: 87,
         online: false,
     },
     {
@@ -89,7 +87,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 24.4971,
         },
         avatar: "/mock/maya.jpg",
-        matchPercentage: 95,
         online: true,
     },
     {
@@ -103,7 +100,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 28.1903,
         },
         avatar: "/mock/ethan.jpg",
-        matchPercentage: 90,
         online: true,
     },
     {
@@ -117,7 +113,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 27.2731,
         },
         avatar: "/mock/sofia.jpg",
-        matchPercentage: 78,
         online: false,
     },
     {
@@ -131,7 +126,6 @@ export const mockConnectionProfiles: ConnectionUser[] = [
             longitude: 25.59,
         },
         avatar: "/mock/nora.jpg",
-        matchPercentage: 73,
         online: false,
     },
 ];
