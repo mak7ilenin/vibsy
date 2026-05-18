@@ -11,7 +11,7 @@ import PromptsCard from "./cards/PromptsCard";
 
 import EditProfileSheet from "./edit/EditProfileSheet";
 import type { EditProfileSection } from "./edit/editSections";
-import RecommendationProfileDialog from "@/features/recommendation-profile/ui/RecommendationProfileDialog";
+import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
 
 type MeProfileViewProps = {
     profile: Profile;
@@ -82,7 +82,7 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
                 }}
             />
 
-            <RecommendationProfileDialog
+            <ProfilePreviewDialog
                 isOpen={isPreviewOpen}
                 onOpenChange={setIsPreviewOpen}
                 profile={profile}

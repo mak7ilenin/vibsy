@@ -1,15 +1,15 @@
 import type { Profile } from "@/entities/profile/model/types";
-import type { RecommendationProfileData } from "../model/types";
+import type { ProfilePreviewData } from "../model/types";
 
 import ProfilePicture from "@/entities/profile/ui/ProfilePicture";
 
-type RecommendationProfileHeroProps = {
-    profile: RecommendationProfileData | Profile;
+type ProfilePreviewHeroProps = {
+    profile: ProfilePreviewData | Profile;
 };
 
-export default function RecommendationProfileHero({
+export default function ProfilePreviewHero({
     profile,
-}: RecommendationProfileHeroProps) {
+}: ProfilePreviewHeroProps) {
     const location =
         typeof profile.location === "string"
             ? profile.location

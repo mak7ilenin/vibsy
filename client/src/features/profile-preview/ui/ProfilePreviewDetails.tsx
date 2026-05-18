@@ -1,16 +1,16 @@
 import type { ElementType } from "react";
 
-type RecommendationDetail = {
+type ProfilePreviewDetail = {
     icon: ElementType;
     label: string;
     value: string;
 };
 
-type RecommendationProfileDetailsProps = {
-    details: RecommendationDetail[];
+type ProfilePreviewDetailsProps = {
+    details: ProfilePreviewDetail[];
 };
 
-type DetailRowProps = RecommendationDetail;
+type DetailRowProps = ProfilePreviewDetail;
 
 function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
     return (
@@ -27,9 +27,9 @@ function DetailRow({ icon: Icon, label, value }: DetailRowProps) {
     );
 }
 
-export default function RecommendationProfileDetails({
+export default function ProfilePreviewDetails({
     details,
-}: RecommendationProfileDetailsProps) {
+}: ProfilePreviewDetailsProps) {
     return (
         <section className="mt-4">
             <div className="flex items-center justify-between gap-4">

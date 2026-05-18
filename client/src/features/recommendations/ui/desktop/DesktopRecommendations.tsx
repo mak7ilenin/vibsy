@@ -8,12 +8,20 @@ type DesktopRecommendationsProps = {
     recommendations: RecommendationPreviewData[];
     isLoading: boolean;
     onOpenProfile: (id: RecommendationPreviewData['id']) => void;
+    onSendConnectionRequest: (id: RecommendationPreviewData["id"]) => void;
+    onDismissRecommendation: (id: RecommendationPreviewData["id"]) => void;
+    isSendingConnectionRequest?: boolean;
+    isDismissingRecommendation?: boolean;
 }
 
 export default function DesktopRecommendations({
     recommendations,
     isLoading,
-    onOpenProfile
+    onOpenProfile,
+    onSendConnectionRequest,
+    onDismissRecommendation,
+    isSendingConnectionRequest,
+    isDismissingRecommendation,
 }: DesktopRecommendationsProps) {
     const [selectedRecommendationId, setSelectedRecommendationId] =
         useState<RecommendationPreviewData["id"] | null>(
@@ -24,6 +32,7 @@ export default function DesktopRecommendations({
         recommendations.find((rec) => rec.id === selectedRecommendationId) ??
         recommendations[0] ??
         null;
+    const visibleSelectedRecommendationId = selectedRecommendation?.id ?? null;
 
     return (
         <div
@@ -35,7 +44,7 @@ export default function DesktopRecommendations({
             "
         >
             <RecommendationList
-                selectedRecommendationId={selectedRecommendationId}
+                selectedRecommendationId={visibleSelectedRecommendationId}
                 onSelect={setSelectedRecommendationId}
                 isLoading={isLoading}
                 data={recommendations}
@@ -47,6 +56,16 @@ export default function DesktopRecommendations({
                     if (!selectedRecommendation) return;
                     onOpenProfile(selectedRecommendation.id);
                 }}
+                onSendConnectionRequest={() => {
+                    if (!selectedRecommendation) return;
+                    onSendConnectionRequest(selectedRecommendation.id);
+                }}
+                onDismissRecommendation={() => {
+                    if (!selectedRecommendation) return;
+                    onDismissRecommendation(selectedRecommendation.id);
+                }}
+                isSendingConnectionRequest={isSendingConnectionRequest}
+                isDismissingRecommendation={isDismissingRecommendation}
             />
         </div>
     );

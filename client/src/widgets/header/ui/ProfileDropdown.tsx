@@ -66,6 +66,9 @@ export default function ProfileDropdown() {
                     <DropdownMenuItem onClick={() => navigate('/me')}>
                         Profile
                     </DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => navigate('/connections')}>
+                        Connections
+                    </DropdownMenuItem>
                 </DropdownMenuGroup>
 
                 <DropdownMenuSeparator />

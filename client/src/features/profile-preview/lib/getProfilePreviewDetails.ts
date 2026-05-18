@@ -6,7 +6,7 @@ import {
     MoonIcon,
 } from "lucide-react";
 
-import type { RecommendationProfileData } from "../model/types";
+import type { ProfilePreviewData } from "../model/types";
 import type { Profile } from "@/entities/profile/model/types";
 import { getLabel } from "./formatProfileValue";
 import {
@@ -25,9 +25,9 @@ type ProfileWithPreviewDetails = Pick<
     | "drinking"
     | "smoking"
     | "cortisol"
-> | RecommendationProfileData;
+> | ProfilePreviewData;
 
-export function getRecommendationDetails(profile: ProfileWithPreviewDetails) {
+export function getProfilePreviewDetails(profile: ProfileWithPreviewDetails) {
     return [
         {
             icon: HeartIcon,
