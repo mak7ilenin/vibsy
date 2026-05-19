@@ -9,6 +9,7 @@ import com.example.web.user.User;
 import com.example.web.user.UserNotFoundException;
 import com.example.web.user.UserRepository;
 import com.example.web.user.UserSummaryResponse;
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,14 +19,20 @@ public class ProfileService {
     private final UserRepository userRepository;
     private final ProfileRepository profileRepository;
     private final ProfileVisibilityService profileVisibilityService;
+    private final InterestRepository interestRepository;
+    private final ProfileInterestRepository profileInterestRepository;
 
     public ProfileService(
             UserRepository userRepository,
             ProfileRepository profileRepository,
-            ProfileVisibilityService profileVisibilityService) {
+            ProfileVisibilityService profileVisibilityService,
+            InterestRepository interestRepository, 
+            ProfileInterestRepository profileInterestRepository) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
         this.profileVisibilityService = profileVisibilityService;
+        this.interestRepository = interestRepository;
+        this.profileInterestRepository = profileInterestRepository;
     }
 
     @Transactional(readOnly = true)
@@ -59,7 +66,7 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(this::toBio)
+                .map(p -> toBio(p, getInterestIds(p.getId())))
                 .orElseGet(() -> BioResponse.empty(targetUserId));
     }
 
@@ -115,8 +122,25 @@ public class ProfileService {
             profile.setCortisol(trimToNull(body.cortisol()));
         if (body.conversationHook() != null)
             profile.setConversationHook(trimToNull(body.conversationHook()));
+        
+        if (body.interestIds() != null) {
+            profileInterestRepository.deleteAllByProfileId(profile.getId());
+            List<Interest> interests = interestRepository.findAllByIdIn(body.interestIds());
+            interests.forEach(interest ->
+                    profileInterestRepository.save(new ProfileInterest(profile, interest)));
+        }
+
         recalculateCompletion(profile);
-        return toBio(profileRepository.save(profile));
+        Profile saved = profileRepository.save(profile);
+        return toBio(saved, getInterestIds(saved.getId()));
+    }
+
+    // Get interest Ids for a profile
+    private List<Long> getInterestIds(Long profileId) {
+        return profileInterestRepository.findAllByProfileId(profileId)
+                .stream()
+                .map(pi -> pi.getInterest().getId())
+                .toList();
     }
 
     private void requireExistingUser(Long userId) {
@@ -172,7 +196,7 @@ public class ProfileService {
                 p.isProfileCompleted());
     }
 
-    private BioResponse toBio(Profile p) {
+    private BioResponse toBio(Profile p, List<Long> interestIds) {
         return new BioResponse(
                 p.getUser().getId(),
                 p.getLookingFor(),
@@ -186,6 +210,7 @@ public class ProfileService {
                 p.getVibe(),
                 p.getCortisol(),
                 p.getConversationHook(),
+                interestIds,
                 p.isProfileCompleted());
     }
 }

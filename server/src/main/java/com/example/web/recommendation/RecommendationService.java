@@ -3,6 +3,7 @@ package com.example.web.recommendation;
 import com.example.web.connection.ConnectionRepository;
 import com.example.web.dismissal.DismissalRepository;
 import com.example.web.profile.Profile;
+import com.example.web.profile.ProfileInterestRepository;
 import com.example.web.profile.ProfileRepository;
 import com.example.web.user.UserNotFoundException;
 import java.time.LocalDate;
@@ -21,14 +22,17 @@ public class RecommendationService {
     private final ProfileRepository profileRepository;
     private final ConnectionRepository connectionRepository;
     private final DismissalRepository dismissalRepository;
+    private final ProfileInterestRepository profileInterestRepository;
 
     public RecommendationService(
             ProfileRepository profileRepository,
             ConnectionRepository connectionRepository,
-            DismissalRepository dismissalRepository) {
+            DismissalRepository dismissalRepository,
+            ProfileInterestRepository profileInterestRepository) {
         this.profileRepository = profileRepository;
         this.connectionRepository = connectionRepository;
         this.dismissalRepository = dismissalRepository;
+        this.profileInterestRepository = profileInterestRepository;
     }
 
     @Transactional(readOnly = true)
@@ -143,7 +147,7 @@ public class RecommendationService {
     }
 
     // Score two profiles based on how much they have in common
-    // Each matching data point adds points (max possible score 60)
+    // Each matching data point adds points (max possible score 80)
     private int score(Profile a, Profile b) {
         int score = 0;
 
@@ -171,6 +175,9 @@ public class RecommendationService {
         if (matches(a.getDrinking(), b.getDrinking()))
             score += 5;
 
+        // Shared interests (10 points per shared interest, max 20)
+        score += scoreInterests(a, b);
+
         return score;
     }
 
@@ -179,4 +186,14 @@ public class RecommendationService {
             return false;
         return a.equalsIgnoreCase(b);
     }
+
+    private int scoreInterests(Profile a, Profile b) {
+        List<Long> interestsA = profileInterestRepository.findAllByProfileId(a.getId())
+            .stream().map(pi -> pi.getInterest().getId()).toList();
+        List<Long> interestsB = profileInterestRepository.findAllByProfileId(b.getId())
+            .stream().map(pi -> pi.getInterest().getId()).toList();
+        long shared = interestsA.stream().filter(interestsB::contains).count();
+        return (int) Math.min(shared * 10, 20);
+    }
+
 }
