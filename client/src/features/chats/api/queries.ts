@@ -1,5 +1,7 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { isMockMode } from "@/shared/config/env";
+
 import { mapChatDtoToEnrichedChat } from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
 import type { EnrichedChat, SendChatMessagePayload } from "../model/types";
@@ -19,7 +21,6 @@ import {
     sendMockChatMessage,
 } from "./mock";
 
-const shouldUseChatMocks = import.meta.env.MODE === "mock";
 const latestMessagesPageParam = -1;
 const messagesPageSize = 20;
 
@@ -27,7 +28,7 @@ export function useChats(authUserId: number) {
     return useQuery<EnrichedChat[]>({
         queryKey: chatQueryKeys.list(),
         queryFn: async () => {
-            if (shouldUseChatMocks) return getMockEnrichedChats(authUserId);
+            if (isMockMode) return getMockEnrichedChats(authUserId);
 
             const chats = await getChats();
             return chats.map(mapChatDtoToEnrichedChat);
@@ -39,7 +40,7 @@ export function useChatMessages(chatId: number | null) {
     async function getMessagesPage(page: number) {
         if (!chatId) throw new Error("A chat must be selected to load messages.");
 
-        if (shouldUseChatMocks) {
+        if (isMockMode) {
             return getMockMessagesPage(chatId, page, 3);
         }
 
@@ -86,7 +87,7 @@ export function useUnreadMessagesCount(chatId: number | null) {
             : ["chats", "unread-count", "idle"],
         queryFn: async () => {
             if (!chatId) throw new Error("A chat must be selected to load unread count.");
-            if (shouldUseChatMocks) return getMockUnreadCount(chatId);
+            if (isMockMode) return getMockUnreadCount(chatId);
 
             return getUnreadMessagesCount(chatId);
         },
@@ -101,7 +102,7 @@ export function useChatUserSummary(userId: number | null) {
             : ["users", "summary", "idle"],
         queryFn: async () => {
             if (!userId) throw new Error("A user id is required.");
-            if (shouldUseChatMocks) {
+            if (isMockMode) {
                 const mockUser = getMockChatUserSummary(userId);
                 if (!mockUser) throw new Error(`Mock user ${userId} was not found.`);
                 return mockUser;
@@ -120,7 +121,7 @@ export function useSendChatMessage(chatId: number | null, authUserId: number) {
     return useMutation({
         mutationFn: async (payload: SendChatMessagePayload) => {
             if (!chatId) throw new Error("A chat must be selected before sending.");
-            if (shouldUseChatMocks) {
+            if (isMockMode) {
                 return sendMockChatMessage(chatId, authUserId, payload.content);
             }
 

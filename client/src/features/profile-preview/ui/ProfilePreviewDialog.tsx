@@ -7,6 +7,7 @@ import {
 } from "@/shared/ui/dialog";
 import { Badge } from "@/shared/ui/badge";
 import { cn } from "@/shared/lib/utils";
+import { isMockMode } from "@/shared/config/env";
 
 import type { Profile } from "@/entities/profile/model/types";
 import { getAge } from "@/entities/profile/lib";
@@ -105,9 +106,11 @@ export default function ProfilePreviewDialog({
 }: ProfilePreviewDialogProps) {
     if (!profileProp && !profileId) return null;
 
-    // Later this will be replaced with real fetch logic.
+    // TODO: Replace profileId-only mock preview with real fetch logic.
     const isLoading = false;
-    const profile = profileProp ?? mockProfilePreview;
+    const profile = profileProp ?? (isMockMode ? mockProfilePreview : null);
+
+    if (!profile) return null;
 
     const age = getAge(profile.birthDate);
     const details = getProfilePreviewDetails(profile);

@@ -41,7 +41,7 @@ export default function ChatList({
                     <div className="space-y-5">
                         {groups.map((group) => (
                             <section key={group.label}>
-                                <h2 className="mb-2 px-3 text-xs font-medium uppercase text-muted-foreground">
+                                <h2 className="mb-1! px-3 text-xs font-medium uppercase text-muted-foreground">
                                     {group.label}
                                 </h2>
                                 <div className="space-y-1">

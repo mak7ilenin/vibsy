@@ -4,6 +4,7 @@ import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDi
 import { mockRecommendations } from "@/features/recommendations/api/seed";
 import { useRecommendationActions } from "@/features/recommendations/lib/useRecommendationActions";
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
+import { isMockMode } from "@/shared/config/env";
 import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
 
 import DesktopRecommendations from "./desktop/DesktopRecommendations";
@@ -23,12 +24,15 @@ export default function RecommendationsView() {
         isDismissingRecommendation,
     } = useRecommendationActions();
 
-    // TODO: Replace mock recommendations with real endpoint when backend provides profile/recommendation data.
     const recommendations = useMemo(
-        () =>
-            [...mockRecommendations].sort(
+        () => {
+            // TODO: Replace with real recommendations endpoint when backend provides it.
+            if (!isMockMode) return [];
+
+            return [...mockRecommendations].sort(
                 (a, b) => b.matchPercentage - a.matchPercentage
-            ),
+            );
+        },
         []
     );
 
