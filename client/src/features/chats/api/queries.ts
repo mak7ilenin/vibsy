@@ -2,9 +2,9 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { isMockMode } from "@/shared/config/env";
 
-import { mapChatDtoToEnrichedChat } from "../lib/mappers";
+import { mapChatDtoToChatViewModel } from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
-import type { EnrichedChat, SendChatMessagePayload } from "../model/types";
+import type { ChatViewModel, SendChatMessagePayload } from "../model/types";
 import {
     getChatMessages,
     getChats,
@@ -15,7 +15,7 @@ import {
 } from "./index";
 import {
     getMockChatUserSummary,
-    getMockEnrichedChats,
+    getMockChatViewModels,
     getMockMessagesPage,
     getMockUnreadCount,
     sendMockChatMessage,
@@ -25,13 +25,13 @@ const latestMessagesPageParam = -1;
 const messagesPageSize = 20;
 
 export function useChats(authUserId: number) {
-    return useQuery<EnrichedChat[]>({
+    return useQuery<ChatViewModel[]>({
         queryKey: chatQueryKeys.list(),
         queryFn: async () => {
-            if (isMockMode) return getMockEnrichedChats(authUserId);
+            if (isMockMode) return getMockChatViewModels(authUserId);
 
             const chats = await getChats();
-            return chats.map(mapChatDtoToEnrichedChat);
+            return chats.map(mapChatDtoToChatViewModel);
         },
     });
 }

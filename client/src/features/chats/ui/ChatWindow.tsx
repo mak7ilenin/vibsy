@@ -9,14 +9,14 @@ import {
     useSendChatMessage,
     useUnreadMessagesCount,
 } from "../api/queries";
-import type { ChatParticipant, EnrichedChat } from "../model/types";
+import type { ChatParticipant, ChatViewModel } from "../model/types";
 import ChatHeader from "./ChatHeader";
 import EmptyChatState from "./EmptyChatState";
 import MessageInput from "./MessageInput";
 import MessageList from "./MessageList";
 
 type ChatWindowProps = {
-    chat: EnrichedChat | null;
+    chat: ChatViewModel | null;
     participant: ChatParticipant | null;
     authUserId: number;
     isResolvingChat?: boolean;
@@ -30,9 +30,10 @@ export default function ChatWindow({
     isResolvingChat,
     onBack,
 }: ChatWindowProps) {
-    const messagesQuery = useChatMessages(chat?.id ?? null);
-    const unreadCountQuery = useUnreadMessagesCount(chat?.id ?? null);
-    const sendMessageMutation = useSendChatMessage(chat?.id ?? null, authUserId);
+    const chatId = chat?.chat.id ?? null;
+    const messagesQuery = useChatMessages(chatId);
+    const unreadCountQuery = useUnreadMessagesCount(chatId);
+    const sendMessageMutation = useSendChatMessage(chatId, authUserId);
     const messages = useMemo(
         () =>
             [...(messagesQuery.data?.pages ?? [])]

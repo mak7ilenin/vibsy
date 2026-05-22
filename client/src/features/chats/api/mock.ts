@@ -3,7 +3,7 @@ import type { AuthUser } from "@/app/providers/auth";
 import type {
     ChatDto,
     ChatMessageDto,
-    EnrichedChat,
+    ChatViewModel,
     PageDto,
 } from "../model/types";
 
@@ -178,7 +178,7 @@ export const mockUnreadCountsByChatId: Record<number, number> = {
     104: 0,
 };
 
-export function getMockEnrichedChats(authUserId: number): EnrichedChat[] {
+export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
     return mockChats.map((chat) => {
         const otherUserId = chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
         const user = mockChatUsers[otherUserId];
@@ -186,7 +186,7 @@ export function getMockEnrichedChats(authUserId: number): EnrichedChat[] {
         const lastMessage = messages.at(-1) ?? null;
 
         return {
-            ...chat,
+            chat,
             participant: user
                 ? {
                     id: user.id,

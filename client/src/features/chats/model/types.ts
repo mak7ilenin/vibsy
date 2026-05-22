@@ -56,7 +56,8 @@ export type ChatLastMessage = Pick<
     "id" | "senderId" | "content" | "createdAt"
 >;
 
-export type EnrichedChat = ChatDto & {
+export type ChatViewModel = {
+    chat: ChatDto;
     // UI-only enrichment. The real /chats DTO does not return these fields.
     // TODO: Backend fields that would remove client-side enrichment:
     // participant summary, lastMessage, unreadCount, firstUnreadMessageId,

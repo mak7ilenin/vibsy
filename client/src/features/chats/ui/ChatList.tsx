@@ -1,17 +1,17 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
 import { groupChatsByDate } from "../lib/groupChatsByDate";
-import type { ChatParticipant, EnrichedChat } from "../model/types";
+import type { ChatParticipant, ChatViewModel } from "../model/types";
 import { ChatListSkeleton } from "./ChatSkeleton";
 import ChatListItem from "./ChatListItem";
 import EmptyChatState from "./EmptyChatState";
 
 type ChatListProps = {
-    chats: EnrichedChat[];
+    chats: ChatViewModel[];
     authUserId: number;
     selectedChatId: number | null;
     isLoading: boolean;
-    onSelectChat: (chat: EnrichedChat, participant: ChatParticipant) => void;
+    onSelectChat: (chat: ChatViewModel, participant: ChatParticipant) => void;
 };
 
 export default function ChatList({
@@ -47,10 +47,10 @@ export default function ChatList({
                                 <div className="space-y-1">
                                     {group.chats.map((chat) => (
                                         <ChatListItem
-                                            key={chat.id}
+                                            key={chat.chat.id}
                                             chat={chat}
                                             authUserId={authUserId}
-                                            isSelected={chat.id === selectedChatId}
+                                            isSelected={chat.chat.id === selectedChatId}
                                             onSelect={onSelectChat}
                                         />
                                     ))}

@@ -7,13 +7,13 @@ import { cn } from "@/shared/lib/utils";
 import { useChatUserSummary } from "../api/queries";
 import { formatChatDate } from "../lib/formatChatDate";
 import { getOtherChatUserId } from "../lib/mappers";
-import type { ChatParticipant, EnrichedChat } from "../model/types";
+import type { ChatParticipant, ChatViewModel } from "../model/types";
 
 type ChatListItemProps = {
-    chat: EnrichedChat;
+    chat: ChatViewModel;
     authUserId: number;
     isSelected: boolean;
-    onSelect: (chat: EnrichedChat, participant: ChatParticipant) => void;
+    onSelect: (chat: ChatViewModel, participant: ChatParticipant) => void;
 };
 
 export default function ChatListItem({
@@ -22,7 +22,7 @@ export default function ChatListItem({
     isSelected,
     onSelect,
 }: ChatListItemProps) {
-    const otherUserId = getOtherChatUserId(chat, authUserId);
+    const otherUserId = getOtherChatUserId(chat.chat, authUserId);
     const participantFromChat = chat.participant;
     const userSummaryQuery = useChatUserSummary(
         participantFromChat ? null : otherUserId
@@ -37,7 +37,9 @@ export default function ChatListItem({
     const lastMessagePreview =
         chat.lastMessage?.content ??
         "No messages yet";
-    const timeLabel = formatChatDate(chat.lastMessage?.createdAt ?? chat.updatedAt);
+    const timeLabel = formatChatDate(
+        chat.lastMessage?.createdAt ?? chat.chat.updatedAt
+    );
 
     return (
         <button

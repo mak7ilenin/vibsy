@@ -6,7 +6,7 @@ import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
 
 import { useChatUserSummary, useChats } from "../api/queries";
 import { getOtherChatUserId } from "../lib/mappers";
-import type { ChatParticipant, EnrichedChat } from "../model/types";
+import type { ChatParticipant, ChatViewModel } from "../model/types";
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 
@@ -25,11 +25,13 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
         return Number.isInteger(parsedChatId) ? parsedChatId : null;
     }, [params.chatId]);
     const selectedChat = useMemo(
-        () => chatsQuery.data?.find((chat) => chat.id === selectedChatId) ?? null,
+        () =>
+            chatsQuery.data?.find((chat) => chat.chat.id === selectedChatId) ??
+            null,
         [chatsQuery.data, selectedChatId]
     );
     const selectedOtherUserId = selectedChat
-        ? getOtherChatUserId(selectedChat, authUserId)
+        ? getOtherChatUserId(selectedChat.chat, authUserId)
         : null;
     const selectedUserQuery = useChatUserSummary(
         selectedChat?.participant ? null : selectedOtherUserId
@@ -55,14 +57,16 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
 
         if (!chatsQuery.isSuccess) return;
 
-        const chatExists = chatsQuery.data.some((chat) => chat.id === parsedChatId);
+        const chatExists = chatsQuery.data.some(
+            (chat) => chat.chat.id === parsedChatId
+        );
         if (!chatExists) {
             navigate("/chats", { replace: true });
         }
     }, [chatsQuery.data, chatsQuery.isSuccess, navigate, params.chatId]);
 
-    function handleSelectChat(chat: EnrichedChat) {
-        navigate(`/chats/${chat.id}`);
+    function handleSelectChat(chat: ChatViewModel) {
+        navigate(`/chats/${chat.chat.id}`);
     }
 
     return (

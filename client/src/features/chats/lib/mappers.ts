@@ -1,7 +1,7 @@
-import type { ChatDto, EnrichedChat } from "../model/types";
+import type { ChatDto, ChatViewModel } from "../model/types";
 
-export function mapChatDtoToEnrichedChat(chat: ChatDto): EnrichedChat {
-    return chat;
+export function mapChatDtoToChatViewModel(chat: ChatDto): ChatViewModel {
+    return { chat };
 }
 
 export function getOtherChatUserId(chat: ChatDto, authUserId: number) {
