@@ -14,3 +14,12 @@ Frontend for the project.
 ```bash
 npm install
 npm run dev
+```
+
+`npm run dev` uses the real backend API.
+
+To run the frontend with feature-local mock data where available:
+
+```bash
+npm run dev:mock
+```

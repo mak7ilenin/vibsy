@@ -1,12 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { isMockMode } from "@/shared/config/env";
+
 import {
     deleteConnection,
     getIncomingConnectionRequests,
     respondToConnectionRequest,
     sendConnectionRequest,
 } from "./connections-api";
-import type { ConnectionResponseStatus } from "../model/types";
+import { mockConnections } from "./mock";
+import type { ConnectionResponse, ConnectionResponseStatus } from "../model/types";
 
 export const connectionQueryKeys = {
     all: ["connections"] as const,
@@ -28,7 +31,7 @@ function useInvalidateConnectionData() {
 export function useIncomingConnectionRequests() {
     return useQuery({
         queryKey: connectionQueryKeys.incomingRequests,
-        queryFn: getIncomingConnectionRequests,
+        queryFn: () => isMockMode ? mockConnections : getIncomingConnectionRequests(),
     });
 }
 
@@ -36,7 +39,16 @@ export function useSendConnectionRequest() {
     const invalidateConnectionData = useInvalidateConnectionData();
 
     return useMutation({
-        mutationFn: sendConnectionRequest,
+        mutationFn: (receiverId: number) =>
+            isMockMode
+                ? Promise.resolve<ConnectionResponse>({
+                    id: Date.now(),
+                    requesterId: 2,
+                    receiverId,
+                    status: "pending",
+                    createdAt: new Date().toISOString(),
+                })
+                : sendConnectionRequest(receiverId),
         onSuccess: invalidateConnectionData,
     });
 }
@@ -51,7 +63,16 @@ export function useRespondToConnectionRequest() {
         }: {
             connectionId: number;
             status: ConnectionResponseStatus;
-        }) => respondToConnectionRequest(connectionId, status),
+        }) =>
+            isMockMode
+                ? Promise.resolve<ConnectionResponse>({
+                    id: connectionId,
+                    requesterId: 0,
+                    receiverId: 0,
+                    status,
+                    createdAt: new Date().toISOString(),
+                })
+                : respondToConnectionRequest(connectionId, status),
         onSuccess: invalidateConnectionData,
     });
 }
@@ -60,7 +81,8 @@ export function useDeleteConnection() {
     const invalidateConnectionData = useInvalidateConnectionData();
 
     return useMutation({
-        mutationFn: deleteConnection,
+        mutationFn: (connectionId: number) =>
+            isMockMode ? Promise.resolve(void connectionId) : deleteConnection(connectionId),
         onSuccess: invalidateConnectionData,
     });
 }

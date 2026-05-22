@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/shared/api/errors";
+import { isMockMode } from "@/shared/config/env";
 
 import {
     useIncomingConnectionRequests,
@@ -10,7 +11,6 @@ import {
 } from "../api/queries";
 import { getConnectionRequests } from "../lib/getConnectionRequests";
 import { getCurrentConnections } from "../lib/getCurrentConnections";
-import { getMockIncomingConnectionRequests } from "../lib/getMockIncomingConnectionRequests";
 import { mapConnectionResponsesToRequests } from "../lib/mapConnectionRequests";
 import type {
     Connection,
@@ -46,8 +46,7 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
                 );
             }
 
-            // TODO: Remove this fallback once backend returns usable incoming requests plus profile display data.
-            return getMockIncomingConnectionRequests();
+            return [];
         },
         [incomingRequestsQuery.data]
     );
@@ -55,18 +54,22 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
     const outgoingRequests = useMemo(
         // TODO: Replace with real outgoing requests endpoint when backend provides it.
         () =>
-            getConnectionRequests(authUserId, "outgoing").filter(
-                (request) => !cancelledOutgoingRequestIds.includes(request.id)
-            ),
+            isMockMode
+                ? getConnectionRequests(authUserId, "outgoing").filter(
+                    (request) => !cancelledOutgoingRequestIds.includes(request.id)
+                )
+                : [],
         [authUserId, cancelledOutgoingRequestIds]
     );
 
     const connections = useMemo(
         // TODO: Replace with real accepted connections endpoint when backend provides it.
         () =>
-            getCurrentConnections(authUserId).filter(
-                (connection) => !disconnectedConnectionIds.includes(connection.id)
-            ),
+            isMockMode
+                ? getCurrentConnections(authUserId).filter(
+                    (connection) => !disconnectedConnectionIds.includes(connection.id)
+                )
+                : [],
         [authUserId, disconnectedConnectionIds]
     );
 
