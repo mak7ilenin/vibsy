@@ -54,7 +54,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 1,
         firstName: "Ava",
         gender: "female",
-        birthDate: new Date("1998-04-12"),
+        birthDate: "1998-04-12",
         location: {
             name: "Tallinn, Estonia",
             latitude: 59.437,
@@ -67,7 +67,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 3,
         firstName: "Daniel",
         gender: "male",
-        birthDate: new Date("1996-08-21"),
+        birthDate: "1996-08-21",
         location: {
             name: "Tartu, Estonia",
             latitude: 58.3776,
@@ -80,7 +80,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 4,
         firstName: "Maya",
         gender: "female",
-        birthDate: new Date("1999-01-05"),
+        birthDate: "1999-01-05",
         location: {
             name: "Pärnu, Estonia",
             latitude: 58.3859,
@@ -93,7 +93,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 5,
         firstName: "Ethan",
         gender: "male",
-        birthDate: new Date("1997-11-17"),
+        birthDate: "1997-11-17",
         location: {
             name: "Narva, Estonia",
             latitude: 59.3772,
@@ -106,7 +106,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 6,
         firstName: "Sofia",
         gender: "female",
-        birthDate: new Date("2000-06-30"),
+        birthDate: "2000-06-30",
         location: {
             name: "Kohtla-Järve, Estonia",
             latitude: 59.3986,
@@ -119,7 +119,7 @@ export const mockConnectionProfiles: ConnectionUser[] = [
         id: 7,
         firstName: "Nora",
         gender: "female",
-        birthDate: new Date("2001-03-19"),
+        birthDate: "2001-03-19",
         location: {
             name: "Viljandi, Estonia",
             latitude: 58.3639,

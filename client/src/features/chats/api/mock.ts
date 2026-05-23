@@ -1,11 +1,10 @@
-import type { AuthUser } from "@/app/providers/auth";
-
 import type {
     ChatDto,
     ChatMessageDto,
     ChatViewModel,
     PageDto,
 } from "../model/types";
+import type { PublicUserSummary } from "@/entities/user/model/types";
 
 const now = new Date();
 const yesterday = new Date(now);
@@ -19,33 +18,47 @@ const iso = (date: Date) => date.toISOString();
 
 export const mockCurrentUserId = 1;
 
-export const mockChatUsers: Record<number, AuthUser & { online?: boolean }> = {
+export const mockChatUsers: Record<
+    number,
+    PublicUserSummary & { online?: boolean }
+> = {
     2: {
         id: 2,
-        name: "Mira",
-        pictureUrl: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80",
-        profileCompleted: true,
+        firstName: "Mira",
+        pictureUrl:
+            "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=160&q=80",
+        location: "Tallinn, Estonia",
+        aboutMe: "Coffee walks, quiet bookstores, and chaotic cardamom bun opinions.",
+        gender: "female",
         online: true,
     },
     3: {
         id: 3,
-        name: "Jonas",
-        pictureUrl: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
-        profileCompleted: true,
+        firstName: "Jonas",
+        pictureUrl:
+            "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=80",
+        location: "Tartu, Estonia",
+        aboutMe: "Gallery wanderer, weekend cyclist, and collector of oddly specific facts.",
+        gender: "male",
         online: false,
     },
     4: {
         id: 4,
-        name: "Kai",
-        pictureUrl: null,
-        profileCompleted: true,
+        firstName: "Kai",
+        pictureUrl: "",
+        location: "Narva, Estonia",
+        aboutMe: "Board games, spicy snacks, and low-pressure plans.",
+        gender: "other",
         online: false,
     },
     5: {
         id: 5,
-        name: "Alexandria Winter-Rose",
-        pictureUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
-        profileCompleted: true,
+        firstName: "Alexandria",
+        pictureUrl:
+            "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=160&q=80",
+        location: "Riga, Latvia",
+        aboutMe: "Long walks, bad puns, good playlists, and overly ambitious weekend plans.",
+        gender: "female",
         online: true,
     },
 };
@@ -180,7 +193,9 @@ export const mockUnreadCountsByChatId: Record<number, number> = {
 
 export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
     return mockChats.map((chat) => {
-        const otherUserId = chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
+        const otherUserId =
+            chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
+
         const user = mockChatUsers[otherUserId];
         const messages = mockMessagesByChatId[chat.id] ?? [];
         const lastMessage = messages.at(-1) ?? null;
@@ -190,7 +205,8 @@ export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
             participant: user
                 ? {
                     id: user.id,
-                    name: user.name,
+                    firstName: user.firstName,
+                    gender: user.gender,
                     pictureUrl: user.pictureUrl,
                     online: user.online,
                 }

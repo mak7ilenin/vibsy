@@ -148,8 +148,8 @@ export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
     }
 
     return (
-        <div className="h-[calc(100dvh-6rem)] overflow-y-auto pb-10 sm:h-[calc(100dvh-11.5rem)]">
-            <div className="mx-auto max-w-3xl py-4 sm:py-8">
+        <div className="w-full self-start overflow-y-auto">
+            <div className="mx-auto max-w-3xl">
                 {incomingRequestsQuery.isError && (
                     <div className="mb-4 rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                         {getErrorMessage(incomingRequestsQuery.error)}

@@ -1,20 +1,18 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
+import { useRecommendations } from "../api/queries";
 import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
-import { mockRecommendations } from "@/features/recommendations/api/seed";
 import { useRecommendationActions } from "@/features/recommendations/lib/useRecommendationActions";
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
-import { isMockMode } from "@/shared/config/env";
-import FittedPageLayout from "@/shared/ui/layouts/FittedPageLayout";
 
 import DesktopRecommendations from "./desktop/DesktopRecommendations";
 import MobileSwipeRecommendations from "./mobile/MobileSwipeRecommendations";
+import RecommendationsEmptyState from "./RecommendationsEmptyState";
 
 export default function RecommendationsView() {
     const [selectedProfileId, setSelectedProfileId] =
         useState<RecommendationPreviewData["id"] | null>(null);
     const [isOpenDialog, setIsOpenDialog] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
 
     const {
         hiddenRecommendationIds,
@@ -24,17 +22,13 @@ export default function RecommendationsView() {
         isDismissingRecommendation,
     } = useRecommendationActions();
 
-    const recommendations = useMemo(
-        () => {
-            // TODO: Replace with real recommendations endpoint when backend provides it.
-            if (!isMockMode) return [];
+    const recommendationsQuery = useRecommendations();
 
-            return [...mockRecommendations].sort(
-                (a, b) => b.matchPercentage - a.matchPercentage
-            );
-        },
-        []
-    );
+    const recommendations = useMemo(() => {
+        return [...(recommendationsQuery.data ?? [])].sort(
+            (a, b) => b.matchPercentage - a.matchPercentage
+        );
+    }, [recommendationsQuery.data]);
 
     const visibleRecommendations = useMemo(
         () =>
@@ -45,14 +39,6 @@ export default function RecommendationsView() {
         [hiddenRecommendationIds, recommendations]
     );
 
-    useEffect(() => {
-        const timeoutId = setTimeout(() => {
-            setIsLoading(false);
-        }, 400);
-
-        return () => clearTimeout(timeoutId);
-    }, []);
-
     function handleOpenProfile(id: RecommendationPreviewData["id"]) {
         setSelectedProfileId(id);
         setIsOpenDialog(true);
@@ -62,7 +48,20 @@ export default function RecommendationsView() {
         (recommendation) => recommendation.id === selectedProfileId
     );
 
-    if (recommendations.length === 0) return null; /* TODO: add empty placeholder with refresh button */
+    const isEmpty =
+        !recommendationsQuery.isPending &&
+        !recommendationsQuery.isError &&
+        visibleRecommendations.length === 0;
+
+    if (recommendationsQuery.isError || isEmpty) {
+        return (
+            <RecommendationsEmptyState
+                isError={recommendationsQuery.isError}
+                isRefreshing={recommendationsQuery.isFetching}
+                onRefresh={() => recommendationsQuery.refetch()}
+            />
+        );
+    }
 
     return (
         <>
@@ -77,27 +76,25 @@ export default function RecommendationsView() {
                 mode="recommendation"
             />
 
-            <FittedPageLayout>
-                <DesktopRecommendations
-                    recommendations={visibleRecommendations}
-                    isLoading={isLoading}
-                    onOpenProfile={handleOpenProfile}
-                    onSendConnectionRequest={sendConnectionRequest}
-                    onDismissRecommendation={dismissRecommendation}
-                    isSendingConnectionRequest={isSendingConnectionRequest}
-                    isDismissingRecommendation={isDismissingRecommendation}
-                />
+            <DesktopRecommendations
+                recommendations={visibleRecommendations}
+                isLoading={recommendationsQuery.isPending}
+                onOpenProfile={handleOpenProfile}
+                onSendConnectionRequest={sendConnectionRequest}
+                onDismissRecommendation={dismissRecommendation}
+                isSendingConnectionRequest={isSendingConnectionRequest}
+                isDismissingRecommendation={isDismissingRecommendation}
+            />
 
-                <MobileSwipeRecommendations
-                    recommendations={visibleRecommendations}
-                    isLoading={isLoading}
-                    onOpenProfile={handleOpenProfile}
-                    onSendConnectionRequest={sendConnectionRequest}
-                    onDismissRecommendation={dismissRecommendation}
-                    isSendingConnectionRequest={isSendingConnectionRequest}
-                    isDismissingRecommendation={isDismissingRecommendation}
-                />
-            </FittedPageLayout>
+            <MobileSwipeRecommendations
+                recommendations={visibleRecommendations}
+                isLoading={recommendationsQuery.isPending}
+                onOpenProfile={handleOpenProfile}
+                onSendConnectionRequest={sendConnectionRequest}
+                onDismissRecommendation={dismissRecommendation}
+                isSendingConnectionRequest={isSendingConnectionRequest}
+                isDismissingRecommendation={isDismissingRecommendation}
+            />
         </>
     );
 }

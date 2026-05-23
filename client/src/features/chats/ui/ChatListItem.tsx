@@ -24,19 +24,23 @@ export default function ChatListItem({
 }: ChatListItemProps) {
     const otherUserId = getOtherChatUserId(chat.chat, authUserId);
     const participantFromChat = chat.participant;
+
     const userSummaryQuery = useChatUserSummary(
         participantFromChat ? null : otherUserId
     );
+
     const participant: ChatParticipant = participantFromChat ?? {
         id: otherUserId,
-        name: userSummaryQuery.data?.name ?? `User #${otherUserId}`,
-        pictureUrl: userSummaryQuery.data?.pictureUrl ?? null,
+        firstName: userSummaryQuery.data?.firstName ?? `User #${otherUserId}`,
+        gender: userSummaryQuery.data?.gender ?? "other",
+        pictureUrl: userSummaryQuery.data?.pictureUrl ?? "",
         online: false,
     };
-    const name = participant.name ?? `User #${participant.id}`;
-    const lastMessagePreview =
-        chat.lastMessage?.content ??
-        "No messages yet";
+
+    const name = participant.firstName;
+
+    const lastMessagePreview = chat.lastMessage?.content ?? "No messages yet";
+
     const timeLabel = formatChatDate(
         chat.lastMessage?.createdAt ?? chat.chat.updatedAt
     );

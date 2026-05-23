@@ -1,13 +1,13 @@
 import type {
-    PatchMeProfileRequest,
-    PatchMeBioRequest,
-} from "@/entities/profile/api/dto";
+    PatchProfileRequest,
+    PatchBioRequest,
+} from "@/entities/profile/model/dto";
 
 import type { OnboardingSubmitValues } from "../model/schemas";
 
 export function mapOnboardingToPatchMeProfileRequest(
     values: OnboardingSubmitValues
-): PatchMeProfileRequest {
+): PatchProfileRequest {
     return {
         firstName: values.firstName,
         birthDate: values.birthDate.toISOString().slice(0, 10),
@@ -26,7 +26,7 @@ export function mapOnboardingToPatchMeProfileRequest(
 
 export function mapOnboardingToPatchMeBioRequest(
     values: OnboardingSubmitValues
-): PatchMeBioRequest {
+): PatchBioRequest {
     return {
         lookingFor: values.lookingFor,
         lookingForAgeMin: values.ageRange[0],

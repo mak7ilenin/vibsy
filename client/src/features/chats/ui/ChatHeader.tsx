@@ -11,7 +11,7 @@ type ChatHeaderProps = {
 };
 
 export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
-    const name = participant.name ?? `User #${participant.id}`;
+    const name = participant.firstName ?? `User #${participant.id}`;
     const isOnline = !!participant.online;
 
     return (

@@ -23,7 +23,7 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
     const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
     return (
-        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 py-5 sm:px-0">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-5 px-4 sm:px-0">
             <div>
                 <h1 className="text-2xl font-semibold tracking-tight">
                     My Profile

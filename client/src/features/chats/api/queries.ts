@@ -5,10 +5,10 @@ import { isMockMode } from "@/shared/config/env";
 import { mapChatDtoToChatViewModel } from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatViewModel, SendChatMessagePayload } from "../model/types";
+import { getPublicUserSummary } from "@/entities/user/api";
 import {
     getChatMessages,
     getChats,
-    getChatUserSummary,
     getOrCreateChat,
     getUnreadMessagesCount,
     sendChatMessage,
@@ -108,7 +108,7 @@ export function useChatUserSummary(userId: number | null) {
                 return mockUser;
             }
 
-            return getChatUserSummary(userId);
+            return getPublicUserSummary(userId);
         },
         enabled: !!userId,
         staleTime: 5 * 60 * 1000,

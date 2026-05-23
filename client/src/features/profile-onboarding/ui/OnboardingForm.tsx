@@ -13,7 +13,7 @@ import type {
     OnboardingSubmitValues
 } from "@/features/profile-onboarding/model/schemas";
 import onboardingSchema from "@/features/profile-onboarding/model/schemas";
-import { patchMeBio, patchMeProfile } from "@/entities/profile/api/profile-api";
+import { patchBio, patchProfile } from "@/entities/profile/api";
 import {
     mapOnboardingToPatchMeBioRequest,
     mapOnboardingToPatchMeProfileRequest,
@@ -61,8 +61,8 @@ export default function OnboardingForm() {
 
     const onboardingMutation = useMutation({
         mutationFn: async (values: OnboardingSubmitValues) => {
-            await patchMeProfile(mapOnboardingToPatchMeProfileRequest(values));
-            await patchMeBio(mapOnboardingToPatchMeBioRequest(values));
+            await patchProfile(mapOnboardingToPatchMeProfileRequest(values));
+            await patchBio(mapOnboardingToPatchMeBioRequest(values));
         },
     });
 

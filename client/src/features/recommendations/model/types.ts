@@ -1,5 +1,9 @@
 import type { Profile } from "@/entities/profile/model/types";
 
+export type RecommendationDto = {
+    userId: number;
+};
+
 export type RecommendationListItem =
     Pick<Profile, 'id' | 'firstName' | 'avatar' | 'gender' | 'location'> & {
         age: number;

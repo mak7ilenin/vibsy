@@ -9,7 +9,7 @@ export default function GuestRoute() {
     const context = useOutletContext<AppOutletContext>();
 
     if (isLoading) {
-        return <PageLoader label="Checking session" />
+        return <PageLoader className="flex-1 min-h-90" />;
     }
 
     if (isAuthenticated && !user?.profileCompleted) {

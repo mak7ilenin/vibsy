@@ -1,3 +1,5 @@
+import type { PublicUserSummary } from "@/entities/user/model/types";
+
 export type ChatDto = {
     id: number;
     user1Id: number;
@@ -44,10 +46,9 @@ export type PageDto<T> = {
     empty: boolean;
 };
 
-export type ChatParticipant = {
-    id: number;
-    name: string | null;
-    pictureUrl: string | null;
+export type ChatParticipant = Pick<
+    PublicUserSummary, 'id' | 'firstName' | 'gender' | 'pictureUrl'
+> & {
     online?: boolean;
 };
 

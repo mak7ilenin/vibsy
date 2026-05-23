@@ -1,11 +1,3 @@
-export function formatDate(value: Date) {
-    return new Intl.DateTimeFormat("en-GB", {
-        year: "numeric",
-        month: "short",
-        day: "numeric",
-    }).format(value);
-}
-
 export function formatValue(value: string) {
     return value
         .split("_")
