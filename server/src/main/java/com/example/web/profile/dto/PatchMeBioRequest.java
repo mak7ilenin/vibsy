@@ -18,5 +18,5 @@ public record PatchMeBioRequest(
         String vibe,
         String cortisol,
         String conversationHook,
-        List<Long> interestIds) {
+        List<String> interests) {
 }

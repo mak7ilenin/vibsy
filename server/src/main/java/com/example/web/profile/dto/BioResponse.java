@@ -17,7 +17,7 @@ public record BioResponse(
         String vibe,
         String cortisol,
         String conversationHook,
-        List<Long> interestIds,
+        List<String> interests,
         @Schema(description = "True when required profile and bio fields are filled") boolean profileCompleted) {
 
     public static BioResponse empty(Long userId) {

@@ -66,7 +66,7 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(p -> toBio(p, getInterestIds(p.getId())))
+                .map(p -> toBio(p, getInterestNames(p.getId())))
                 .orElseGet(() -> BioResponse.empty(targetUserId));
     }
 
@@ -123,23 +123,23 @@ public class ProfileService {
         if (body.conversationHook() != null)
             profile.setConversationHook(trimToNull(body.conversationHook()));
         
-        if (body.interestIds() != null) {
+        if (body.interests() != null) {
             profileInterestRepository.deleteAllByProfileId(profile.getId());
-            List<Interest> interests = interestRepository.findAllByIdIn(body.interestIds());
-            interests.forEach(interest ->
-                    profileInterestRepository.save(new ProfileInterest(profile, interest)));
-        }
+            body.interests().forEach(name -> 
+                interestRepository.findByName(name).ifPresent(interest ->
+                profileInterestRepository.save(new ProfileInterest(profile, interest))));
+}
 
         recalculateCompletion(profile);
         Profile saved = profileRepository.save(profile);
-        return toBio(saved, getInterestIds(saved.getId()));
+        return toBio(saved, getInterestNames(saved.getId()));
     }
 
     // Get interest Ids for a profile
-    private List<Long> getInterestIds(Long profileId) {
+    private List<String> getInterestNames(Long profileId) {
         return profileInterestRepository.findAllByProfileId(profileId)
                 .stream()
-                .map(pi -> pi.getInterest().getId())
+                .map(pi -> pi.getInterest().getName())
                 .toList();
     }
 
@@ -196,7 +196,7 @@ public class ProfileService {
                 p.isProfileCompleted());
     }
 
-    private BioResponse toBio(Profile p, List<Long> interestIds) {
+    private BioResponse toBio(Profile p, List<String> interests) {
         return new BioResponse(
                 p.getUser().getId(),
                 p.getLookingFor(),
@@ -210,7 +210,7 @@ public class ProfileService {
                 p.getVibe(),
                 p.getCortisol(),
                 p.getConversationHook(),
-                interestIds,
+                interests,
                 p.isProfileCompleted());
     }
 }

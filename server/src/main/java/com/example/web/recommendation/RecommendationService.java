@@ -36,7 +36,7 @@ public class RecommendationService {
     }
 
     @Transactional(readOnly = true)
-    public List<RecommendationResponse> getRecommendations(Long userId) {
+    public List<RecommendationResponse> getRecommendations(Long userId, boolean detailed) {
         // Get the current user's profile (must be completed)
         Profile currentProfile = profileRepository.findByUserId(userId)
                 .filter(Profile::isProfileCompleted)
@@ -58,24 +58,30 @@ public class RecommendationService {
         // Add cuurent user themselves 
         excludedUserIds.add(userId);
 
+        // Max possible score for percentage calc
+        final int MAX_SCORE = 80;
+
         return profileRepository.findAll()
                 .stream()
-                // Only completed profiles
-                .filter(Profile::isProfileCompleted)
-                // Exclude self, connected, dismissed
-                .filter(p -> !excludedUserIds.contains(p.getUser().getId()))
-                // Must be within radius of current user
-                .filter(p -> isWithinRadius(currentProfile, p))
-                // Gender preference must match both ways
-                .filter(p -> genderCompatible(currentProfile, p))
-                // Age range must match both ways
-                .filter(p -> ageCompatible(currentProfile, p))
+                .filter(Profile::isProfileCompleted) // Only completed profiles
+                .filter(p -> !excludedUserIds.contains(p.getUser().getId())) // Exclude self, connected, dismissed
+                .filter(p -> isWithinRadius(currentProfile, p)) // Must be within radius of current user
+                .filter(p -> genderCompatible(currentProfile, p)) // Gender preference must match both ways
+                .filter(p -> ageCompatible(currentProfile, p)) // Age range must match both ways
                 // Score and sort highest score first
                 .sorted(Comparator.comparingInt(
                         (Profile p) -> score(currentProfile, p)).reversed())
                 // Max 10 recommendations
                 .limit(MAX_RECOMMENDATIONS)
-                .map(p -> new RecommendationResponse(p.getUser().getId()))
+                .map(p -> {
+                    if (!detailed)
+                        return RecommendationResponse.simple(p.getUser().getId());
+                    double distance = haversineKm(
+                            currentProfile.getLatitude(), currentProfile.getLongitude(),
+                            p.getLatitude(), p.getLongitude());
+                    int matchPct = (int) Math.round((score(currentProfile, p) / (double) MAX_SCORE) * 100);
+                    return RecommendationResponse.detailed(p.getUser().getId(), distance, matchPct);
+                })
                 .toList();
     }
 
@@ -188,10 +194,10 @@ public class RecommendationService {
     }
 
     private int scoreInterests(Profile a, Profile b) {
-        List<Long> interestsA = profileInterestRepository.findAllByProfileId(a.getId())
-            .stream().map(pi -> pi.getInterest().getId()).toList();
-        List<Long> interestsB = profileInterestRepository.findAllByProfileId(b.getId())
-            .stream().map(pi -> pi.getInterest().getId()).toList();
+        List<String> interestsA = profileInterestRepository.findAllByProfileId(a.getId())
+            .stream().map(pi -> pi.getInterest().getName()).toList();
+        List<String> interestsB = profileInterestRepository.findAllByProfileId(b.getId())
+            .stream().map(pi -> pi.getInterest().getName()).toList();
         long shared = interestsA.stream().filter(interestsB::contains).count();
         return (int) Math.min(shared * 10, 20);
     }

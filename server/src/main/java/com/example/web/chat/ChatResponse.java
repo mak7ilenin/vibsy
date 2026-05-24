@@ -8,15 +8,19 @@ public record ChatResponse(
         Long user1Id,
         Long user2Id,
         Instant createdAt,
-        Instant updatedAt
+        Instant updatedAt,
+        String lastMessage,
+        Long unreadCount
 ) {
-    public static ChatResponse from(Chat chat) {
+    public static ChatResponse from(Chat chat, String lastMessage, Long unreadCount) {
         return new ChatResponse(
                 chat.getId(),
                 chat.getUser1().getId(),
                 chat.getUser2().getId(),
                 chat.getCreatedAt(),
-                chat.getUpdatedAt()
+                chat.getUpdatedAt(),
+                lastMessage,
+                unreadCount
         );
     }
 }
