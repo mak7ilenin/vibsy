@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { toast } from "sonner";
 
-import { useSendConnectionRequest } from "@/features/connections/api/queries";
-import { useDismissUser } from "@/features/dismissals/api/queries";
+import { useAuth } from "@/app/providers/auth";
+import { useSendConnectionRequest } from "@/features/connections/api/mutations";
+import { useDismissUser } from "@/features/dismissals/api/mutations";
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
 import { getErrorMessage } from "@/shared/api/errors";
 
 export function useRecommendationActions() {
+    const { user } = useAuth();
     const [hiddenRecommendationIds, setHiddenRecommendationIds] = useState<
         RecommendationPreviewData["id"][]
     >([]);
 
-    const sendConnectionRequestMutation = useSendConnectionRequest();
+    const sendConnectionRequestMutation = useSendConnectionRequest(user?.id ?? 0);
     const dismissUserMutation = useDismissUser();
 
     function hideRecommendation(id: RecommendationPreviewData["id"]) {

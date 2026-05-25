@@ -1,21 +1,16 @@
 import type { Profile } from "@/entities/profile/model/types";
-import type { EditProfileFormValues } from "../model/types";
+import type { ProfilePreviewData } from "../model/types";
 
-export function mapProfileToEditFormValues(
-    profile: Profile
-): EditProfileFormValues {
+export function mapProfileToProfilePreviewData(profile: Profile): ProfilePreviewData {
     return {
+        id: profile.id,
+
         firstName: profile.firstName,
         aboutMe: profile.aboutMe,
         birthDate: profile.birthDate,
         gender: profile.gender,
-        avatar: profile.avatar,
         location: profile.location,
-        maxRadiusKm: profile.maxRadiusKm,
-
-        lookingFor: profile.lookingFor,
-        ageRange: profile.ageRange,
-        relationshipType: profile.relationshipType,
+        avatar: profile.avatar,
 
         smoking: profile.smoking,
         drinking: profile.drinking,
@@ -25,8 +20,13 @@ export function mapProfileToEditFormValues(
         vibe: profile.vibe,
         cortisol: profile.cortisol,
 
-        conversationHook: profile.conversationHook ?? "",
+        relationshipType: profile.relationshipType,
+        conversationHook: profile.conversationHook,
+
         interests: profile.interests ?? [],
-        prompts: profile.prompts ?? [],
+        prompts: profile.prompts,
+
+        online: profile.online,
     };
 }
+

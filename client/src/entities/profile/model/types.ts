@@ -48,8 +48,6 @@ export interface Bio {
     conversationHook?: string;
     interests?: string[];
     prompts?: ProfilePrompt[];
-
-    profileCompleted: boolean;
 }
 
 export interface Profile extends Bio {
@@ -62,4 +60,7 @@ export interface Profile extends Bio {
     avatar: string;
     location: ProfileLocation;
     maxRadiusKm: number;
+
+    online: boolean;
+    profileCompleted: boolean;
 }

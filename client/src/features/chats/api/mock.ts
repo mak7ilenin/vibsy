@@ -206,6 +206,7 @@ export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
                 ? {
                     id: user.id,
                     firstName: user.firstName,
+                    location: user.location,
                     gender: user.gender,
                     pictureUrl: user.pictureUrl,
                     online: user.online,

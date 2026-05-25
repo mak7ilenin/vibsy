@@ -46,16 +46,7 @@ export type PageDto<T> = {
     empty: boolean;
 };
 
-export type ChatParticipant = Pick<
-    PublicUserSummary, 'id' | 'firstName' | 'gender' | 'pictureUrl'
-> & {
-    online?: boolean;
-};
-
-export type ChatLastMessage = Pick<
-    ChatMessageDto,
-    "id" | "senderId" | "content" | "createdAt"
->;
+export type ChatParticipant = Omit<PublicUserSummary, 'aboutMe'>;
 
 export type ChatViewModel = {
     chat: ChatDto;
@@ -64,7 +55,7 @@ export type ChatViewModel = {
     // participant summary, lastMessage, unreadCount, firstUnreadMessageId,
     // and cursor pagination or latest-page-first pagination for chat history.
     participant?: ChatParticipant;
-    lastMessage?: ChatLastMessage | null;
+    lastMessage?: ChatMessageDto | null;
     unreadCount?: number;
 };
 

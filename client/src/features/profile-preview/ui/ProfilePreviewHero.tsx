@@ -23,8 +23,8 @@ export default function ProfilePreviewHero({
                     avatar={profile.avatar}
                     firstName={profile.firstName}
                     gender={profile.gender}
-                    fill
                     className="rounded-2xl"
+                    fill
                 />
 
                 {isOnline !== null && (
@@ -46,14 +46,8 @@ export default function ProfilePreviewHero({
                 <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-background/90 px-4 py-2.5 shadow-sm backdrop-blur-sm">
                     <p className="text-xs text-muted-foreground">Location</p>
 
-                    <p className="mt-0.5 text-sm font-medium">
+                    <p className="text-sm font-medium">
                         {location}
-                        {"distanceKm" in profile && (
-                            <span className="text-muted-foreground">
-                                {" "}
-                                - {profile.distanceKm} km away
-                            </span>
-                        )}
                     </p>
                 </div>
             </div>

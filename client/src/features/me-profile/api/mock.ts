@@ -49,5 +49,6 @@ export const profile: Profile = {
     ],
     conversationHook: "Ask me about basketball, League of Legends, or the app I'm building.",
 
+    online: true,
     profileCompleted: true
 };

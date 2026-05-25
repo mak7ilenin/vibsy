@@ -80,7 +80,7 @@ export default function ChatWindow({
                     <EmptyChatState
                         title="No messages yet"
                         description={`Start the conversation with ${
-                            participant.name ?? `User #${participant.id}`
+                            participant.firstName ?? `User #${participant.id}`
                         }.`}
                     />
                 </div>

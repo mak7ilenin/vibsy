@@ -32,6 +32,7 @@ export default function ChatListItem({
     const participant: ChatParticipant = participantFromChat ?? {
         id: otherUserId,
         firstName: userSummaryQuery.data?.firstName ?? `User #${otherUserId}`,
+        location: userSummaryQuery.data?.location ?? "",
         gender: userSummaryQuery.data?.gender ?? "other",
         pictureUrl: userSummaryQuery.data?.pictureUrl ?? "",
         online: false,

@@ -12,4 +12,5 @@ export interface PublicUserSummary {
     location: string;
     aboutMe: string;
     gender: Gender;
+    online: boolean;
 }

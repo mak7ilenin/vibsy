@@ -1,23 +1,7 @@
-import { useMemo, useState } from "react";
-import { toast } from "sonner";
-
+import { useConnections } from "../api/queries";
+import { useConnectionActions } from "../lib/useConnectionActions";
 import { getErrorMessage } from "@/shared/api/errors";
-import { isMockMode } from "@/shared/config/env";
-
-import {
-    useIncomingConnectionRequests,
-    useDeleteConnection,
-    useRespondToConnectionRequest,
-} from "../api/queries";
-import { getConnectionRequests } from "../lib/getConnectionRequests";
-import { getCurrentConnections } from "../lib/getCurrentConnections";
-import { mapConnectionResponsesToRequests } from "../lib/mapConnectionRequests";
-import type {
-    Connection,
-    ConnectionRequest,
-    ConnectionRequestAction,
-    CurrentConnectionAction,
-} from "../model/types";
+import { Skeleton } from "@/shared/ui/skeleton";
 
 import ConnectionTabs from "./ConnectionTabs";
 
@@ -26,144 +10,42 @@ type ConnectionsViewProps = {
 };
 
 export default function ConnectionsView({ authUserId }: ConnectionsViewProps) {
-    const [actionRequestId, setActionRequestId] =
-        useState<ConnectionRequest["id"] | null>(null);
+    const connectionsQuery = useConnections(authUserId);
+    const connectionActions = useConnectionActions(authUserId);
 
-    const incomingRequestsQuery = useIncomingConnectionRequests();
-    const respondToRequestMutation = useRespondToConnectionRequest();
-    const deleteConnectionMutation = useDeleteConnection();
-    const [cancelledOutgoingRequestIds, setCancelledOutgoingRequestIds] =
-        useState<ConnectionRequest["id"][]>([]);
-    const [disconnectedConnectionIds, setDisconnectedConnectionIds] =
-        useState<Connection["id"][]>([]);
-
-    const incomingRequests = useMemo(
-        () => {
-            if (incomingRequestsQuery.data?.length) {
-                return mapConnectionResponsesToRequests(
-                    incomingRequestsQuery.data,
-                    "incoming"
-                );
-            }
-
-            return [];
-        },
-        [incomingRequestsQuery.data]
-    );
-
-    const outgoingRequests = useMemo(
-        // TODO: Replace with real outgoing requests endpoint when backend provides it.
-        () =>
-            isMockMode
-                ? getConnectionRequests(authUserId, "outgoing").filter(
-                    (request) => !cancelledOutgoingRequestIds.includes(request.id)
-                )
-                : [],
-        [authUserId, cancelledOutgoingRequestIds]
-    );
-
-    const connections = useMemo(
-        // TODO: Replace with real accepted connections endpoint when backend provides it.
-        () =>
-            isMockMode
-                ? getCurrentConnections(authUserId).filter(
-                    (connection) => !disconnectedConnectionIds.includes(connection.id)
-                )
-                : [],
-        [authUserId, disconnectedConnectionIds]
-    );
-
-    async function handleRequestAction(
-        action: ConnectionRequestAction,
-        request: ConnectionRequest
-    ) {
-        if (action === "cancel") {
-            // TODO: Replace with real outgoing requests endpoint when backend provides it.
-            setActionRequestId(request.id);
-
-            try {
-                await deleteConnectionMutation.mutateAsync(request.id);
-                setCancelledOutgoingRequestIds((ids) => [...ids, request.id]);
-                toast.success("Connection request cancelled.");
-            } catch (error) {
-                toast.error(`Failed to cancel request: ${getErrorMessage(error)}`);
-            } finally {
-                setActionRequestId(null);
-            }
-
-            return;
-        }
-
-        setActionRequestId(request.id);
-
-        try {
-            await respondToRequestMutation.mutateAsync({
-                connectionId: request.id,
-                status: action === "accept" ? "accepted" : "rejected",
-            });
-
-            toast.success(
-                action === "accept"
-                    ? "Connection request accepted."
-                    : "Connection request declined."
-            );
-        } catch (error) {
-            toast.error(
-                action === "accept"
-                    ? `Failed to accept request: ${getErrorMessage(error)}`
-                    : `Failed to decline request: ${getErrorMessage(error)}`
-            );
-        } finally {
-            setActionRequestId(null);
-        }
-    }
-
-    function handleConnectionAction(
-        action: CurrentConnectionAction,
-        connection: Connection
-    ) {
-        if (action === "disconnect") {
-            // TODO: Once current connections are loaded from the backend, this mutation will work with real connection ids.
-            deleteConnectionMutation.mutate(connection.id, {
-                onSuccess: () => {
-                    setDisconnectedConnectionIds((ids) => [
-                        ...ids,
-                        connection.id,
-                    ]);
-                    toast.success("Connection removed.");
-                },
-                onError: (error) => {
-                    toast.error(`Failed to disconnect: ${getErrorMessage(error)}`);
-                },
-            });
-            return;
-        }
-
-        // TODO: Replace with chat opening.
-        console.log("Current connection action", {
-            action,
-            connectionId: connection.id,
-            userId: connection.user.id,
-        });
-    }
+    const connectionData = connectionsQuery.data ?? {
+        incomingRequests: [],
+        outgoingRequests: [],
+        connections: [],
+    };
 
     return (
         <div className="w-full self-start overflow-y-auto">
             <div className="mx-auto max-w-3xl">
-                {incomingRequestsQuery.isError && (
+                {connectionsQuery.isError && (
                     <div className="mb-4 rounded-lg border border-destructive/25 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-                        {getErrorMessage(incomingRequestsQuery.error)}
+                        {getErrorMessage(connectionsQuery.error)}
                     </div>
                 )}
 
-                <ConnectionTabs
-                    incomingRequests={incomingRequests}
-                    outgoingRequests={outgoingRequests}
-                    connections={connections}
-                    actionRequestId={actionRequestId}
-                    onRequestAction={handleRequestAction}
-                    onConnectionAction={handleConnectionAction}
-                />
+                {connectionsQuery.isPending && (
+                    <div className="space-y-3">
+                        <Skeleton className="h-10 w-48" />
+                        <Skeleton className="h-24 w-full" />
+                        <Skeleton className="h-24 w-full" />
+                    </div>
+                )}
+
+                {!connectionsQuery.isPending && (
+                    <ConnectionTabs
+                        incomingRequests={connectionData.incomingRequests}
+                        outgoingRequests={connectionData.outgoingRequests}
+                        connections={connectionData.connections}
+                        actionRequestId={connectionActions.actionRequestId}
+                        onRequestAction={connectionActions.onRequestAction}
+                        onConnectionAction={connectionActions.onConnectionAction}
+                    />
+                )}
             </div>
         </div>
     );

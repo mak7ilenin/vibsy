@@ -5,7 +5,7 @@ import { getAge } from "@/entities/profile/lib";
 
 export const mapRecommendationDtoToRecommendationPreviewData = async (
     dto: RecommendationDto
-): Promise<RecommendationPreviewData> => {
+): Promise<RecommendationPreviewData> => {    
     const [bio, profile] = await Promise.all([
         getUserBio(dto.userId),
         getUserProfile(dto.userId),

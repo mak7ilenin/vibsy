@@ -1,7 +1,7 @@
 import type { Profile, ProfileLocation } from "../model/types";
 import type { MeProfileDto } from "../model/dto";
 
-export function mapMeProfileDtoToProfile(dto: MeProfileDto): Profile {
+export function mapProfileDtoToProfile(dto: MeProfileDto): Profile {
     return {
         id: dto.id,
 
@@ -31,6 +31,7 @@ export function mapMeProfileDtoToProfile(dto: MeProfileDto): Profile {
         avatar: dto.pictureUrl,
         conversationHook: dto.conversationHook,
 
+        online: dto.online,
         profileCompleted: dto.profileCompleted,
     };
 }

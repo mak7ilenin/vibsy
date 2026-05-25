@@ -46,6 +46,7 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
             firstName:
                 selectedUserQuery.data?.firstName ??
                 `User #${selectedOtherUserId}`,
+            location: selectedUserQuery.data?.location ?? "",
             gender: selectedUserQuery.data?.gender ?? "other",
             pictureUrl: selectedUserQuery.data?.pictureUrl ?? "",
             online: false,

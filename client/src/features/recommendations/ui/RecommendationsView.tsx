@@ -1,13 +1,13 @@
 import { useMemo, useState } from "react";
 
 import { useRecommendations } from "../api/queries";
-import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
 import { useRecommendationActions } from "@/features/recommendations/lib/useRecommendationActions";
 import type { RecommendationPreviewData } from "@/features/recommendations/model/types";
 
 import DesktopRecommendations from "./desktop/DesktopRecommendations";
 import MobileSwipeRecommendations from "./mobile/MobileSwipeRecommendations";
 import RecommendationsEmptyState from "./RecommendationsEmptyState";
+import ProfilePreview from "@/features/profile-preview/ui/ProfilePreview";
 
 export default function RecommendationsView() {
     const [selectedProfileId, setSelectedProfileId] =
@@ -65,16 +65,18 @@ export default function RecommendationsView() {
 
     return (
         <>
-            <ProfilePreviewDialog
-                isOpen={isOpenDialog}
-                onOpenChange={setIsOpenDialog}
-                profileId={selectedProfileId}
-                context={{
-                    matchPercentage: selectedProfile?.matchPercentage,
-                }}
-                reasons={selectedProfile?.reasons}
-                mode="recommendation"
-            />
+            {selectedProfile && (
+                <ProfilePreview
+                    isOpen={isOpenDialog}
+                    onOpenChange={setIsOpenDialog}
+                    profileId={selectedProfile.id}
+                    context={{
+                        matchPercentage: selectedProfile.matchPercentage,
+                        reasons: selectedProfile.reasons
+                    }}
+                    mode="recommendation"
+                />
+            )}
 
             <DesktopRecommendations
                 recommendations={visibleRecommendations}

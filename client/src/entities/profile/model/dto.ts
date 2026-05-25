@@ -4,6 +4,7 @@ import type {
     Drinking,
     Gender,
     LookingForGender,
+    ProfilePrompt,
     RelationshipType,
     SleepSchedule,
     Smoking,
@@ -21,6 +22,8 @@ export interface ProfileDto {
     maxRadiusKm: number;
     birthDate: string;
     gender: Gender;
+    online: boolean;
+    profileCompleted: boolean;
 }
 
 export interface BioDto {
@@ -36,7 +39,8 @@ export interface BioDto {
     vibe: Vibe;
     cortisol: Cortisol;
     conversationHook: string;
-    profileCompleted: boolean;
+    interests: string[];
+    prompts?: ProfilePrompt[]; // optional
 }
 
 export type PatchProfileRequest = Omit<
