@@ -2,6 +2,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/shared/api/errors";
+import { useOpenOrCreateChat } from "@/features/chats/api/mutations";
 
 import {
     useDeleteConnection,
@@ -21,6 +22,7 @@ export function useConnectionActions(authUserId: number) {
 
     const respondToRequestMutation = useRespondToConnectionRequest();
     const deleteConnectionMutation = useDeleteConnection();
+    const openChatMutation = useOpenOrCreateChat();
     const sendConnectionRequestMutation = useSendConnectionRequest(authUserId);
 
     async function handleRequestAction(
@@ -83,12 +85,9 @@ export function useConnectionActions(authUserId: number) {
             return;
         }
 
-        // TODO: Replace with chat opening.
-        console.log("Current connection action", {
-            action,
-            connectionId: connection.id,
-            userId: connection.user.id,
-        });
+        if (action === 'message') {
+            openChatMutation.mutate(connection.user.id);
+        }
     }
 
     return {
@@ -99,5 +98,6 @@ export function useConnectionActions(authUserId: number) {
         sendConnectionRequest: sendConnectionRequestMutation.mutateAsync,
 
         isSendingConnectionRequest: sendConnectionRequestMutation.isPending,
+        isOpeningChat: openChatMutation.isPending
     };
 }

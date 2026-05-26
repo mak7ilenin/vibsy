@@ -1,33 +1,35 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
 import { isMockMode } from "@/shared/config/env";
 
 import { mapChatDtoToChatViewModel } from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
-import type { ChatViewModel, SendChatMessagePayload } from "../model/types";
+import type { ChatViewModel } from "../model/types";
+
 import { getPublicUserSummary } from "@/entities/user/api";
 import {
     getChatMessages,
     getChats,
-    getOrCreateChat,
     getUnreadMessagesCount,
-    sendChatMessage,
 } from "./index";
 import {
     getMockChatUserSummary,
     getMockChatViewModels,
     getMockMessagesPage,
     getMockUnreadCount,
-    sendMockChatMessage,
 } from "./mock";
 
 const latestMessagesPageParam = -1;
 const messagesPageSize = 20;
 
-export function useChats(authUserId: number) {
+export function useChats(authUserId: number | undefined) {
     return useQuery<ChatViewModel[]>({
         queryKey: chatQueryKeys.list(),
         queryFn: async () => {
+            if (!authUserId) {
+                throw new Error("User must be authenticated.");
+            }
+
             if (isMockMode) return getMockChatViewModels(authUserId);
 
             const chats = await getChats();
@@ -102,9 +104,14 @@ export function useChatUserSummary(userId: number | null) {
             : ["users", "summary", "idle"],
         queryFn: async () => {
             if (!userId) throw new Error("A user id is required.");
+
             if (isMockMode) {
                 const mockUser = getMockChatUserSummary(userId);
-                if (!mockUser) throw new Error(`Mock user ${userId} was not found.`);
+
+                if (!mockUser) {
+                    throw new Error(`Mock user ${userId} was not found.`);
+                }
+
                 return mockUser;
             }
 
@@ -112,46 +119,5 @@ export function useChatUserSummary(userId: number | null) {
         },
         enabled: !!userId,
         staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useSendChatMessage(chatId: number | null, authUserId: number) {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: async (payload: SendChatMessagePayload) => {
-            if (!chatId) throw new Error("A chat must be selected before sending.");
-            if (isMockMode) {
-                return sendMockChatMessage(chatId, authUserId, payload.content);
-            }
-
-            return sendChatMessage(chatId, payload);
-        },
-        onSuccess: async () => {
-            if (!chatId) return;
-
-            await Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.messages(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.unreadCount(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.list(),
-                }),
-            ]);
-        },
-    });
-}
-
-export function useGetOrCreateChat() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: getOrCreateChat,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: chatQueryKeys.list() });
-        },
     });
 }

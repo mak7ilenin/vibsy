@@ -11,13 +11,13 @@ type MessageInputProps = {
 
 export default function MessageInput({ disabled, onSend }: MessageInputProps) {
     const [value, setValue] = useState("");
-    const trimmedValue = value.trim();
+    const messageContent = value.trim();
 
     async function handleSend() {
-        if (!trimmedValue || disabled) return;
+        if (!messageContent || disabled) return;
 
         try {
-            await onSend(trimmedValue);
+            await onSend(messageContent);
             setValue("");
         } catch {
             // The caller owns user-facing error handling.
@@ -47,7 +47,7 @@ export default function MessageInput({ disabled, onSend }: MessageInputProps) {
                     variant="primary"
                     size="icon"
                     aria-label="Send message"
-                    disabled={!trimmedValue || disabled}
+                    disabled={!messageContent || disabled}
                     onClick={() => void handleSend()}
                 >
                     <SendIcon className="size-4" />

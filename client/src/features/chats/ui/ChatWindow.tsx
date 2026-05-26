@@ -1,15 +1,13 @@
-import { useMemo } from "react";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/shared/api/errors";
 import { Card } from "@/shared/ui/card";
 
-import {
-    useChatMessages,
-    useSendChatMessage,
-    useUnreadMessagesCount,
-} from "../api/queries";
+import { useSendChatMessage } from "../api/mutations";
+import { getChatDisplayName } from "../lib/getChatDisplayName";
+import { useChatMessagesView } from "../lib/useChatMessagesView";
 import type { ChatParticipant, ChatViewModel } from "../model/types";
+
 import ChatHeader from "./ChatHeader";
 import EmptyChatState from "./EmptyChatState";
 import MessageInput from "./MessageInput";
@@ -30,17 +28,10 @@ export default function ChatWindow({
     isResolvingChat,
     onBack,
 }: ChatWindowProps) {
-    const chatId = chat?.chat.id ?? null;
-    const messagesQuery = useChatMessages(chatId);
-    const unreadCountQuery = useUnreadMessagesCount(chatId);
+    const { chatId, messages, messagesQuery, unreadCount } =
+        useChatMessagesView(chat);
+
     const sendMessageMutation = useSendChatMessage(chatId, authUserId);
-    const messages = useMemo(
-        () =>
-            [...(messagesQuery.data?.pages ?? [])]
-                .sort((a, b) => a.number - b.number)
-                .flatMap((page) => page.content),
-        [messagesQuery.data]
-    );
 
     async function handleSend(content: string) {
         try {
@@ -66,6 +57,8 @@ export default function ChatWindow({
         );
     }
 
+    const participantName = getChatDisplayName(participant);
+
     return (
         <Card className="h-full min-h-0 min-w-0 w-full max-w-full gap-0 p-0">
             <ChatHeader participant={participant} onBack={onBack} />
@@ -79,16 +72,14 @@ export default function ChatWindow({
                 <div className="flex min-h-0 flex-1 flex-col">
                     <EmptyChatState
                         title="No messages yet"
-                        description={`Start the conversation with ${
-                            participant.firstName ?? `User #${participant.id}`
-                        }.`}
+                        description={`Start the conversation with ${participantName}.`}
                     />
                 </div>
             ) : (
                 <MessageList
                     messages={messages}
                     authUserId={authUserId}
-                    unreadCount={unreadCountQuery.data}
+                    unreadCount={unreadCount}
                     isLoading={messagesQuery.isLoading}
                     isFetchingOlder={messagesQuery.isFetchingNextPage}
                     hasOlderMessages={!!messagesQuery.hasNextPage}

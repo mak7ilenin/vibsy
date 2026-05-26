@@ -1,28 +1,26 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 
-import { groupChatsByDate } from "../lib/groupChatsByDate";
-import type { ChatParticipant, ChatViewModel } from "../model/types";
-import { ChatListSkeleton } from "./ChatSkeleton";
-import ChatListItem from "./ChatListItem";
+import type { ChatViewModel } from "../model/types";
+
 import EmptyChatState from "./EmptyChatState";
+import ChatListGroup from "./ChatListGroup";
+import { ChatListSkeleton } from "./ChatSkeleton";
 
 type ChatListProps = {
     chats: ChatViewModel[];
-    authUserId: number;
     selectedChatId: number | null;
+    authUserId: number;
     isLoading: boolean;
-    onSelectChat: (chat: ChatViewModel, participant: ChatParticipant) => void;
+    onSelectChat: (chat: ChatViewModel) => void;
 };
 
 export default function ChatList({
     chats,
-    authUserId,
     selectedChatId,
+    authUserId,
     isLoading,
     onSelectChat,
 }: ChatListProps) {
-    const groups = groupChatsByDate(chats);
-
     return (
         <Card className="h-full min-h-0 min-w-0 w-full max-w-full gap-0 p-0 shadow-none">
             <CardHeader className="mb-0 border-b border-border/70 px-4 py-3">
@@ -38,26 +36,12 @@ export default function ChatList({
                         description="When a conversation starts, it will appear here."
                     />
                 ) : (
-                    <div className="space-y-5">
-                        {groups.map((group) => (
-                            <section key={group.label}>
-                                <h2 className="mb-1! px-3 text-xs font-medium uppercase text-muted-foreground">
-                                    {group.label}
-                                </h2>
-                                <div className="space-y-1">
-                                    {group.chats.map((chat) => (
-                                        <ChatListItem
-                                            key={chat.chat.id}
-                                            chat={chat}
-                                            authUserId={authUserId}
-                                            isSelected={chat.chat.id === selectedChatId}
-                                            onSelect={onSelectChat}
-                                        />
-                                    ))}
-                                </div>
-                            </section>
-                        ))}
-                    </div>
+                    <ChatListGroup
+                        chats={chats}
+                        selectedChatId={selectedChatId}
+                        authUserId={authUserId}
+                        onSelectChat={onSelectChat}
+                    />
                 )}
             </CardContent>
         </Card>

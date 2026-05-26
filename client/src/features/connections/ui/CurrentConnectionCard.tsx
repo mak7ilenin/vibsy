@@ -1,49 +1,22 @@
-import {
-    MapPinIcon,
-    MessageCircleIcon,
-    MoreHorizontalIcon,
-    UnlinkIcon,
-} from "lucide-react";
+import { useState } from "react";
+import { MapPinIcon } from "lucide-react";
 
 import { getAge } from "@/entities/profile/lib";
-import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
-import type {
-    Connection,
-    CurrentConnectionAction,
-} from "@/features/connections/model/types";
+import { formatConnectedDate } from "../lib/formatConnectedDate";
+import type { Connection, CurrentConnectionAction } from "@/features/connections/model/types";
+
 import { cn } from "@/shared/lib/utils";
-import { Button } from "@/shared/ui/button";
 import { Card } from "@/shared/ui/card";
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/shared/ui/dialog";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from "@/shared/ui/dropdown-menu";
-import { useState } from "react";
+
+import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
+import ConnectionActionDialog from "./ConnectionActionDialog";
+import ConnectionCardActions from "./ConnectionCardActions";
 
 type CurrentConnectionCardProps = {
     connection: Connection;
     onAction: (action: CurrentConnectionAction, connection: Connection) => void;
     onViewProfile: (userId: Connection["user"]["id"]) => void;
 };
-
-function formatConnectedDate(date: Date) {
-    return new Intl.DateTimeFormat("en", {
-        month: "short",
-        day: "numeric",
-        year: "numeric",
-    }).format(date);
-}
 
 export default function CurrentConnectionCard({
     connection,
@@ -94,67 +67,19 @@ export default function CurrentConnectionCard({
                     </div>
                 </button>
 
-                <div className="ml-auto flex items-center gap-2">
-                    <Button
-                        variant="primary"
-                        size="sm"
-                        onClick={() => onAction("message", connection)}
-                    >
-                        <MessageCircleIcon className="size-4" />
-                        Message
-                    </Button>
-
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon-sm" aria-label="Connection actions">
-                                <MoreHorizontalIcon className="size-4" />
-                            </Button>
-                        </DropdownMenuTrigger>
-
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                                className="text-destructive focus:text-destructive"
-                                onSelect={() => setIsDisconnectDialogOpen(true)}
-                            >
-                                <UnlinkIcon className="size-4" />
-                                Disconnect
-                            </DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
-                </div>
+                <ConnectionCardActions
+                    connection={connection}
+                    onAction={onAction}
+                    setIsDisconnectDialogOpen={setIsDisconnectDialogOpen}
+                />
             </Card>
 
-            <Dialog
-                open={isDisconnectDialogOpen}
+            <ConnectionActionDialog
+                isOpen={isDisconnectDialogOpen}
                 onOpenChange={setIsDisconnectDialogOpen}
-            >
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Disconnect from {user.firstName}?</DialogTitle>
-                        <DialogDescription>
-                            You will no longer be connected with this person. You can send a
-                            new request later.
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <DialogFooter className="pb-1.5">
-                        <DialogClose asChild>
-                            <Button variant="secondary">Cancel</Button>
-                        </DialogClose>
-
-                        <Button
-                            variant="ghost"
-                            className="text-destructive hover:text-destructive"
-                            onClick={() => {
-                                onAction("disconnect", connection);
-                                setIsDisconnectDialogOpen(false);
-                            }}
-                        >
-                            Disconnect
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
+                onAction={onAction}
+                connection={connection}
+            />
         </>
     );
 }

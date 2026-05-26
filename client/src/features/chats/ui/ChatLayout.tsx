@@ -1,11 +1,12 @@
-import { useEffect, useMemo } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 
 import { cn } from "@/shared/lib/utils";
 
-import { useChatUserSummary, useChats } from "../api/queries";
-import { getOtherChatUserId } from "../lib/mappers";
-import type { ChatParticipant, ChatViewModel } from "../model/types";
+import { useChats } from "../api/queries";
+import { useResolvedChatParticipant } from "../lib/useResolvedChatParticipant";
+import { useSelectedChat } from "../lib/useSelectedChat";
+import type { ChatViewModel } from "../model/types";
+
 import ChatList from "./ChatList";
 import ChatWindow from "./ChatWindow";
 
@@ -15,65 +16,17 @@ type ChatLayoutProps = {
 
 export default function ChatLayout({ authUserId }: ChatLayoutProps) {
     const navigate = useNavigate();
-    const params = useParams<{ chatId?: string }>();
     const chatsQuery = useChats(authUserId);
 
-    const selectedChatId = useMemo(() => {
-        if (!params.chatId) return null;
-
-        const parsedChatId = Number(params.chatId);
-        return Number.isInteger(parsedChatId) ? parsedChatId : null;
-    }, [params.chatId]);
-
-    const selectedChat = useMemo(
-        () =>
-            chatsQuery.data?.find((chat) => chat.chat.id === selectedChatId) ??
-            null,
-        [chatsQuery.data, selectedChatId]
+    const { selectedChatId, selectedChat, isChatRouteOpen } = useSelectedChat(
+        chatsQuery.data,
+        chatsQuery.isSuccess
     );
 
-    const selectedOtherUserId = selectedChat
-        ? getOtherChatUserId(selectedChat.chat, authUserId)
-        : null;
-
-    const selectedUserQuery = useChatUserSummary(
-        selectedChat?.participant ? null : selectedOtherUserId
+    const selectedParticipant = useResolvedChatParticipant(
+        selectedChat,
+        authUserId
     );
-
-    const selectedParticipant: ChatParticipant | null = selectedChat
-        ? selectedChat.participant ?? {
-            id: selectedOtherUserId ?? 0,
-            firstName:
-                selectedUserQuery.data?.firstName ??
-                `User #${selectedOtherUserId}`,
-            location: selectedUserQuery.data?.location ?? "",
-            gender: selectedUserQuery.data?.gender ?? "other",
-            pictureUrl: selectedUserQuery.data?.pictureUrl ?? "",
-            online: false,
-        }
-        : null;
-
-    const isChatRouteOpen = selectedChatId !== null;
-
-    useEffect(() => {
-        if (!params.chatId) return;
-
-        const parsedChatId = Number(params.chatId);
-        if (!Number.isInteger(parsedChatId)) {
-            navigate("/chats", { replace: true });
-            return;
-        }
-
-        if (!chatsQuery.isSuccess) return;
-
-        const chatExists = chatsQuery.data.some(
-            (chat) => chat.chat.id === parsedChatId
-        );
-
-        if (!chatExists) {
-            navigate("/chats", { replace: true });
-        }
-    }, [chatsQuery.data, chatsQuery.isSuccess, navigate, params.chatId]);
 
     function handleSelectChat(chat: ChatViewModel) {
         navigate(`/chats/${chat.chat.id}`);
@@ -93,17 +46,27 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
                     "xl:grid-cols-[22rem_minmax(0,1fr)]"
                 )}
             >
-                <div className={cn("min-h-0 min-w-0", isChatRouteOpen && "hidden xl:block")}>
+                <div
+                    className={cn(
+                        "min-h-0 min-w-0",
+                        isChatRouteOpen && "hidden xl:block"
+                    )}
+                >
                     <ChatList
                         chats={chatsQuery.data ?? []}
-                        authUserId={authUserId}
                         selectedChatId={selectedChatId}
+                        authUserId={authUserId}
                         isLoading={chatsQuery.isLoading}
                         onSelectChat={handleSelectChat}
                     />
                 </div>
 
-                <div className={cn("min-h-0 min-w-0", !isChatRouteOpen && "hidden xl:block")}>
+                <div
+                    className={cn(
+                        "min-h-0 min-w-0",
+                        !isChatRouteOpen && "hidden xl:block"
+                    )}
+                >
                     <ChatWindow
                         chat={selectedChat}
                         participant={selectedParticipant}
