@@ -259,6 +259,47 @@ class ProfileIntegrationTests {
     }
 
     @Test
+    void usersEndpointsVisibleWhenRecommended() throws Exception {
+        String emailA = "rec-a-" + UUID.randomUUID() + "@example.com";
+        String emailB = "rec-b-" + UUID.randomUUID() + "@example.com";
+        registerReturningId(emailA);
+        long idB = registerReturningId(emailB);
+        String tokenA = loginToken(emailA);
+
+        completeProfile(tokenA, "Anna", "Oslo explorer", "Oslo", 59.91, 10.75, 50, "1995-06-20", "female");
+        completeBio(tokenA, "both", 25, 40);
+
+        String tokenB = loginToken(emailB);
+        completeProfile(tokenB, "Bea", "Coffee and books", "Oslo", 59.92, 10.76, 50, "1996-03-15", "female");
+        completeBio(tokenB, "both", 25, 40);
+
+        mockMvc.perform(get("/recommendations").header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[?(@.userId == " + idB + ")]").exists());
+
+        mockMvc.perform(get("/users/" + idB)
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idB))
+                .andExpect(jsonPath("$.name").value("Bea"))
+                .andExpect(jsonPath("$.email").doesNotExist());
+
+        mockMvc.perform(get("/users/" + idB + "/profile")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idB))
+                .andExpect(jsonPath("$.location").value("Oslo"))
+                .andExpect(jsonPath("$.aboutMe").value("Coffee and books"))
+                .andExpect(jsonPath("$.gender").value("female"));
+
+        mockMvc.perform(get("/users/" + idB + "/bio")
+                        .header("Authorization", "Bearer " + tokenA))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(idB))
+                .andExpect(jsonPath("$.lookingFor").value("both"));
+    }
+
+    @Test
     void usersEndpointsNotVisibleWhenConnectionRejected() throws Exception {
         String emailA = "rej-a-" + UUID.randomUUID() + "@example.com";
         String emailB = "rej-b-" + UUID.randomUUID() + "@example.com";
@@ -288,6 +329,55 @@ class ProfileIntegrationTests {
         mockMvc.perform(get("/users/" + idA)
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isNotFound());
+    }
+
+    private void completeProfile(
+            String token,
+            String firstName,
+            String aboutMe,
+            String location,
+            double latitude,
+            double longitude,
+            int maxRadiusKm,
+            String birthDate,
+            String gender)
+            throws Exception {
+        mockMvc.perform(patch("/me/profile")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "firstName", firstName,
+                                "aboutMe", aboutMe,
+                                "location", location,
+                                "latitude", latitude,
+                                "longitude", longitude,
+                                "maxRadiusKm", maxRadiusKm,
+                                "birthDate", birthDate,
+                                "gender", gender))))
+                .andExpect(status().isOk());
+    }
+
+    private void completeBio(String token, String lookingFor, int ageMin, int ageMax) throws Exception {
+        mockMvc.perform(patch("/me/bio")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(Map.of(
+                                "lookingFor", lookingFor,
+                                "lookingForAgeMin", ageMin,
+                                "lookingForAgeMax", ageMax,
+                                "relationshipType", "friendship",
+                                "smoking", "no",
+                                "drinking", "occasionally",
+                                "activityLevel", "moderate",
+                                "sleepSchedule", "flexible",
+                                "vibe", "nerd"))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/me/profile")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isOk());
     }
 
     private long registerReturningId(String email) throws Exception {

@@ -37,11 +37,26 @@ public class RecommendationService {
 
     @Transactional(readOnly = true)
     public List<RecommendationResponse> getRecommendations(Long userId, boolean detailed) {
-        // Get the current user's profile (must be completed)
         Profile currentProfile = profileRepository.findByUserId(userId)
                 .filter(Profile::isProfileCompleted)
                 .orElseThrow(() -> new UserNotFoundException("Complete your profile before viewing recommendations"));
-    
+        return buildRecommendations(currentProfile, detailed);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean isRecommendedTo(Long viewerUserId, Long targetUserId) {
+        if (viewerUserId.equals(targetUserId))
+            return false;
+        return profileRepository.findByUserId(viewerUserId)
+                .filter(Profile::isProfileCompleted)
+                .map(profile -> buildRecommendations(profile, false).stream()
+                        .anyMatch(r -> r.userId().equals(targetUserId)))
+                .orElse(false);
+    }
+
+    private List<RecommendationResponse> buildRecommendations(Profile currentProfile, boolean detailed) {
+        Long userId = currentProfile.getUser().getId();
+
         // Get ids of users already connected or with pending requests
         Set<Long> excludedUserIds = connectionRepository.findAllByUserId(userId)
                 .stream()
