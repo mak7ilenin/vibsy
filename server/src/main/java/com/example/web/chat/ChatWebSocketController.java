@@ -1,0 +1,50 @@
+package com.example.web.chat;
+
+import org.springframework.messaging.handler.annotation.MessageMapping;
+import org.springframework.messaging.handler.annotation.Payload;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+
+@Controller
+public class ChatWebSocketController {
+    
+    private final SimpMessagingTemplate messagingTemplate;
+    private final MessageService messageService;
+
+    public ChatWebSocketController(SimpMessagingTemplate messagingTemplate, MessageService messageService) {
+        this.messagingTemplate = messagingTemplate;
+        this.messageService = messageService;
+    }
+
+    // Handle a new message sent via websocket
+    @MessageMapping("/chat/{chatId}/send")
+    public void sendMessage(
+            @Payload SendMessageRequest request,
+            Authentication authentication,
+            @org.springframework.messaging.handler.annotation.DestinationVariable Long chatId) {
+        
+        Long senderId = Long.parseLong(authentication.getName());
+
+        //Save message to database
+        MessageResponse saved = messageService.sendMessage(chatId, senderId, request.content());
+
+        // Broadcast to everyone in chat
+        messagingTemplate.convertAndSend("/topic/chat/" + chatId, saved);
+
+    }
+
+    // Handle typing indicator
+    @MessageMapping("/chat/{chatId}/typing")
+    public void typing(
+            @Payload TypingNotification notification,
+            Authentication authentication,
+            @org.springframework.messaging.handler.annotation.DestinationVariable Long chatId) {
+
+        Long senderId = Long.parseLong(authentication.getName());
+
+        // Broadcast typing status 
+        messagingTemplate.convertAndSend("/topic/chat/" + chatId + "/typing",
+            new TypingNotification(chatId, senderId, notification.typing()));
+    }
+}
