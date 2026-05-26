@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { isMockMode } from "@/shared/config/env";
 
 import { getDismissedMockUserIds } from "@/features/dismissals/api/mock";
-import { getRecommendationsUserIds } from "./index";
+import { getRecommendationsUsers } from "./index";
 import { mockRecommendations } from "./mock";
 import { mapRecommendationDtoToRecommendationPreviewData } from "../lib/mappers";
 
@@ -20,7 +20,7 @@ export const useRecommendations = () => {
                 );
             }
 
-            const recommendationRefs = await getRecommendationsUserIds();
+            const recommendationRefs = await getRecommendationsUsers();
 
             return Promise.all(
                 recommendationRefs.map(mapRecommendationDtoToRecommendationPreviewData)

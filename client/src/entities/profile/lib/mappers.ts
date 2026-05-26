@@ -30,6 +30,7 @@ export function mapProfileDtoToProfile(dto: MeProfileDto): Profile {
         aboutMe: dto.aboutMe,
         avatar: dto.pictureUrl,
         conversationHook: dto.conversationHook,
+        interests: dto.interests,
 
         online: dto.online,
         profileCompleted: dto.profileCompleted,

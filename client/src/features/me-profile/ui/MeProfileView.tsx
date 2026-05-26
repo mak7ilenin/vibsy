@@ -85,8 +85,8 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
             <ProfilePreviewDialog
                 isOpen={isPreviewOpen}
                 onOpenChange={setIsPreviewOpen}
+                isLoading={!profile}
                 profile={profile}
-                context={{ distanceKm: 0 }}
                 mode="public-preview"
             />
         </div>

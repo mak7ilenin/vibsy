@@ -23,7 +23,7 @@ export function mapProfileToProfilePreviewData(profile: Profile): ProfilePreview
         relationshipType: profile.relationshipType,
         conversationHook: profile.conversationHook,
 
-        interests: profile.interests ?? [],
+        interests: profile.interests,
         prompts: profile.prompts,
 
         online: profile.online,

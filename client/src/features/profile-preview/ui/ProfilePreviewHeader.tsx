@@ -8,7 +8,7 @@ import { cortisolLabels, vibeLabels } from "../lib/profileLabels";
 import { getAge } from "@/entities/profile/lib";
 
 type ProfilePreviewHeaderProps = {
-    isRecommendation: boolean;
+    mode: "recommendation" | "public-preview" | "connection";
     profile: ProfilePreviewData;
     context?: ProfilePreviewContext;
 };
@@ -25,10 +25,13 @@ function getCortisolBadgeClass(value: ProfilePreviewData["cortisol"]) {
 }
 
 export default function ProfilePreviewHeader({
-    isRecommendation,
+    mode,
     profile,
     context
 }: ProfilePreviewHeaderProps) {
+    const isRecommendation = mode === 'recommendation';
+    const isProfile = mode === 'public-preview';
+
     const age = getAge(profile.birthDate);
 
     return (
@@ -40,9 +43,9 @@ export default function ProfilePreviewHeader({
                     </DialogTitle>
 
                     <DialogDescription className="mt-1.5 text-sm leading-5 lg:max-w-72">
-                        {isRecommendation
-                            ? "A quick profile preview before you decide to say hi."
-                            : "This is how your public profile appears to others."}
+                        {isProfile
+                            ? "This is how your public profile appears to others."
+                            : "A quick profile preview before you decide to say hi."}
                     </DialogDescription>
                 </div>
 

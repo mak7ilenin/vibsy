@@ -1,20 +1,18 @@
-import type { Profile } from "@/entities/profile/model/types";
 import type { ProfilePreviewData } from "../model/types";
-
+import { formatDistanceKm } from "@/features/recommendations/lib/formatDistanceKm";
 import ProfilePicture from "@/entities/profile/ui/ProfilePicture";
 
 type ProfilePreviewHeroProps = {
-    profile: ProfilePreviewData | Profile;
+    profile: ProfilePreviewData;
+    distanceKm?: number | null;
 };
 
 export default function ProfilePreviewHero({
     profile,
+    distanceKm
 }: ProfilePreviewHeroProps) {
-    const location =
-        typeof profile.location === "string"
-            ? profile.location
-            : profile.location.name;
-    const isOnline = "online" in profile ? profile.online : null;
+    const isOnline = profile.online;
+    const distanceLabel = formatDistanceKm(distanceKm);
 
     return (
         <div className="p-3 md:pr-0">
@@ -27,27 +25,36 @@ export default function ProfilePreviewHero({
                     fill
                 />
 
-                {isOnline !== null && (
-                    <div className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm shadow-sm backdrop-blur-sm">
-                        <span className="inline-flex items-center gap-2">
-                            <span
-                                className={[
-                                    "size-2 rounded-full",
-                                    isOnline
-                                        ? "bg-emerald-500"
-                                        : "bg-muted-foreground",
-                                ].join(" ")}
-                            />
-                            {isOnline ? "Online" : "Offline"}
-                        </span>
-                    </div>
-                )}
+                <div className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm shadow-sm backdrop-blur-sm">
+                    <span className="inline-flex items-center gap-2">
+                        <span
+                            className={[
+                                "size-2 rounded-full",
+                                isOnline
+                                    ? "bg-emerald-500"
+                                    : "bg-muted-foreground",
+                            ].join(" ")}
+                        />
+                        {isOnline ? "Online" : "Offline"}
+                    </span>
+                </div>
 
                 <div className="absolute bottom-4 left-4 right-4 rounded-2xl bg-background/90 px-4 py-2.5 shadow-sm backdrop-blur-sm">
                     <p className="text-xs text-muted-foreground">Location</p>
 
                     <p className="text-sm font-medium">
-                        {location}
+                        {profile.location.name}
+
+                        {distanceLabel && (
+                            <>
+                                <span className="shrink-0 px-2 text-muted-foreground">
+                                    •
+                                </span>
+                                <span className="shrink-0 text-muted-foreground">
+                                    {distanceLabel}
+                                </span>
+                            </>
+                        )}
                     </p>
                 </div>
             </div>

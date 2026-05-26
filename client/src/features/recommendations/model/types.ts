@@ -2,6 +2,8 @@ import type { Profile } from "@/entities/profile/model/types";
 
 export type RecommendationDto = {
     userId: number;
+    distanceKm: number;
+    matchPercentage: number;
 };
 
 export type RecommendationListItem =

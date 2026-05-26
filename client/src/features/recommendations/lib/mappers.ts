@@ -28,10 +28,8 @@ export const mapRecommendationDtoToRecommendationPreviewData = async (
         activityLevel: bio.activityLevel,
         cortisol: bio.cortisol,
 
-        // APPEND THESE FIELDS ON SERVER IF POSSIBLE
-        // mocked for now
-        distanceKm: 20,
-        matchPercentage: 90,
-        reasons: ['Because there is no proper reason from server']
+        distanceKm: dto.distanceKm,
+        matchPercentage: dto.matchPercentage,
+        reasons: ['Because there is no proper reason from server'] // mocked
     }
 };

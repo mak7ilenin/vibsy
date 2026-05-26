@@ -65,19 +65,6 @@ export default function RecommendationsView() {
 
     return (
         <>
-            {selectedProfile && (
-                <ProfilePreview
-                    isOpen={isOpenDialog}
-                    onOpenChange={setIsOpenDialog}
-                    profileId={selectedProfile.id}
-                    context={{
-                        matchPercentage: selectedProfile.matchPercentage,
-                        reasons: selectedProfile.reasons
-                    }}
-                    mode="recommendation"
-                />
-            )}
-
             <DesktopRecommendations
                 recommendations={visibleRecommendations}
                 isLoading={recommendationsQuery.isPending}
@@ -96,6 +83,26 @@ export default function RecommendationsView() {
                 onDismissRecommendation={dismissRecommendation}
                 isSendingConnectionRequest={isSendingConnectionRequest}
                 isDismissingRecommendation={isDismissingRecommendation}
+            />
+
+            <ProfilePreview
+                isOpen={isOpenDialog}
+                onOpenChange={(open) => {
+                    setIsOpenDialog(open);
+
+                    if (!open) {
+                        setSelectedProfileId(null);
+                    }
+                }}
+                profileId={selectedProfileId}
+                context={
+                    selectedProfile && {
+                        distanceKm: selectedProfile.distanceKm,
+                        matchPercentage: selectedProfile.matchPercentage,
+                        reasons: selectedProfile.reasons,
+                    }
+                }
+                mode="recommendation"
             />
         </>
     );

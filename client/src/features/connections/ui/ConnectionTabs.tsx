@@ -45,17 +45,6 @@ export default function ConnectionTabs({
 
     return (
         <>
-            {selectedProfileId && (
-                <ProfilePreview
-                    isOpen={selectedProfileId !== null}
-                    onOpenChange={(open) => {
-                        if (!open) setSelectedProfileId(null);
-                    }}
-                    profileId={selectedProfileId}
-                    mode="public-preview"
-                />
-            )}
-
             <Tabs defaultValue="requests" className="gap-6">
                 <TabsList className="w-full sm:w-fit">
                     <TabsTrigger value="requests">Requests</TabsTrigger>
@@ -90,6 +79,17 @@ export default function ConnectionTabs({
                     />
                 </TabsContent>
             </Tabs>
+
+            <ProfilePreview
+                isOpen={selectedProfileId !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSelectedProfileId(null);
+                    }
+                }}
+                profileId={selectedProfileId}
+                mode="connection"
+            />
         </>
     );
 }

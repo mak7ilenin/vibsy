@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import { Separator } from "@/shared/ui/separator"
 import type { RecommendationPreviewData } from "../model/types";
+import { formatDistanceKm } from "../lib/formatDistanceKm";
 
 type RecommendationPreviewLocationProps = {
     recommendation: RecommendationPreviewData;
@@ -13,6 +14,8 @@ export default function RecommendationPreviewLocation({
     iconSize = 20,
     gap = 4.5
 }: RecommendationPreviewLocationProps) {
+    const distanceLabel = formatDistanceKm(recommendation.distanceKm);
+
     return (
         <div
             className='flex text-secondary-foreground'
@@ -28,7 +31,7 @@ export default function RecommendationPreviewLocation({
                 orientation="vertical"
             />
 
-            <span>{recommendation.distanceKm} km away</span>
+            <span>{distanceLabel} km away</span>
         </div>
     );
 }

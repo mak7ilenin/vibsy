@@ -5,8 +5,6 @@ type ProfilePreviewWhyMatchProps = {
 export default function ProfilePreviewWhyMatch({
     reasons,
 }: ProfilePreviewWhyMatchProps) {
-    if (!reasons) return null;
-
     const reasonText =
         reasons && reasons.length > 0
             ? reasons.slice(0, 3).join(" ")
