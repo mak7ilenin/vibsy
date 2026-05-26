@@ -73,3 +73,35 @@ java -jar build/libs/app.jar
 - Until you add custom security for the match-me flows, Spring Security may log a **generated development password**; replace that with your JWT/login setup per `REQUIREMENTS_AND_PLAN.md`.
 
 ---
+
+## Seed and drop test data
+
+The project includes scripts to populate the database with fictitious users for testing and review purposes.
+
+### Prerequisites
+
+From the project root, install the required package once:
+
+```bash
+npm install pg
+```
+
+### Seed 100 users
+
+Make sure the backend is running first, then:
+
+```bash
+node scripts/seed.js
+```
+
+This creates 100 fake users with completed profiles and bios, spread across cities with varied matching preferences and interests.
+
+### Drop all data
+
+```bash
+node scripts/drop.js
+```
+
+This wipes all users, profiles, connections, chats and messages, and resets auto-increment IDs. Run `node scripts/seed.js` again to reload.
+
+---
