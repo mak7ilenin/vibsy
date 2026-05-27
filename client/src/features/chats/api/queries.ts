@@ -1,12 +1,16 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
+import { getPublicUserSummary } from "@/entities/user/api";
 import { isMockMode } from "@/shared/config/env";
 
-import { mapChatDtoToChatViewModel } from "../lib/mappers";
+import {
+    getOtherChatUserId,
+    mapChatDtoToChatViewModel,
+    mapPublicUserSummaryToChatParticipant,
+} from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatViewModel } from "../model/types";
 
-import { getPublicUserSummary } from "@/entities/user/api";
 import {
     getChatMessages,
     getChats,
@@ -21,6 +25,7 @@ import {
 
 const latestMessagesPageParam = -1;
 const messagesPageSize = 20;
+const mockMessagesPageSize = 3;
 
 export function useChats(authUserId: number | undefined) {
     return useQuery<ChatViewModel[]>({
@@ -33,17 +38,31 @@ export function useChats(authUserId: number | undefined) {
             if (isMockMode) return getMockChatViewModels(authUserId);
 
             const chats = await getChats();
-            return chats.map(mapChatDtoToChatViewModel);
+
+            return Promise.all(
+                chats.map(async (chat) => {
+                    const otherUserId = getOtherChatUserId(chat, authUserId);
+                    const user = await getPublicUserSummary(otherUserId);
+
+                    return mapChatDtoToChatViewModel(
+                        chat,
+                        mapPublicUserSummaryToChatParticipant(user)
+                    );
+                })
+            );
         },
+        enabled: !!authUserId,
     });
 }
 
 export function useChatMessages(chatId: number | null) {
     async function getMessagesPage(page: number) {
-        if (!chatId) throw new Error("A chat must be selected to load messages.");
+        if (!chatId) {
+            throw new Error("A chat must be selected to load messages.");
+        }
 
         if (isMockMode) {
-            return getMockMessagesPage(chatId, page, 3);
+            return getMockMessagesPage(chatId, page, mockMessagesPageSize);
         }
 
         return getChatMessages(chatId, { page, size: messagesPageSize });
@@ -88,7 +107,10 @@ export function useUnreadMessagesCount(chatId: number | null) {
             ? chatQueryKeys.unreadCount(chatId)
             : ["chats", "unread-count", "idle"],
         queryFn: async () => {
-            if (!chatId) throw new Error("A chat must be selected to load unread count.");
+            if (!chatId) {
+                throw new Error("A chat must be selected to load unread count.");
+            }
+
             if (isMockMode) return getMockUnreadCount(chatId);
 
             return getUnreadMessagesCount(chatId);

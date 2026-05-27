@@ -17,6 +17,7 @@ import type { RecommendationListItem } from '@/features/recommendations/model/ty
 
 import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
 import RecommendationListSkeleton from "./RecommendationListSkeleton";
+import { formatDistanceKm } from "../../lib/formatDistanceKm";
 
 type RecommendationListProps = {
     selectedRecommendationId: number | null;
@@ -64,6 +65,8 @@ type ListItemProps = {
 }
 
 function ListItem({ user, isSelected, onSelect }: ListItemProps) {
+    const distanceLabel = formatDistanceKm(user.distanceKm);
+
     return (
         <Item
             size='lg'
@@ -112,7 +115,7 @@ function ListItem({ user, isSelected, onSelect }: ListItemProps) {
                     <ItemDescription className="flex items-center">
                         {user.location.name}
                         <DotIcon />
-                        {user.distanceKm} km away
+                        {distanceLabel}
                     </ItemDescription>
                 </ItemContent>
 

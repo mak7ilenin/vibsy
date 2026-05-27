@@ -6,14 +6,12 @@ import ChatListItem from "./ChatListItem";
 type ChatListGroupProps = {
     chats: ChatViewModel[];
     selectedChatId: number | null;
-    authUserId: number;
     onSelectChat: (chat: ChatViewModel) => void;
 };
 
 export default function ChatListGroup({
     chats,
     selectedChatId,
-    authUserId,
     onSelectChat,
 }: ChatListGroupProps) {
     const groups = groupChatsByDate(chats);
@@ -31,7 +29,6 @@ export default function ChatListGroup({
                             <ChatListItem
                                 key={chat.chat.id}
                                 chat={chat}
-                                authUserId={authUserId}
                                 isSelected={chat.chat.id === selectedChatId}
                                 onSelect={onSelectChat}
                             />

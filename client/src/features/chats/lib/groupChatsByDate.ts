@@ -10,9 +10,7 @@ export function groupChatsByDate(chats: ChatViewModel[]): ChatDateGroup[] {
     const groups = new Map<string, ChatViewModel[]>();
 
     for (const chat of chats) {
-        const label = getChatDateSection(
-            chat.lastMessage?.createdAt ?? chat.chat.updatedAt
-        );
+        const label = getChatDateSection(chat.chat.updatedAt);
         groups.set(label, [...(groups.get(label) ?? []), chat]);
     }
 

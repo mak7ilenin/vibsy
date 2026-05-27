@@ -3,5 +3,7 @@ export function getSelectedChatId(chatId?: string) {
 
     const parsedChatId = Number(chatId);
 
-    return Number.isInteger(parsedChatId) ? parsedChatId : null;
+    return Number.isSafeInteger(parsedChatId) && parsedChatId > 0
+        ? parsedChatId
+        : null;
 }

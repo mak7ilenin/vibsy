@@ -9,7 +9,6 @@ import { ChatListSkeleton } from "./ChatSkeleton";
 type ChatListProps = {
     chats: ChatViewModel[];
     selectedChatId: number | null;
-    authUserId: number;
     isLoading: boolean;
     onSelectChat: (chat: ChatViewModel) => void;
 };
@@ -17,7 +16,6 @@ type ChatListProps = {
 export default function ChatList({
     chats,
     selectedChatId,
-    authUserId,
     isLoading,
     onSelectChat,
 }: ChatListProps) {
@@ -39,7 +37,6 @@ export default function ChatList({
                     <ChatListGroup
                         chats={chats}
                         selectedChatId={selectedChatId}
-                        authUserId={authUserId}
                         onSelectChat={onSelectChat}
                     />
                 )}

@@ -11,27 +11,23 @@ import type { ChatViewModel } from "../model/types";
 
 type ChatListItemProps = {
     chat: ChatViewModel;
-    authUserId: number;
     isSelected: boolean;
     onSelect: (chat: ChatViewModel) => void;
 };
 
 export default function ChatListItem({
-    chat,
-    authUserId,
+    chat: chatProp,
     isSelected,
     onSelect,
 }: ChatListItemProps) {
-    const participant = useResolvedChatParticipant(chat, authUserId);
+    const { chat } = chatProp;
+    const participant = useResolvedChatParticipant(chatProp);
 
     if (!participant) return null;
 
     const name = getChatDisplayName(participant);
-    const lastMessagePreview = chat.lastMessage?.content ?? "No messages yet";
-
-    const timeLabel = formatChatDate(
-        chat.lastMessage?.createdAt ?? chat.chat.updatedAt
-    );
+    const timeLabel = formatChatDate(chat.updatedAt);
+    const lastMessagePreview = chat.lastMessage ?? "No messages yet";
 
     return (
         <button
@@ -41,7 +37,7 @@ export default function ChatListItem({
                 "border border-transparent hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isSelected && "border-border/70 bg-muted shadow-sm"
             )}
-            onClick={() => onSelect(chat)}
+            onClick={() => onSelect(chatProp)}
         >
             <ProfileAvatar
                 src={participant.pictureUrl}

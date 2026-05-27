@@ -2,21 +2,28 @@ import { useNavigate } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
+import { getErrorMessage } from "@/shared/api/errors";
 import { isMockMode } from "@/shared/config/env";
 
 import type { ChatDto, SendChatMessagePayload } from "../model/types";
 import { chatQueryKeys } from "../model/queryKeys";
 
-import { getOrCreateChat, sendChatMessage } from "./index";
-import { sendMockChatMessage } from "./mock";
-import { getErrorMessage } from "@/shared/api/errors";
+import {
+    getOrCreateChat,
+    markChatMessagesAsRead,
+    sendChatMessage,
+} from "./index";
+import { markMockChatMessagesAsRead, sendMockChatMessage } from "./mock";
 
 export function useSendChatMessage(chatId: number | null, authUserId: number) {
     const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: async (payload: SendChatMessagePayload) => {
-            if (!chatId) throw new Error("A chat must be selected before sending.");
+            if (!chatId) {
+                throw new Error("A chat must be selected before sending.");
+            }
+
             if (isMockMode) {
                 return sendMockChatMessage(chatId, authUserId, payload.content);
             }
@@ -41,6 +48,38 @@ export function useSendChatMessage(chatId: number | null, authUserId: number) {
     });
 }
 
+export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: async (chatId: number) => {
+            if (!authUserId) {
+                throw new Error("User must be authenticated.");
+            }
+
+            if (isMockMode) {
+                markMockChatMessagesAsRead(chatId, authUserId);
+                return;
+            }
+
+            return markChatMessagesAsRead(chatId);
+        },
+        onSuccess: async (_data, chatId) => {
+            await Promise.all([
+                queryClient.invalidateQueries({
+                    queryKey: chatQueryKeys.messages(chatId),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: chatQueryKeys.unreadCount(chatId),
+                }),
+                queryClient.invalidateQueries({
+                    queryKey: chatQueryKeys.list(),
+                }),
+            ]);
+        },
+    });
+}
+
 export function useOpenOrCreateChat() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -49,13 +88,13 @@ export function useOpenOrCreateChat() {
         mutationFn: getOrCreateChat,
         onSuccess: async (chat: ChatDto) => {
             await queryClient.invalidateQueries({
-                queryKey: chatQueryKeys.list()
+                queryKey: chatQueryKeys.list(),
             });
-            
-            navigate('/chats/' + chat.id);
+
+            navigate(`/chats/${chat.id}`);
         },
         onError: (error) => {
-            toast.error('Failed to open the chat. ' + getErrorMessage(error));
-        }
+            toast.error(`Failed to open the chat. ${getErrorMessage(error)}`);
+        },
     });
 }

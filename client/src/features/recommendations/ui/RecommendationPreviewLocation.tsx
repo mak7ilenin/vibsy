@@ -31,7 +31,7 @@ export default function RecommendationPreviewLocation({
                 orientation="vertical"
             />
 
-            <span>{distanceLabel} km away</span>
+            <span>{distanceLabel}</span>
         </div>
     );
 }

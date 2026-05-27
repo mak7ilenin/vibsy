@@ -6,6 +6,8 @@ export type ChatDto = {
     user2Id: number;
     createdAt: string;
     updatedAt: string;
+    lastMessage: string;
+    unreadCount: number;
 };
 
 export type ChatMessageDto = {
@@ -50,13 +52,7 @@ export type ChatParticipant = Omit<PublicUserSummary, 'aboutMe'>;
 
 export type ChatViewModel = {
     chat: ChatDto;
-    // UI-only enrichment. The real /chats DTO does not return these fields.
-    // TODO: Backend fields that would remove client-side enrichment:
-    // participant summary, lastMessage, unreadCount, firstUnreadMessageId,
-    // and cursor pagination or latest-page-first pagination for chat history.
-    participant?: ChatParticipant;
-    lastMessage?: ChatMessageDto | null;
-    unreadCount?: number;
+    participant: ChatParticipant;
 };
 
 export type SendChatMessagePayload = {

@@ -4,7 +4,10 @@ import { useNavigate, useParams } from "react-router";
 import type { ChatViewModel } from "../model/types";
 import { getSelectedChatId } from "./getSelectedChatId";
 
-export function useSelectedChat(chats: ChatViewModel[] | undefined, isChatsReady: boolean) {
+export function useSelectedChat(
+    chats: ChatViewModel[] | undefined,
+    isChatsReady: boolean
+) {
     const navigate = useNavigate();
     const params = useParams<{ chatId?: string }>();
 

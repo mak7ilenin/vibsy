@@ -1,9 +1,33 @@
-import type { ChatDto, ChatViewModel } from "../model/types";
+import type { PublicUserSummary } from "@/entities/user/model/types";
 
-export function mapChatDtoToChatViewModel(chat: ChatDto): ChatViewModel {
-    return { chat };
+import type { ChatDto, ChatParticipant, ChatViewModel } from "../model/types";
+
+export function mapChatDtoToChatViewModel(
+    chat: ChatDto,
+    participant: ChatParticipant
+): ChatViewModel {
+    return {
+        chat,
+        participant,
+    };
+}
+
+export function mapPublicUserSummaryToChatParticipant(
+    user: PublicUserSummary
+): ChatParticipant {
+    return {
+        id: user.id,
+        firstName: user.firstName,
+        pictureUrl: user.pictureUrl,
+        location: user.location,
+        gender: user.gender,
+        online: user.online,
+    };
 }
 
 export function getOtherChatUserId(chat: ChatDto, authUserId: number) {
-    return chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
+    if (chat.user1Id === authUserId) return chat.user2Id;
+    if (chat.user2Id === authUserId) return chat.user1Id;
+
+    throw new Error(`Chat ${chat.id} does not belong to user ${authUserId}.`);
 }

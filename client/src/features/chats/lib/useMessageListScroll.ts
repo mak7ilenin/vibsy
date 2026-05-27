@@ -4,17 +4,28 @@ type UseMessageListScrollParams = {
     isLoading: boolean;
     isFetchingOlder: boolean;
     messagesCount: number;
+    scrollKey?: string | number | null;
 };
 
 export function useMessageListScroll({
     isLoading,
     isFetchingOlder,
     messagesCount,
+    scrollKey,
 }: UseMessageListScrollParams) {
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const firstUnreadRef = useRef<HTMLDivElement | null>(null);
     const previousScrollHeightRef = useRef<number | null>(null);
     const hasScrolledInitiallyRef = useRef(false);
+    const previousScrollKeyRef = useRef<typeof scrollKey>(scrollKey);
+
+    useEffect(() => {
+        if (previousScrollKeyRef.current === scrollKey) return;
+
+        previousScrollKeyRef.current = scrollKey;
+        previousScrollHeightRef.current = null;
+        hasScrolledInitiallyRef.current = false;
+    }, [scrollKey]);
 
     useEffect(() => {
         const viewport = viewportRef.current;
@@ -28,7 +39,7 @@ export function useMessageListScroll({
         }
 
         hasScrolledInitiallyRef.current = true;
-    }, [isLoading, messagesCount]);
+    }, [isLoading, messagesCount, scrollKey]);
 
     useEffect(() => {
         const viewport = viewportRef.current;

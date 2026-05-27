@@ -40,7 +40,10 @@ export default function ProfileAvatar({
                 {src && status !== "error" ? (
                     <Skeleton className="h-full w-full rounded-full" />
                 ) : (
-                    <AvatarPlaceholder className="rounded-full" variant={gender} />
+                    <AvatarPlaceholder
+                        className="rounded-full"
+                        variant={gender}
+                    />
                 )}
             </AvatarFallback>
 

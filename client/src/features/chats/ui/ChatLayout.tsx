@@ -23,10 +23,7 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
         chatsQuery.isSuccess
     );
 
-    const selectedParticipant = useResolvedChatParticipant(
-        selectedChat,
-        authUserId
-    );
+    const selectedParticipant = useResolvedChatParticipant(selectedChat);
 
     function handleSelectChat(chat: ChatViewModel) {
         navigate(`/chats/${chat.chat.id}`);
@@ -55,7 +52,6 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
                     <ChatList
                         chats={chatsQuery.data ?? []}
                         selectedChatId={selectedChatId}
-                        authUserId={authUserId}
                         isLoading={chatsQuery.isLoading}
                         onSelectChat={handleSelectChat}
                     />

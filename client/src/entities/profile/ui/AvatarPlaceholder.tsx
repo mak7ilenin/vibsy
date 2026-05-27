@@ -16,9 +16,11 @@ const placeholderByGender = {
 } as const;
 
 export default function AvatarPlaceholder({ variant, className }: AvatarGender) {
+    const genderVariant = variant ?? 'other';
+
     return (
         <img
-            src={placeholderByGender[variant]}
+            src={placeholderByGender[genderVariant]}
             alt={`${variant} profile placeholder`}
             className={`size-full object-cover ${className}`}
         />

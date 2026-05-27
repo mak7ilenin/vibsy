@@ -1,3 +1,4 @@
+import { mapPublicUserSummaryToChatParticipant } from "../lib/mappers";
 import type {
     ChatDto,
     ChatMessageDto,
@@ -18,10 +19,7 @@ const iso = (date: Date) => date.toISOString();
 
 export const mockCurrentUserId = 1;
 
-export const mockChatUsers: Record<
-    number,
-    PublicUserSummary & { online?: boolean }
-> = {
+export const mockChatUsers: Record<number, PublicUserSummary> = {
     2: {
         id: 2,
         firstName: "Mira",
@@ -63,7 +61,7 @@ export const mockChatUsers: Record<
     },
 };
 
-export const mockChats: ChatDto[] = [
+const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
     {
         id: 101,
         user1Id: mockCurrentUserId,
@@ -191,29 +189,55 @@ export const mockUnreadCountsByChatId: Record<number, number> = {
     104: 0,
 };
 
+function getFallbackChatParticipant(userId: number) {
+    return {
+        id: userId,
+        firstName: `User #${userId}`,
+        pictureUrl: "",
+        location: "",
+        gender: "other" as const,
+        online: false,
+    };
+}
+
+function syncMockChatPreview(chatId: number) {
+    const chat = mockChats.find((item) => item.id === chatId);
+
+    if (!chat) return;
+
+    const lastMessage = mockMessagesByChatId[chatId]?.at(-1);
+
+    chat.lastMessage = lastMessage?.content ?? "";
+    chat.unreadCount = mockUnreadCountsByChatId[chatId] ?? 0;
+
+    if (lastMessage) {
+        chat.updatedAt = lastMessage.createdAt;
+    }
+}
+
+export const mockChats: ChatDto[] = mockChatRows.map((chat) => {
+    const lastMessage = mockMessagesByChatId[chat.id]?.at(-1);
+
+    return {
+        ...chat,
+        lastMessage: lastMessage?.content ?? "",
+        unreadCount: mockUnreadCountsByChatId[chat.id] ?? 0,
+        updatedAt: lastMessage?.createdAt ?? chat.updatedAt,
+    };
+});
+
 export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
     return mockChats.map((chat) => {
         const otherUserId =
             chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
 
         const user = mockChatUsers[otherUserId];
-        const messages = mockMessagesByChatId[chat.id] ?? [];
-        const lastMessage = messages.at(-1) ?? null;
 
         return {
             chat,
             participant: user
-                ? {
-                    id: user.id,
-                    firstName: user.firstName,
-                    location: user.location,
-                    gender: user.gender,
-                    pictureUrl: user.pictureUrl,
-                    online: user.online,
-                }
-                : undefined,
-            lastMessage,
-            unreadCount: mockUnreadCountsByChatId[chat.id] ?? 0,
+                ? mapPublicUserSummaryToChatParticipant(user)
+                : getFallbackChatParticipant(otherUserId),
         };
     });
 }
@@ -282,6 +306,23 @@ export function sendMockChatMessage(
     };
 
     mockMessagesByChatId[chatId] = [...messages, message];
+    syncMockChatPreview(chatId);
 
     return message;
+}
+
+export function markMockChatMessagesAsRead(chatId: number, authUserId: number) {
+    const messages = mockMessagesByChatId[chatId] ?? [];
+
+    mockMessagesByChatId[chatId] = messages.map((message) =>
+        message.senderId !== authUserId
+            ? {
+                  ...message,
+                  isRead: true,
+              }
+            : message
+    );
+
+    mockUnreadCountsByChatId[chatId] = 0;
+    syncMockChatPreview(chatId);
 }
