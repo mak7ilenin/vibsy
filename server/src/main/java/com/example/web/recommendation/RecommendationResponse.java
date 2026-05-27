@@ -1,21 +1,21 @@
 package com.example.web.recommendation;
 
+import com.example.web.user.UserSummaryResponse;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 @Schema(description = "A single recommendation")
 public record RecommendationResponse(
         Long userId,
-        // Null when not in detailed mode
         Double distanceKm,
-        Integer matchPercentage
-) {
-    // Simple - just the id
+        Integer matchPercentage,
+        @Schema(nullable = true) UserSummaryResponse profile) {
+
     public static RecommendationResponse simple(Long userId) {
-        return new RecommendationResponse(userId, null, null);
+        return new RecommendationResponse(userId, null, null, null);
     }
 
-    // Detailed - includes distance and match percentage
-    public static RecommendationResponse detailed(Long userId, double distanceKm, int matchPercentage) {
-        return new RecommendationResponse(userId, distanceKm, matchPercentage);
+    public static RecommendationResponse detailed(
+            Long userId, double distanceKm, int matchPercentage, UserSummaryResponse profile) {
+        return new RecommendationResponse(userId, distanceKm, matchPercentage, profile);
     }
 }

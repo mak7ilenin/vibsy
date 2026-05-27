@@ -1,7 +1,6 @@
 package com.example.web.profile;
 
 import com.example.web.profile.dto.BioResponse;
-import com.example.web.profile.dto.MeProfileResponse;
 import com.example.web.profile.dto.PatchMeBioRequest;
 import com.example.web.profile.dto.PatchMeProfileRequest;
 import com.example.web.profile.dto.PublicProfileResponse;
@@ -26,7 +25,7 @@ public class ProfileService {
             UserRepository userRepository,
             ProfileRepository profileRepository,
             ProfileVisibilityService profileVisibilityService,
-            InterestRepository interestRepository, 
+            InterestRepository interestRepository,
             ProfileInterestRepository profileInterestRepository) {
         this.userRepository = userRepository;
         this.profileRepository = profileRepository;
@@ -43,8 +42,15 @@ public class ProfileService {
         return profileRepository
                 .findByUserId(targetUserId)
                 .map(p -> new UserSummaryResponse(
-                        targetUserId, p.getFirstName(), p.getPictureUrl(), p.isProfileCompleted()))
-                .orElseGet(() -> new UserSummaryResponse(targetUserId, null, null, false));
+                        targetUserId,
+                        p.getFirstName(),
+                        p.getPictureUrl(),
+                        p.getLocation(),
+                        p.getAboutMe(),
+                        p.getGender(),
+                        p.isOnline(),
+                        p.isProfileCompleted()))
+                .orElseGet(() -> new UserSummaryResponse(targetUserId, null, null, null, null, null, false, false));
     }
 
     @Transactional(readOnly = true)
@@ -54,9 +60,8 @@ public class ProfileService {
             throw new UserNotFoundException("User not found");
         return profileRepository
                 .findByUserId(targetUserId)
-                .map(p -> new PublicProfileResponse(
-                        targetUserId, p.getLocation(), p.getAboutMe(), p.getGender(), p.isProfileCompleted()))
-                .orElseGet(() -> new PublicProfileResponse(targetUserId, null, null, null, false));
+                .map(p -> toProfile(targetUserId, p))
+                .orElseGet(() -> PublicProfileResponse.empty(targetUserId));
     }
 
     @Transactional(readOnly = true)
@@ -71,7 +76,7 @@ public class ProfileService {
     }
 
     @Transactional
-    public MeProfileResponse patchMeProfile(Long userId, PatchMeProfileRequest body) {
+    public PublicProfileResponse patchMeProfile(Long userId, PatchMeProfileRequest body) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         Profile profile = profileRepository.findByUserId(userId).orElseGet(() -> profileRepository.save(new Profile(user)));
         if (body.firstName() != null)
@@ -93,7 +98,8 @@ public class ProfileService {
         if (body.gender() != null)
             profile.setGender(body.gender());
         recalculateCompletion(profile);
-        return toMeProfile(profileRepository.save(profile));
+        Profile saved = profileRepository.save(profile);
+        return toProfile(userId, saved);
     }
 
     @Transactional
@@ -122,20 +128,19 @@ public class ProfileService {
             profile.setCortisol(trimToNull(body.cortisol()));
         if (body.conversationHook() != null)
             profile.setConversationHook(trimToNull(body.conversationHook()));
-        
+
         if (body.interests() != null) {
             profileInterestRepository.deleteAllByProfileId(profile.getId());
-            body.interests().forEach(name -> 
+            body.interests().forEach(name ->
                 interestRepository.findByName(name).ifPresent(interest ->
                 profileInterestRepository.save(new ProfileInterest(profile, interest))));
-}
+        }
 
         recalculateCompletion(profile);
         Profile saved = profileRepository.save(profile);
         return toBio(saved, getInterestNames(saved.getId()));
     }
 
-    // Get interest Ids for a profile
     private List<String> getInterestNames(Long profileId) {
         return profileInterestRepository.findAllByProfileId(profileId)
                 .stream()
@@ -182,8 +187,9 @@ public class ProfileService {
         return s != null && !s.isBlank();
     }
 
-    private MeProfileResponse toMeProfile(Profile p) {
-        return new MeProfileResponse(
+    private PublicProfileResponse toProfile(Long userId, Profile p) {
+        return new PublicProfileResponse(
+                userId,
                 p.getFirstName(),
                 p.getAboutMe(),
                 p.getPictureUrl(),
@@ -193,6 +199,7 @@ public class ProfileService {
                 p.getMaxRadiusKm(),
                 p.getBirthDate(),
                 p.getGender(),
+                p.isOnline(),
                 p.isProfileCompleted());
     }
 

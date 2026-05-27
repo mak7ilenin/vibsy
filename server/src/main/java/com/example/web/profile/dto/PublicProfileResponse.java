@@ -2,12 +2,24 @@ package com.example.web.profile.dto;
 
 import com.example.web.profile.Gender;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.LocalDate;
 
-@Schema(description = "User id plus location label, about text, and gender visible to other users (no coordinates)")
+@Schema(description = "Full profile data")
 public record PublicProfileResponse(
         @Schema(description = "User id") Long id,
-        @Schema(nullable = true) String location,
-        @Schema(nullable = true) String aboutMe,
-        @Schema(nullable = true) Gender gender,
-        @Schema(description = "True when required profile and bio fields are filled") boolean profileCompleted) {
+        String firstName,
+        String aboutMe,
+        String pictureUrl,
+        String location,
+        Double latitude,
+        Double longitude,
+        Integer maxRadiusKm,
+        LocalDate birthDate,
+        Gender gender,
+        boolean online,
+        boolean profileCompleted) {
+
+    public static PublicProfileResponse empty(Long userId) {
+        return new PublicProfileResponse(userId, null, null, null, null, null, null, null, null, null, false, false);
+    }
 }
