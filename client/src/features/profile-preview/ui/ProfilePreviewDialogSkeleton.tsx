@@ -1,3 +1,4 @@
+import { DialogHeader, DialogTitle, DialogDescription } from "@/shared/ui/dialog";
 import { Skeleton } from "@/shared/ui/skeleton";
 
 function DetailSkeletonRow() {
@@ -35,11 +36,11 @@ export default function ProfilePreviewDialogSkeleton() {
                 </div>
             </div>
 
-            <div className="min-w-0 px-5 py-5 md:overflow-y-auto md:px-6 md:py-6">
+            <DialogHeader className="min-w-0 px-5 py-5 md:overflow-y-auto md:px-6 md:py-6">
                 <div className="flex items-start justify-between gap-4 pr-8">
                     <div className="min-w-0">
-                        <Skeleton className="h-9 w-44 md:h-10" />
-                        <Skeleton className="mt-3 h-4 w-64 max-w-full" />
+                        <DialogTitle className="h-9 w-44 md:h-10" />
+                        <DialogDescription className="mt-3 h-4 w-64 max-w-full" />
                         <Skeleton className="mt-1.5 h-4 w-48 max-w-full" />
                     </div>
 
@@ -85,7 +86,7 @@ export default function ProfilePreviewDialogSkeleton() {
                     <Skeleton className="mt-2 h-4 w-full" />
                     <Skeleton className="mt-1.5 h-4 w-[70%]" />
                 </section>
-            </div>
+            </DialogHeader>
         </div>
     );
 }
