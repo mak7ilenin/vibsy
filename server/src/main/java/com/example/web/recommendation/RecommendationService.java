@@ -6,6 +6,7 @@ import com.example.web.profile.Profile;
 import com.example.web.profile.ProfileInterestRepository;
 import com.example.web.profile.ProfileRepository;
 import com.example.web.user.UserNotFoundException;
+import com.example.web.user.UserSummaryResponse;
 import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
@@ -95,7 +96,16 @@ public class RecommendationService {
                             currentProfile.getLatitude(), currentProfile.getLongitude(),
                             p.getLatitude(), p.getLongitude());
                     int matchPct = (int) Math.round((score(currentProfile, p) / (double) MAX_SCORE) * 100);
-                    return RecommendationResponse.detailed(p.getUser().getId(), distance, matchPct);
+                    UserSummaryResponse profile = new UserSummaryResponse(
+                            p.getUser().getId(),
+                            p.getFirstName(),
+                            p.getPictureUrl(),
+                            p.getLocation(),
+                            p.getAboutMe(),
+                            p.getGender(),
+                            p.isOnline(),
+                            p.isProfileCompleted());
+                    return RecommendationResponse.detailed(p.getUser().getId(), distance, matchPct, profile);
                 })
                 .toList();
     }

@@ -103,7 +103,7 @@ class AuthIntegrationTests {
         mockMvc.perform(get("/me").cookie(regCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.firstName").value(nullValue()))
                 .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
 
@@ -125,14 +125,14 @@ class AuthIntegrationTests {
         mockMvc.perform(get("/me").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.firstName").value(nullValue()))
                 .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
 
         mockMvc.perform(get("/api/profile").cookie(authCookie))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.firstName").value(nullValue()))
                 .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
 
@@ -140,7 +140,7 @@ class AuthIntegrationTests {
                         .header("Authorization", "Bearer " + authCookie.getValue()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").isNumber())
-                .andExpect(jsonPath("$.name").value(nullValue()))
+                .andExpect(jsonPath("$.firstName").value(nullValue()))
                 .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
     }

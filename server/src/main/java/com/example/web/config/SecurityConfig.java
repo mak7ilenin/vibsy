@@ -1,6 +1,7 @@
 package com.example.web.config;
 
 import com.example.web.auth.JwtAuthenticationFilter;
+import com.example.web.media.MediaProperties;
 import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
 import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
@@ -17,7 +18,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
-@EnableConfigurationProperties({JwtProperties.class, JwtCookieProperties.class})
+@EnableConfigurationProperties({JwtProperties.class, JwtCookieProperties.class, MediaProperties.class})
 @SecurityScheme(name = "bearerAuth", type = SecuritySchemeType.HTTP, scheme = "bearer", bearerFormat = "JWT")
 public class SecurityConfig {
 
@@ -41,6 +42,7 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/auth/**",
                                 "/ws/**",
+                                "/media/images/**",
                                 "/v3/api-docs",
                                 "/v3/api-docs/**",
                                 "/swagger-ui",
