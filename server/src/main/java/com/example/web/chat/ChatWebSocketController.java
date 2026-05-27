@@ -25,7 +25,7 @@ public class ChatWebSocketController {
     public void sendMessage(
             @Payload SendMessageRequest request,
             Authentication authentication,
-            @org.springframework.messaging.handler.annotation.DestinationVariable Long chatId) {
+            @DestinationVariable Long chatId) {
         
         Long senderId = Long.parseLong(authentication.getName());
 
@@ -50,6 +50,12 @@ public class ChatWebSocketController {
             @DestinationVariable Long chatId) {
 
         Long senderId = Long.parseLong(authentication.getName());
+
+        // Validate that the sender is part of chat
+        ChatResponse chat = chatService.getChatById(chatId, senderId);
+        boolean isParticipant = chat.user1Id().equals(senderId) || chat.user2Id().equals(senderId);
+        if (!isParticipant)
+            throw new IllegalStateException("Not authorized to send typing events to this chat");
 
         // Broadcast typing status 
         messagingTemplate.convertAndSend("/topic/chat/" + chatId + "/typing",
