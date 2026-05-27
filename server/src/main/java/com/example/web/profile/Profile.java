@@ -98,6 +98,9 @@ public class Profile {
     @Column(name = "conversation_hook", columnDefinition = "TEXT")
     private String conversationHook;
 
+    @Column(name = "online", nullable = false)
+    private boolean online;
+
     @Column(name = "profile_completed", nullable = false)
     private boolean profileCompleted;
 

@@ -126,7 +126,7 @@ class ProfileIntegrationTests {
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(userId))
-                .andExpect(jsonPath("$.name").value("Rosa"))
+                .andExpect(jsonPath("$.firstName").value("Rosa"))
                 .andExpect(jsonPath("$.pictureUrl").value(nullValue()))
                 .andExpect(jsonPath("$.profileCompleted").value(true));
 
@@ -154,7 +154,7 @@ class ProfileIntegrationTests {
         mockMvc.perform(get("/me")
                         .header("Authorization", "Bearer " + token))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Kim"))
+                .andExpect(jsonPath("$.firstName").value("Kim"))
                 .andExpect(jsonPath("$.pictureUrl").value("https://cdn.example.com/kim.webp"))
                 .andExpect(jsonPath("$.profileCompleted").value(false));
     }
@@ -236,7 +236,7 @@ class ProfileIntegrationTests {
                         .header("Authorization", "Bearer " + tokenB))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(idA))
-                .andExpect(jsonPath("$.name").value("Alex"))
+                .andExpect(jsonPath("$.firstName").value("Alex"))
                 .andExpect(jsonPath("$.email").doesNotExist())
                 .andExpect(jsonPath("$.profileCompleted").value(true));
 
@@ -281,7 +281,7 @@ class ProfileIntegrationTests {
                         .header("Authorization", "Bearer " + tokenA))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(idB))
-                .andExpect(jsonPath("$.name").value("Bea"))
+                .andExpect(jsonPath("$.firstName").value("Bea"))
                 .andExpect(jsonPath("$.email").doesNotExist());
 
         mockMvc.perform(get("/users/" + idB + "/profile")

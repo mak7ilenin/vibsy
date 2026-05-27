@@ -3,7 +3,6 @@ package com.example.web.user;
 import com.example.web.auth.ErrorResponse;
 import com.example.web.profile.ProfileService;
 import com.example.web.profile.dto.BioResponse;
-import com.example.web.profile.dto.MeProfileResponse;
 import com.example.web.profile.dto.PatchMeBioRequest;
 import com.example.web.profile.dto.PatchMeProfileRequest;
 import com.example.web.profile.dto.PublicProfileResponse;
@@ -53,12 +52,12 @@ public class MeController {
     }
 
     @Operation(
-            summary = "My public profile (same shape as GET /users/{id}/profile)",
+            summary = "My profile (same shape as GET /users/{id}/profile)",
             security = @SecurityRequirement(name = "bearerAuth"),
             responses = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Location, about text, and gender (no coordinates)",
+                            description = "Full profile fields",
                             content = @Content(schema = @Schema(implementation = PublicProfileResponse.class))),
                     @ApiResponse(
                             responseCode = "401",
@@ -98,7 +97,7 @@ public class MeController {
                     @ApiResponse(
                             responseCode = "200",
                             description = "Updated profile",
-                            content = @Content(schema = @Schema(implementation = MeProfileResponse.class))),
+                            content = @Content(schema = @Schema(implementation = PublicProfileResponse.class))),
                     @ApiResponse(
                             responseCode = "400",
                             description = "Validation failed",
@@ -109,7 +108,7 @@ public class MeController {
                             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             })
     @PatchMapping("/me/profile")
-    public MeProfileResponse patchMeProfile(
+    public PublicProfileResponse patchMeProfile(
             Authentication authentication, @Valid @RequestBody PatchMeProfileRequest body) {
         Long userId = Long.parseLong(authentication.getName());
         return profileService.patchMeProfile(userId, body);
