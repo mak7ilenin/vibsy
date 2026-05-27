@@ -76,6 +76,15 @@ public class ProfileService {
     }
 
     @Transactional
+    public PublicProfileResponse patchPictureUrl(Long userId, String pictureUrl) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
+        Profile profile = profileRepository.findByUserId(userId).orElseGet(() -> profileRepository.save(new Profile(user)));
+        profile.setPictureUrl(pictureUrl);
+        recalculateCompletion(profile);
+        return toProfile(userId, profileRepository.save(profile));
+    }
+
+    @Transactional
     public PublicProfileResponse patchMeProfile(Long userId, PatchMeProfileRequest body) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         Profile profile = profileRepository.findByUserId(userId).orElseGet(() -> profileRepository.save(new Profile(user)));
