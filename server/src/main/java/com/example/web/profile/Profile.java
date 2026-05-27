@@ -59,6 +59,9 @@ public class Profile {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    @Column(name = "online", nullable = false)
+    private boolean online = false;
+
     @Column(name = "gender", length = 32)
     private Gender gender;
 

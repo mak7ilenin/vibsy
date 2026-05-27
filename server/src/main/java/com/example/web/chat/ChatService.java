@@ -54,6 +54,13 @@ public class ChatService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public ChatResponse getChatById(Long chatId, Long currentUserId) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new IllegalArgumentException("Chat not found"));
+        return toChatResponse(chat, currentUserId);
+    }
+
     // Build ChatResponse with lastMessage and unreadCount
     private ChatResponse toChatResponse(Chat chat, Long currentUserId) {
         // Get last message content
