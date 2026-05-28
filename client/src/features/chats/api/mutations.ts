@@ -15,6 +15,9 @@ import {
 } from "./index";
 import { markMockChatMessagesAsRead, sendMockChatMessage } from "./mock";
 
+// Legacy: Real chat sending now happens through WebSocket (useChatSocket.sendMessage).
+// This mutation is kept only for mock mode or backward compatibility.
+// In ChatWindow, messages are sent via sendMessage(chatId, content) from useChatSocket().
 export function useSendChatMessage(chatId: number | null, authUserId: number) {
     const queryClient = useQueryClient();
 

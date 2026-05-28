@@ -8,15 +8,26 @@ export type StompSocket = {
     connect: () => void;
     disconnect: () => Promise<void>;
     isConnected: () => boolean;
+    subscribeToConnection: (handler: () => void) => () => void;
 
     subscribe: <T>(props: StompSocketSubscribeOptions<T>) => (() => void) | undefined;
     publish: <T>(props: StompSocketPublishOptions<T>) => void;
 };
 
 export function createStompSocket(): StompSocket {
+    const connectionListeners = new Set<() => void>();
+
+    function notifyConnectionListeners() {
+        connectionListeners.forEach((listener) => listener());
+    }
+
     const client = new Client({
         webSocketFactory: () => new SockJS(WS_URL),
         reconnectDelay: SOCKET_RECONNECT_DELAY,
+        onConnect: notifyConnectionListeners,
+        onDisconnect: notifyConnectionListeners,
+        onWebSocketClose: notifyConnectionListeners,
+        onStompError: notifyConnectionListeners,
     });
 
     if (SOCKET_DEBUG_ENABLED) {
@@ -37,6 +48,14 @@ export function createStompSocket(): StompSocket {
 
     function isConnected() {
         return client.connected;
+    }
+
+    function subscribeToConnection(handler: () => void) {
+        connectionListeners.add(handler);
+
+        return () => {
+            connectionListeners.delete(handler);
+        };
     }
 
     function subscribe<T>({
@@ -71,6 +90,7 @@ export function createStompSocket(): StompSocket {
         connect,
         disconnect,
         isConnected,
+        subscribeToConnection,
         subscribe,
         publish,
     };

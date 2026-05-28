@@ -3,6 +3,7 @@ import { useNavigate } from "react-router";
 import { cn } from "@/shared/lib/utils";
 
 import { useChats } from "../api/queries";
+import { useSubscribeToChatList } from "../api/useSubscribeToChatList";
 import { useSelectedChat } from "../lib/useSelectedChat";
 import type { ChatViewModel } from "../model/types";
 
@@ -16,6 +17,7 @@ type ChatLayoutProps = {
 export default function ChatLayout({ authUserId }: ChatLayoutProps) {
     const navigate = useNavigate();
     const chatsQuery = useChats(authUserId);
+    useSubscribeToChatList(authUserId);
 
     const { selectedChatId, selectedChat, isChatRouteOpen } = useSelectedChat(
         chatsQuery.data,

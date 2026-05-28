@@ -1,16 +1,25 @@
-import { useCallback } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 import { useSocket } from "@/app/providers/socket/useSocket";
 
 import { chatSocketDestinations } from "../model/socketDestinations";
-import type { ChatMessageDto, SendMessageRequest } from "../model/types";
+import type {
+    ChatDto,
+    ChatMessageDto,
+    SendMessageRequest,
+} from "../model/types";
 
 export function useChatSocket() {
     const socket = useSocket();
+    const isConnected = useSyncExternalStore(
+        socket.subscribeToConnection,
+        socket.isConnected,
+        () => false
+    );
 
     const sendMessage = useCallback((chatId: number, content: string) => {
         const body: SendMessageRequest = {
-            content
+            content,
         };
 
         socket.publish({
@@ -29,9 +38,20 @@ export function useChatSocket() {
         [socket]
     );
 
+    const subscribeToChatListUpdates = useCallback(
+        (userId: number, handler: (chat: ChatDto) => void) => {
+            return socket.subscribe<ChatDto>({
+                destination: chatSocketDestinations.userChats(userId),
+                handler,
+            });
+        },
+        [socket]
+    );
+
     return {
-        isConnected: socket.isConnected,
+        isConnected,
         sendMessage,
-        subscribeToChatMessages
+        subscribeToChatMessages,
+        subscribeToChatListUpdates,
     };
 }
