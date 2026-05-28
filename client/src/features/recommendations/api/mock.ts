@@ -19,6 +19,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "main_character",
         activityLevel: "moderate",
         cortisol: "medium",
+        conversationHook: "Ask me what song belongs in every road trip playlist.",
+        relationshipType: "dating",
+        interests: ["Design", "Music", "Cafes", "Walks"],
         reasons: [
             "You both enjoy relaxed city dates",
             "Your lifestyle preferences are compatible",
@@ -43,6 +46,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "locked_in",
         activityLevel: "high",
         cortisol: "low",
+        conversationHook: "Tell me your strongest opinion about pancakes.",
+        relationshipType: "long_term",
+        interests: ["Gym", "Road trips", "Coding", "Cooking"],
         reasons: [
             "You both prefer active lifestyles",
             "Your age preferences overlap well",
@@ -67,6 +73,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "yapper",
         activityLevel: "low",
         cortisol: "medium",
+        conversationHook: "Send me your most niche museum take.",
+        relationshipType: "friendship",
+        interests: ["Books", "Museums", "Memes", "Tea"],
         reasons: [
             "You both enjoy easygoing conversations",
             "Your social energy looks compatible",
@@ -91,6 +100,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "nonchalant",
         activityLevel: "high",
         cortisol: "low",
+        conversationHook: "Convince me where the best beach walk in Estonia is.",
+        relationshipType: "casual",
+        interests: ["Volleyball", "Beach", "Driving", "Food"],
         reasons: [
             "You both like spontaneous plans",
             "Your activity levels match well",
@@ -115,6 +127,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "romantic",
         activityLevel: "moderate",
         cortisol: "low",
+        conversationHook: "Show me a photo that feels like a Sunday morning.",
+        relationshipType: "long_term",
+        interests: ["Photography", "Baking", "Slow mornings", "Art"],
         reasons: [
             "You both value calm, intentional time together",
             "Your relationship goals are aligned",
@@ -139,6 +154,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "nerd",
         activityLevel: "moderate",
         cortisol: "high",
+        conversationHook: "Ask me about the most unnecessary game lore I know.",
+        relationshipType: "dating",
+        interests: ["Game dev", "Board games", "Philosophy", "Lore"],
         reasons: [
             "You both enjoy nerdy deep dives",
             "You live close enough for easy meetups",
@@ -163,6 +181,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "locked_in",
         activityLevel: "high",
         cortisol: "medium",
+        conversationHook: "Tell me your best spicy food recommendation.",
+        relationshipType: "long_term",
+        interests: ["Running", "Marketing", "Spicy food", "Productivity"],
         reasons: [
             "You both seem goal-oriented",
             "Your activity levels are very similar",
@@ -187,6 +208,9 @@ export const mockRecommendations: RecommendationPreviewData[] = [
         vibe: "yapper",
         activityLevel: "low",
         cortisol: "medium",
+        conversationHook: "Send me one documentary that changed how you think.",
+        relationshipType: "friendship",
+        interests: ["Coding", "Basketball", "Documentaries", "Ideas"],
         reasons: [
             "You both enjoy long conversations",
             "You have overlapping casual interests",

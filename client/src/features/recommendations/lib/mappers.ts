@@ -24,12 +24,15 @@ export const mapRecommendationDtoToRecommendationPreviewData = async (
         age: getAge(profile.birthDate),
 
         aboutMe: profile.aboutMe,
+        conversationHook: bio.conversationHook,
         vibe: bio.vibe,
+        relationshipType: bio.relationshipType,
         activityLevel: bio.activityLevel,
         cortisol: bio.cortisol,
+        interests: bio.interests,
 
         distanceKm: dto.distanceKm,
         matchPercentage: dto.matchPercentage,
-        reasons: ['Because there is no proper reason from server'] // mocked
+        reasons: [] // not implemented yet
     }
 };
