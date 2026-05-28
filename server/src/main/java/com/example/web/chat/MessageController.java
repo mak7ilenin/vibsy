@@ -19,100 +19,120 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Messages", description = "Send and retrieve messages within a chat")
 public class MessageController {
     
-    private final MessageService messageService;
+        private final MessageService messageService;
 
-    public MessageController(MessageService messageService) {
-        this.messageService = messageService;
-    }
+        public MessageController(MessageService messageService) {
+                this.messageService = messageService;
+        }
 
-    @Operation(
-            summary = "Get paginated messages",
-            description = "Returns messages for a chat ordered oldest first. Use page and size to paginate.",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Messages page",
-                            content = @Content(schema = @Schema(implementation = Page.class))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @GetMapping
-    public Page<MessageResponse> getMessages(
-            @Parameter(
-                            name = "chatId",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                @PathVariable
-                Long chatId,
-            @Parameter(name = "page", description = "Page number (0-based)", schema = @Schema(defaultValue = "0"))
-                @RequestParam(defaultValue = "0")
-                int page,
-            @Parameter(name = "size", description = "Page size", schema = @Schema(defaultValue = "20"))
-                @RequestParam(defaultValue = "20")
-                int size) {
-        return messageService.getMessages(chatId, page, size);
-    }
+        @Operation(
+                summary = "Get paginated messages",
+                description = "Returns messages for a chat ordered oldest first. Use page and size to paginate.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "200",
+                                description = "Messages page",
+                                content = @Content(schema = @Schema(implementation = Page.class))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @GetMapping
+        public Page<MessageResponse> getMessages(
+                @Parameter(
+                                name = "chatId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long chatId,
+                @Parameter(name = "page", description = "Page number (0-based)", schema = @Schema(defaultValue = "0"))
+                        @RequestParam(defaultValue = "0")
+                        int page,
+                @Parameter(name = "size", description = "Page size", schema = @Schema(defaultValue = "20"))
+                        @RequestParam(defaultValue = "20")
+                        int size) {
+                return messageService.getMessages(chatId, page, size);
+        }
 
-    @Operation(
-            summary = "Send a message",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "201",
-                            description = "Message sent",
-                            content = @Content(schema = @Schema(implementation = MessageResponse.class))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public MessageResponse sendMessage(
-            Authentication authentication,
-            @Parameter(
-                            name = "chatId",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable
-                    Long chatId,
-            @io.swagger.v3.oas.annotations.parameters.RequestBody(
-                            description = "Message content",
-                            required = true,
-                            content = @Content(schema = @Schema(implementation = SendMessageRequest.class)))
-                    @RequestBody
-                    SendMessageRequest request) { 
+        @Operation(
+                summary = "Send a message",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "201",
+                                description = "Message sent",
+                                content = @Content(schema = @Schema(implementation = MessageResponse.class))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @PostMapping
+        @ResponseStatus(HttpStatus.CREATED)
+        public MessageResponse sendMessage(
+                Authentication authentication,
+                @Parameter(
+                                name = "chatId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long chatId,
+                @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                                description = "Message content",
+                                required = true,
+                                content = @Content(schema = @Schema(implementation = SendMessageRequest.class)))
+                        @RequestBody
+                        SendMessageRequest request) { 
+                Long userId = Long.parseLong(authentication.getName());
+                return messageService.sendMessage(chatId, userId, request.content());
+        }
+
+        @Operation(
+                summary = "Count unread messages",
+                description = "Returns the number of unread messages in a chat not sent by the current user.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(responseCode = "200", description = "Unread count"),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @GetMapping("/unread")
+        public long countUnread(
+                Authentication authentication,
+                @Parameter(
+                                name = "chatId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long chatId) { 
+                Long userId = Long.parseLong(authentication.getName());
+                return messageService.countUnread(chatId, userId);
+        }
+
+        // PUT /chats/{chatId}/messages/read - mark all messages in chat as read
+        @Operation(
+                summary = "Mark chat as read",
+                description = "Marks all messages in the chat as read for the current user.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(responseCode = "204", description = "Marked as read"),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @PutMapping("/read")
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        public void markAsRead(Authentication authentication,
+                        @PathVariable Long chatId) {
         Long userId = Long.parseLong(authentication.getName());
-        return messageService.sendMessage(chatId, userId, request.content());
-    }
-
-    @Operation(
-            summary = "Count unread messages",
-            description = "Returns the number of unread messages in a chat not sent by the current user.",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(responseCode = "200", description = "Unread count"),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @GetMapping("/unread")
-    public long countUnread(
-            Authentication authentication,
-            @Parameter(
-                            name = "chatId",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable
-                    Long chatId) { 
-        Long userId = Long.parseLong(authentication.getName());
-        return messageService.countUnread(chatId, userId);
-    }
+        messageService.markChatAsRead(chatId, userId);
+        }
 }
