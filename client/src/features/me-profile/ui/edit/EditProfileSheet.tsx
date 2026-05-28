@@ -32,7 +32,14 @@ export default function EditProfileSheet({
 
     return (
         <Sheet open={open} onOpenChange={onOpenChange}>
-            <SheetContent className="flex h-full w-full max-w-full flex-col px-6 data-[side=right]:w-full data-[side=right]:max-w-full sm:max-w-md data-[side=right]:sm:max-w-md sm:data-[side=right]:max-w-md">
+            <SheetContent 
+            className="
+            flex flex-col
+            h-full w-full max-w-full px-6 
+            data-[side=right]:w-full data-[side=right]:max-w-full 
+            sm:max-w-md data-[side=right]:sm:max-w-md sm:data-[side=right]:max-w-md
+            "
+            >
                 <SheetHeader className="mt-10 shrink-0 p-0">
                     <SheetTitle className="font-bold">
                         {editProfileSectionTitles[section]}

@@ -12,6 +12,7 @@ export function mapProfileToEditFormValues(
         avatar: profile.avatar,
         location: profile.location,
         maxRadiusKm: profile.maxRadiusKm,
+        online: profile.online,
 
         lookingFor: profile.lookingFor,
         ageRange: profile.ageRange,

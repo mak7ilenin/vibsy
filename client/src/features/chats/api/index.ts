@@ -1,4 +1,3 @@
-import type { AuthUser } from "@/app/providers/auth";
 import { api } from "@/shared/api/client";
 
 import type {
@@ -47,14 +46,14 @@ export function getUnreadMessagesCount(chatId: number) {
     });
 }
 
-export function getOrCreateChat(otherUserId: number) {
-    return api<ChatDto>(`/chats/${otherUserId}`, {
-        method: "POST",
+export function markChatMessagesAsRead(chatId: number) {
+    return api<void>(`/chats/${chatId}/messages/read`, {
+        method: "PATCH",
     });
 }
 
-export function getChatUserSummary(userId: number) {
-    return api<AuthUser>(`/users/${userId}`, {
-        method: "GET",
+export function getOrCreateChat(otherUserId: number) {
+    return api<ChatDto>(`/chats/${otherUserId}`, {
+        method: "POST",
     });
 }

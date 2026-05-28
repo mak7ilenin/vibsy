@@ -3,6 +3,7 @@ import { ArrowLeftIcon } from "lucide-react";
 import ProfileAvatar from "@/entities/profile/ui/ProfileAvatar";
 import { Button } from "@/shared/ui/button";
 
+import { getChatDisplayName } from "../lib/getChatDisplayName";
 import type { ChatParticipant } from "../model/types";
 
 type ChatHeaderProps = {
@@ -11,7 +12,7 @@ type ChatHeaderProps = {
 };
 
 export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
-    const name = participant.name ?? `User #${participant.id}`;
+    const name = getChatDisplayName(participant);
     const isOnline = !!participant.online;
 
     return (
@@ -32,13 +33,14 @@ export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
             <ProfileAvatar
                 src={participant.pictureUrl}
                 firstName={name}
-                gender="other"
+                gender={participant.gender}
                 online={isOnline}
                 size="default"
             />
 
             <div className="min-w-0">
                 <h2 className="truncate text-sm font-semibold">{name}</h2>
+
                 <div className="text-xs text-muted-foreground">
                     {isOnline ? "Online" : "Offline"}
                 </div>

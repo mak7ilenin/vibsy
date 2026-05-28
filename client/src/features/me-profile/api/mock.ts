@@ -4,7 +4,7 @@ export const profile: Profile = {
     id: 1,
 
     firstName: "Maksim",
-    birthDate: new Date(2000, 0, 1),
+    birthDate: "2000-01-01",
     gender: "male",
     avatar: "https://images.unsplash.com/photo-1519345182560-3f2917c472ef",
     // avatar: "",
@@ -49,5 +49,6 @@ export const profile: Profile = {
     ],
     conversationHook: "Ask me about basketball, League of Legends, or the app I'm building.",
 
+    online: true,
     profileCompleted: true
 };

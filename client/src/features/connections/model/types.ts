@@ -2,28 +2,21 @@ import type { Profile } from "@/entities/profile/model/types";
 
 export type ConnectionStatus = "accepted" | "rejected" | "pending";
 export type ConnectionRequestDirection = "incoming" | "outgoing";
-export type ConnectionRequestAction = "accept" | "decline" | "cancel";
+export type ConnectionRequestAction = "accept" | "reject" | "cancel";
 export type CurrentConnectionAction = "message" | "disconnect";
-export type ConnectionResponseStatus = "accepted" | "rejected";
 
 export interface ConnectionResponse {
     id: number;
     requesterId: number;
     receiverId: number;
     status: ConnectionStatus;
-    createdAt?: Date | string;
+    createdAt?: string; // not yet implemented on server
 }
 
 export type ConnectionUser = Pick<
     Profile,
-    'id' | 'firstName' | 'location' | 'birthDate' | 'avatar' | 'gender'
-> & {
-    online: boolean;
-};
-
-export type ConnectionPreviewProfile = Profile & {
-    online: boolean;
-};
+    'id' | 'firstName' | 'location' | 'birthDate' | 'avatar' | 'gender' | 'online'
+>;
 
 export interface Connection {
     id: number;
@@ -32,9 +25,15 @@ export interface Connection {
     createdAt: Date;
 }
 
-export interface ConnectionRequest {
+export type ConnectionRequest = {
     id: number;
     user: ConnectionUser;
     direction: ConnectionRequestDirection;
-    createdAt?: Date;
-}
+    createdAt?: string;
+};
+
+export type ConnectionsData = {
+    incomingRequests: ConnectionRequest[];
+    outgoingRequests: ConnectionRequest[];
+    connections: Connection[];
+};

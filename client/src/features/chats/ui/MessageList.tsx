@@ -1,11 +1,13 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 
 import { Button } from "@/shared/ui/button";
 
-import { formatMessageDate } from "../lib/formatMessageTime";
+import { getMessageItems } from "../lib/getMessageItems";
+import { useMessageListScroll } from "../lib/useMessageListScroll";
 import type { ChatMessageDto } from "../model/types";
-import MessageBubble from "./MessageBubble";
+
 import { MessageListSkeleton } from "./ChatSkeleton";
+import MessageBubble from "./MessageBubble";
 import UnreadMessagesDivider from "./UnreadMessagesDivider";
 
 type MessageListProps = {
@@ -27,62 +29,44 @@ export default function MessageList({
     hasOlderMessages,
     onLoadOlder,
 }: MessageListProps) {
-    const viewportRef = useRef<HTMLDivElement | null>(null);
-    const previousScrollHeightRef = useRef<number | null>(null);
-    const hasScrolledInitiallyRef = useRef(false);
-    // The current message DTO exposes isRead, so the first unread item can be
-    // found only among loaded messages. A backend firstUnreadMessageId would
-    // allow precise initial positioning even when it lives on another page.
-    const firstUnreadMessageId = useMemo(
-        () =>
-            messages.find(
-                (message) => !message.isRead && message.senderId !== authUserId
-            )?.id,
-        [authUserId, messages]
+    const items = useMemo(
+        () => getMessageItems(messages, authUserId),
+        [messages, authUserId]
     );
-    const firstUnreadRef = useRef<HTMLDivElement | null>(null);
 
-    useEffect(() => {
-        const viewport = viewportRef.current;
-        if (!viewport || hasScrolledInitiallyRef.current || isLoading) return;
+    const { viewportRef, firstUnreadRef, captureScrollHeight } =
+        useMessageListScroll({
+            isLoading,
+            isFetchingOlder,
+            messagesCount: messages.length,
+        });
 
-        if (firstUnreadRef.current) {
-            firstUnreadRef.current.scrollIntoView({ block: "center" });
-        } else {
-            viewport.scrollTop = viewport.scrollHeight;
+    function handleLoadOlder() {
+        captureScrollHeight();
+        onLoadOlder();
+    }
+
+    function handleScroll(event: React.UIEvent<HTMLDivElement>) {
+        const viewport = event.currentTarget;
+
+        if (
+            viewport.scrollTop <= 24 &&
+            hasOlderMessages &&
+            !isFetchingOlder
+        ) {
+            handleLoadOlder();
         }
+    }
 
-        hasScrolledInitiallyRef.current = true;
-    }, [isLoading, messages.length]);
-
-    useEffect(() => {
-        const viewport = viewportRef.current;
-        const previousScrollHeight = previousScrollHeightRef.current;
-
-        if (!viewport || previousScrollHeight === null || isFetchingOlder) return;
-
-        viewport.scrollTop += viewport.scrollHeight - previousScrollHeight;
-        previousScrollHeightRef.current = null;
-    }, [isFetchingOlder, messages.length]);
-
-    if (isLoading) return <MessageListSkeleton />;
+    if (isLoading) {
+        return <MessageListSkeleton />;
+    }
 
     return (
         <div
             ref={viewportRef}
             className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
-            onScroll={(event) => {
-                const viewport = event.currentTarget;
-
-                if (
-                    viewport.scrollTop <= 24 &&
-                    hasOlderMessages &&
-                    !isFetchingOlder
-                ) {
-                    previousScrollHeightRef.current = viewport.scrollHeight;
-                    onLoadOlder();
-                }
-            }}
+            onScroll={handleScroll}
         >
             {hasOlderMessages && (
                 <div className="mb-4 flex justify-center">
@@ -91,11 +75,7 @@ export default function MessageList({
                         variant="secondary"
                         size="sm"
                         disabled={isFetchingOlder}
-                        onClick={() => {
-                            previousScrollHeightRef.current =
-                                viewportRef.current?.scrollHeight ?? null;
-                            onLoadOlder();
-                        }}
+                        onClick={handleLoadOlder}
                     >
                         {isFetchingOlder ? "Loading..." : "Load older messages"}
                     </Button>
@@ -103,39 +83,33 @@ export default function MessageList({
             )}
 
             <div className="space-y-3">
-                {messages.map((message, index) => {
-                    const previousMessage = messages[index - 1];
-                    const currentDate = formatMessageDate(message.createdAt);
-                    const previousDate = formatMessageDate(previousMessage?.createdAt);
-                    const showDateDivider = currentDate && currentDate !== previousDate;
-                    const showUnreadDivider =
-                        firstUnreadMessageId !== undefined &&
-                        message.id === firstUnreadMessageId;
+                {items.map((item) => (
+                    <div
+                        key={item.message.id}
+                        ref={
+                            item.showUnreadDivider
+                                ? firstUnreadRef
+                                : undefined
+                        }
+                    >
+                        {item.showDateDivider && (
+                            <div className="my-4 text-center text-xs text-muted-foreground">
+                                <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1">
+                                    {item.dateLabel}
+                                </span>
+                            </div>
+                        )}
 
-                    return (
-                        <div
-                            key={message.id}
-                            ref={showUnreadDivider ? firstUnreadRef : undefined}
-                        >
-                            {showDateDivider && (
-                                <div className="my-4 text-center text-xs text-muted-foreground">
-                                    <span className="rounded-full border border-border/70 bg-background/80 px-3 py-1">
-                                        {currentDate}
-                                    </span>
-                                </div>
-                            )}
+                        {item.showUnreadDivider && (
+                            <UnreadMessagesDivider count={unreadCount} />
+                        )}
 
-                            {showUnreadDivider && (
-                                <UnreadMessagesDivider count={unreadCount} />
-                            )}
-
-                            <MessageBubble
-                                message={message}
-                                isOwn={message.senderId === authUserId}
-                            />
-                        </div>
-                    );
-                })}
+                        <MessageBubble
+                            message={item.message}
+                            isOwn={item.message.senderId === authUserId}
+                        />
+                    </div>
+                ))}
             </div>
         </div>
     );

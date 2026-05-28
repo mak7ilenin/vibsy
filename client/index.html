@@ -13,6 +13,11 @@
 
 <body>
   <div id="root"></div>
+  
+  <script>
+    // sockjs-client expects Node-like global in browser/Vite.
+    window.global = window;
+  </script>
   <script type="module" src="/src/app/main.tsx"></script>
 </body>
 

@@ -1,18 +1,18 @@
-import type { Profile, PublicProfile } from "../model/types";
-import type { MeProfileDto, PublicProfileResponse } from "../api/dto";
+import type { Profile, ProfileLocation } from "../model/types";
+import type { MeProfileDto } from "../model/dto";
 
-export function mapMeProfileDtoToProfile(dto: MeProfileDto): Profile {
+export function mapProfileDtoToProfile(dto: MeProfileDto): Profile {
     return {
         id: dto.id,
 
         firstName: dto.firstName,
-        birthDate: new Date(dto.birthDate),
+        birthDate: dto.birthDate,
         gender: dto.gender,
-        location: {
-            name: dto.location,
-            latitude: dto.latitude,
-            longitude: dto.longitude,
-        },
+        location: mapLocationToProfileLocation(
+            dto.location,
+            dto.latitude,
+            dto.longitude
+        ),
 
         lookingFor: dto.lookingFor,
         ageRange: [dto.lookingForAgeMin, dto.lookingForAgeMax],
@@ -30,19 +30,17 @@ export function mapMeProfileDtoToProfile(dto: MeProfileDto): Profile {
         aboutMe: dto.aboutMe,
         avatar: dto.pictureUrl,
         conversationHook: dto.conversationHook,
+        interests: dto.interests,
 
+        online: dto.online,
         profileCompleted: dto.profileCompleted,
     };
 }
 
-export function mapPublicProfileResponseToPublicProfile(
-    dto: PublicProfileResponse
-): PublicProfile {
-    return {
-        id: dto.id,
-        location: dto.location,
-        aboutMe: dto.aboutMe,
-        gender: dto.gender,
-        profileCompleted: dto.profileCompleted,
-    };
+export function mapLocationToProfileLocation(
+    name: string,
+    latitude: number,
+    longitude: number
+): ProfileLocation {
+    return { name, latitude, longitude };
 }

@@ -9,7 +9,7 @@ export default function ProtectedRoute() {
     const context = useOutletContext<AppOutletContext>();
 
     if (isLoading) {
-        return <PageLoader label="Loading your account" />;
+        return <PageLoader className="flex-1 min-h-90" />;
     }
 
     if (!isAuthenticated) {

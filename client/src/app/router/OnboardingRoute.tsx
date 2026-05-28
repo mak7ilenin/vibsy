@@ -9,7 +9,7 @@ export default function OnboardingRoute() {
     const context = useOutletContext<AppOutletContext>();
 
     if (isLoading) {
-        return <PageLoader label="Preparing your profile" />
+        return <PageLoader className="flex-1 min-h-90" />;
     }
 
     if (!isAuthenticated) {

@@ -1,7 +1,4 @@
-import { useMemo, useState } from "react";
-
-import { getConnectionPreviewProfile } from "@/features/connections/lib/getConnectionPreviewProfile";
-import ProfilePreviewDialog from "@/features/profile-preview/ui/ProfilePreviewDialog";
+import { useState } from "react";
 import type {
     Connection,
     ConnectionRequest,
@@ -16,6 +13,7 @@ import {
     TabsTrigger,
 } from "@/shared/ui/tabs";
 
+import ProfilePreview from "@/features/profile-preview/ui/ProfilePreview";
 import ConnectionRequestsSection from "./ConnectionRequestsSection";
 import CurrentConnectionsSection from "./CurrentConnectionsSection";
 
@@ -45,25 +43,8 @@ export default function ConnectionTabs({
     const [selectedProfileId, setSelectedProfileId] =
         useState<ConnectionUser["id"] | null>(null);
 
-    const selectedPreviewProfile = useMemo(
-        () =>
-            selectedProfileId !== null
-                ? getConnectionPreviewProfile(selectedProfileId)
-                : null,
-        [selectedProfileId]
-    );
-
     return (
         <>
-            <ProfilePreviewDialog
-                isOpen={selectedPreviewProfile !== null}
-                onOpenChange={(open) => {
-                    if (!open) setSelectedProfileId(null);
-                }}
-                profile={selectedPreviewProfile}
-                mode="public-preview"
-            />
-
             <Tabs defaultValue="requests" className="gap-6">
                 <TabsList className="w-full sm:w-fit">
                     <TabsTrigger value="requests">Requests</TabsTrigger>
@@ -98,6 +79,17 @@ export default function ConnectionTabs({
                     />
                 </TabsContent>
             </Tabs>
+
+            <ProfilePreview
+                isOpen={selectedProfileId !== null}
+                onOpenChange={(open) => {
+                    if (!open) {
+                        setSelectedProfileId(null);
+                    }
+                }}
+                profileId={selectedProfileId}
+                mode="connection"
+            />
         </>
     );
 }

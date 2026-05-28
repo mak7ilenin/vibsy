@@ -1,47 +1,68 @@
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
+import { getPublicUserSummary } from "@/entities/user/api";
 import { isMockMode } from "@/shared/config/env";
 
-import { mapChatDtoToChatViewModel } from "../lib/mappers";
+import {
+    getOtherChatUserId,
+    mapChatDtoToChatViewModel,
+    mapPublicUserSummaryToChatParticipant,
+} from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
-import type { ChatViewModel, SendChatMessagePayload } from "../model/types";
+import type { ChatViewModel } from "../model/types";
+
 import {
     getChatMessages,
     getChats,
-    getChatUserSummary,
-    getOrCreateChat,
     getUnreadMessagesCount,
-    sendChatMessage,
 } from "./index";
 import {
     getMockChatUserSummary,
     getMockChatViewModels,
     getMockMessagesPage,
     getMockUnreadCount,
-    sendMockChatMessage,
 } from "./mock";
 
 const latestMessagesPageParam = -1;
 const messagesPageSize = 20;
+const mockMessagesPageSize = 3;
 
-export function useChats(authUserId: number) {
+export function useChats(authUserId: number | undefined) {
     return useQuery<ChatViewModel[]>({
         queryKey: chatQueryKeys.list(),
         queryFn: async () => {
+            if (!authUserId) {
+                throw new Error("User must be authenticated.");
+            }
+
             if (isMockMode) return getMockChatViewModels(authUserId);
 
             const chats = await getChats();
-            return chats.map(mapChatDtoToChatViewModel);
+
+            return Promise.all(
+                chats.map(async (chat) => {
+                    const otherUserId = getOtherChatUserId(chat, authUserId);
+                    const user = await getPublicUserSummary(otherUserId);
+
+                    return mapChatDtoToChatViewModel(
+                        chat,
+                        mapPublicUserSummaryToChatParticipant(user)
+                    );
+                })
+            );
         },
+        enabled: !!authUserId,
     });
 }
 
 export function useChatMessages(chatId: number | null) {
     async function getMessagesPage(page: number) {
-        if (!chatId) throw new Error("A chat must be selected to load messages.");
+        if (!chatId) {
+            throw new Error("A chat must be selected to load messages.");
+        }
 
         if (isMockMode) {
-            return getMockMessagesPage(chatId, page, 3);
+            return getMockMessagesPage(chatId, page, mockMessagesPageSize);
         }
 
         return getChatMessages(chatId, { page, size: messagesPageSize });
@@ -86,7 +107,10 @@ export function useUnreadMessagesCount(chatId: number | null) {
             ? chatQueryKeys.unreadCount(chatId)
             : ["chats", "unread-count", "idle"],
         queryFn: async () => {
-            if (!chatId) throw new Error("A chat must be selected to load unread count.");
+            if (!chatId) {
+                throw new Error("A chat must be selected to load unread count.");
+            }
+
             if (isMockMode) return getMockUnreadCount(chatId);
 
             return getUnreadMessagesCount(chatId);
@@ -102,56 +126,20 @@ export function useChatUserSummary(userId: number | null) {
             : ["users", "summary", "idle"],
         queryFn: async () => {
             if (!userId) throw new Error("A user id is required.");
+
             if (isMockMode) {
                 const mockUser = getMockChatUserSummary(userId);
-                if (!mockUser) throw new Error(`Mock user ${userId} was not found.`);
+
+                if (!mockUser) {
+                    throw new Error(`Mock user ${userId} was not found.`);
+                }
+
                 return mockUser;
             }
 
-            return getChatUserSummary(userId);
+            return getPublicUserSummary(userId);
         },
         enabled: !!userId,
         staleTime: 5 * 60 * 1000,
-    });
-}
-
-export function useSendChatMessage(chatId: number | null, authUserId: number) {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: async (payload: SendChatMessagePayload) => {
-            if (!chatId) throw new Error("A chat must be selected before sending.");
-            if (isMockMode) {
-                return sendMockChatMessage(chatId, authUserId, payload.content);
-            }
-
-            return sendChatMessage(chatId, payload);
-        },
-        onSuccess: async () => {
-            if (!chatId) return;
-
-            await Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.messages(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.unreadCount(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.list(),
-                }),
-            ]);
-        },
-    });
-}
-
-export function useGetOrCreateChat() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: getOrCreateChat,
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({ queryKey: chatQueryKeys.list() });
-        },
     });
 }

@@ -1,5 +1,5 @@
 import type { Profile } from "@/entities/profile/model/types";
-import { formatDate, formatValue } from "../../lib/format";
+import { formatValue } from "../../lib/format";
 
 import SectionCard from "../components/SectionCard";
 import InfoList from "../components/InfoList";
@@ -19,7 +19,7 @@ export default function AboutCard({
     const items = [
         ["First name", profile.firstName],
         ["Gender", formatValue(profile.gender)],
-        ["Birth date", formatDate(profile.birthDate)],
+        ["Birth date", profile.birthDate],
         ["Location", profile.location.name],
     ];
 

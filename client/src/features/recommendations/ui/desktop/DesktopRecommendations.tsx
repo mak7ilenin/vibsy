@@ -32,6 +32,7 @@ export default function DesktopRecommendations({
         recommendations.find((rec) => rec.id === selectedRecommendationId) ??
         recommendations[0] ??
         null;
+        
     const visibleSelectedRecommendationId = selectedRecommendation?.id ?? null;
 
     return (

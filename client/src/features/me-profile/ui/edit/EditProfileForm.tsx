@@ -1,23 +1,18 @@
-import { useForm, type UseFormReturn } from "react-hook-form";
+import { useForm } from "react-hook-form";
 
 import { Button } from "@/shared/ui/button";
 import { FieldGroup } from "@/shared/ui/field";
 import { SheetFooter } from "@/shared/ui/sheet";
 
 import type { Profile } from "@/entities/profile/model/types";
+import type { PatchProfileRequest, PatchBioRequest } from "@/entities/profile/model/dto";
 
 import type { EditProfileFormValues } from "../../model/types";
-import { mapProfileToEditFormValues } from "../../lib/mapProfileToEditFormValues";
+import { mapProfileToEditFormValues } from "../../lib/mappers";
+import { usePatchProfile, usePatchBio } from "@/features/me-profile/api/queries";
 
 import type { EditProfileSection } from "./editSections";
-
-import EditPhotoFields from "./sections/EditPhotoFields";
-import EditAboutFields from "./sections/EditAboutFields";
-import EditPreferencesFields from "./sections/EditPreferencesFields";
-import EditLifestyleFields from "./sections/EditLifestyleFields";
-import EditInterestsFields from "./sections/EditInterestsFields";
-import EditPromptsFields from "./sections/EditPromptsFields";
-import EditConversationHookFields from "./sections/EditConversationHookFields";
+import EditProfileFields from "./EditProfileFields";
 
 type EditProfileFormProps = {
     profile: Profile;
@@ -36,13 +31,103 @@ export default function EditProfileForm({
         defaultValues: mapProfileToEditFormValues(profile),
     });
 
-    function onSubmit(values: EditProfileFormValues) {
-        console.log("Editing section:", section);
-        console.log("Values:", values);
+    const patchProfileMutation = usePatchProfile();
+    const patchBioMutation = usePatchBio();
 
-        // TODO: add the profile update mutation here.
+    const isSaving =
+        patchProfileMutation.isPending || patchBioMutation.isPending;
 
-        onSaved();
+    async function onSubmit(values: EditProfileFormValues) {
+        switch (section) {
+            case "about": {
+                const payload: PatchProfileRequest = {
+                    firstName: values.firstName,
+                    aboutMe: values.aboutMe,
+                    gender: values.gender,
+                    birthDate: values.birthDate,
+                    location: values.location.name,
+                    latitude: values.location.latitude,
+                    longitude: values.location.longitude,
+                };
+
+                await patchProfileMutation.mutateAsync(payload);
+
+                onSaved();
+                break;
+            }
+
+            case "preferences": {
+                const bioPayload: PatchBioRequest = {
+                    lookingFor: values.lookingFor,
+                    relationshipType: values.relationshipType,
+                    lookingForAgeMin: values.ageRange[0],
+                    lookingForAgeMax: values.ageRange[1],
+                }
+
+                await patchProfileMutation.mutateAsync({
+                    maxRadiusKm: values.maxRadiusKm
+                });
+                await patchBioMutation.mutateAsync(bioPayload);
+
+                onSaved();
+                break;
+            }
+
+            case "lifestyle": {
+                const payload: PatchBioRequest = {
+                    vibe: values.vibe,
+                    cortisol: values.cortisol,
+                    smoking: values.smoking,
+                    drinking: values.drinking,
+                    activityLevel: values.activityLevel,
+                    sleepSchedule: values.sleepSchedule,
+                };
+
+                await patchBioMutation.mutateAsync(payload);
+
+                onSaved();
+                break;
+            }
+
+            case "conversation-hook": {
+                await patchBioMutation.mutateAsync({
+                    conversationHook: values.conversationHook
+                });
+
+                onSaved();
+                break;
+            }
+
+            case "interests": {
+                await patchBioMutation.mutateAsync({
+                    interests: values.interests
+                });
+
+                onSaved();
+                break;
+            }
+
+            case "prompts": {
+                await patchBioMutation.mutateAsync({
+                    prompts: values.prompts
+                });
+
+                onSaved();
+                break;
+            }
+
+            case "photo": {
+                await patchProfileMutation.mutateAsync({
+                    pictureUrl: values.avatar
+                });
+
+                onSaved();
+                break;
+            }
+
+            default:
+                break;
+        }
     }
 
     return (
@@ -57,45 +142,22 @@ export default function EditProfileForm({
             </div>
 
             <SheetFooter className="px-0 mt-4 sm:flex-row sm:justify-end">
-                <Button type="button" onClick={onCancel}>
+                <Button
+                    type="button"
+                    onClick={onCancel}
+                    disabled={isSaving}
+                >
                     Cancel
                 </Button>
 
-                <Button variant='primary' type="submit">
-                    Save changes
+                <Button
+                    variant='primary'
+                    type="submit"
+                    disabled={isSaving}
+                >
+                    {isSaving ? "Saving..." : "Save changes"}
                 </Button>
             </SheetFooter>
         </form>
     );
-}
-
-function EditProfileFields({
-    section,
-    form,
-}: {
-    section: EditProfileSection;
-    form: UseFormReturn<EditProfileFormValues>;
-}) {
-    switch (section) {
-        case "photo":
-            return <EditPhotoFields form={form} />;
-
-        case "about":
-            return <EditAboutFields form={form} />;
-
-        case "conversation-hook":
-            return <EditConversationHookFields form={form} />;
-
-        case "preferences":
-            return <EditPreferencesFields form={form} />;
-
-        case "lifestyle":
-            return <EditLifestyleFields form={form} />;
-
-        case "interests":
-            return <EditInterestsFields form={form} />;
-
-        case "prompts":
-            return <EditPromptsFields form={form} />;
-    }
 }

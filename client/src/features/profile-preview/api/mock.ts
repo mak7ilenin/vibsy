@@ -4,11 +4,14 @@ export const mockProfilePreview: ProfilePreviewData = {
     id: 1,
 
     firstName: "Emma",
-    birthDate: new Date("2001-04-18"),
+    birthDate: "2001-04-18",
     gender: "female",
 
-    location: "Tallinn, EE",
-    distanceKm: 44,
+    location: {
+        name: "Tallinn, EE",
+        latitude: 59.437,
+        longitude: 24.7536,
+    },
 
     relationshipType: "long_term",
 

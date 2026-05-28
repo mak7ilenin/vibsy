@@ -2,8 +2,14 @@ import { api } from "@/shared/api/client";
 
 import type {
     ConnectionResponse,
-    ConnectionResponseStatus,
+    ConnectionStatus,
 } from "../model/types";
+
+export function getConnections() {
+    return api<ConnectionResponse[]>("/connections", {
+        method: "GET",
+    });
+}
 
 export function getIncomingConnectionRequests() {
     return api<ConnectionResponse[]>("/connections/requests", {
@@ -19,7 +25,7 @@ export function sendConnectionRequest(receiverId: number) {
 
 export function respondToConnectionRequest(
     connectionId: number,
-    status: ConnectionResponseStatus
+    status: ConnectionStatus
 ) {
     return api<ConnectionResponse>(
         `/connections/${connectionId}?status=${status}`,

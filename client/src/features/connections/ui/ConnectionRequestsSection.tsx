@@ -39,7 +39,7 @@ function ConnectionRequestActions({
                     size="icon-sm"
                     disabled={isActionPending}
                     aria-label={`Decline ${request.user.firstName}'s request`}
-                    onClick={() => onAction("decline", request)}
+                    onClick={() => onAction("reject", request)}
                 >
                     <XIcon className="size-4" />
                 </Button>

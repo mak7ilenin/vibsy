@@ -14,7 +14,7 @@ export default function Header() {
     return (
         <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
             <div className="relative w-32 sm:w-40 xl:w-48 flex place-items-center">
-                <Logo />
+                <Logo isAuthenticated={isAuthenticated} />
             </div>
 
             <div className="flex gap-2 sm:gap-4">
@@ -30,10 +30,10 @@ export default function Header() {
     );
 }
 
-function Logo() {
+function Logo({ isAuthenticated }: { isAuthenticated: boolean }) {
     return (
         <Link
-            to='/'
+            to={isAuthenticated ? '/recommendations' : '/'}
             className="
                 group
                 transition! will-change-transform 
