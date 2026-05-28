@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/api/errors";
 import { Card } from "@/shared/ui/card";
 
+import { useChatTyping } from "../api/useChatTyping";
 import { useChatSocket } from "../api/useChatSocket";
 import { getChatDisplayName } from "../lib/getChatDisplayName";
 import { useChatMessagesView } from "../lib/useChatMessagesView";
@@ -31,6 +32,14 @@ export default function ChatWindow({
 }: ChatWindowProps) {
     const { isConnected, sendMessage } = useChatSocket();
     const { chatId, messages, messagesQuery, unreadCount } = useChatMessagesView(chat);
+    const {
+        isParticipantTyping,
+        handleInputChange,
+        handleStopTyping,
+    } = useChatTyping({
+        chatId,
+        authUserId,
+    });
 
     useSubscribeToChatMessages(chatId);
 
@@ -67,7 +76,11 @@ export default function ChatWindow({
 
     return (
         <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full flex-col overflow-hidden gap-0 p-0">
-            <ChatHeader participant={participant} onBack={onBack} />
+            <ChatHeader
+                participant={participant}
+                isTyping={isParticipantTyping}
+                onBack={onBack}
+            />
 
             {messagesQuery.isError ? (
                 <EmptyChatState
@@ -98,6 +111,8 @@ export default function ChatWindow({
             <MessageInput
                 disabled={!isConnected || chatId == null}
                 onSend={handleSend}
+                onTyping={handleInputChange}
+                onStopTyping={handleStopTyping}
             />
         </Card>
     );

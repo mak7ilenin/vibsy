@@ -19,6 +19,16 @@ export type ChatMessageDto = {
     createdAt: string;
 };
 
+export type SendTypingRequest = {
+    typing: boolean;
+};
+
+export type ChatTypingEvent = {
+    chatId: number;
+    senderId: number;
+    typing: boolean;
+};
+
 type PageSortDto = {
     sorted: boolean;
     unsorted: boolean;

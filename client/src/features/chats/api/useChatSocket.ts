@@ -6,7 +6,9 @@ import { chatSocketDestinations } from "../model/socketDestinations";
 import type {
     ChatDto,
     ChatMessageDto,
+    ChatTypingEvent,
     SendMessageRequest,
+    SendTypingRequest,
 } from "../model/types";
 
 export function useChatSocket() {
@@ -28,6 +30,20 @@ export function useChatSocket() {
         });
     }, [socket]);
 
+    const sendTyping = useCallback(
+        (chatId: number, typing: boolean) => {
+            const body: SendTypingRequest = {
+                typing,
+            };
+
+            socket.publish({
+                destination: chatSocketDestinations.sendTyping(chatId),
+                body,
+            });
+        },
+        [socket]
+    );
+
     const subscribeToChatMessages = useCallback(
         (chatId: number, handler: (message: ChatMessageDto) => void) => {
             return socket.subscribe<ChatMessageDto>({
@@ -48,10 +64,22 @@ export function useChatSocket() {
         [socket]
     );
 
+    const subscribeToTyping = useCallback(
+        (chatId: number, handler: (event: ChatTypingEvent) => void) => {
+            return socket.subscribe<ChatTypingEvent>({
+                destination: chatSocketDestinations.chatTyping(chatId),
+                handler,
+            });
+        },
+        [socket]
+    );
+
     return {
         isConnected,
         sendMessage,
+        sendTyping,
         subscribeToChatMessages,
         subscribeToChatListUpdates,
+        subscribeToTyping,
     };
 }
