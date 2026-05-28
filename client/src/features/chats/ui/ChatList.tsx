@@ -20,8 +20,8 @@ export default function ChatList({
     onSelectChat,
 }: ChatListProps) {
     return (
-        <Card className="h-full min-h-0 min-w-0 w-full max-w-full gap-0 p-0 shadow-none">
-            <CardHeader className="mb-0 border-b border-border/70 px-4 py-3">
+        <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full flex-col overflow-hidden gap-0 p-0 shadow-none">
+            <CardHeader className="mb-0 shrink-0 border-b border-border/70 px-4 py-3">
                 <CardTitle className="text-base">Chats</CardTitle>
             </CardHeader>
 

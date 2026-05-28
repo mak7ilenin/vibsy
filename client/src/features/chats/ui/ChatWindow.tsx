@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/api/errors";
 import { Card } from "@/shared/ui/card";
 
-import { useSendChatMessage } from "../api/mutations";
+import { useChatSocket } from "../api/useChatSocket";
 import { getChatDisplayName } from "../lib/getChatDisplayName";
 import { useChatMessagesView } from "../lib/useChatMessagesView";
 import type { ChatParticipant, ChatViewModel } from "../model/types";
@@ -12,6 +12,7 @@ import ChatHeader from "./ChatHeader";
 import EmptyChatState from "./EmptyChatState";
 import MessageInput from "./MessageInput";
 import MessageList from "./MessageList";
+import { useSubscribeToChatMessages } from "../api/useSubscribeToChatMessages";
 
 type ChatWindowProps = {
     chat: ChatViewModel | null;
@@ -28,14 +29,19 @@ export default function ChatWindow({
     isResolvingChat,
     onBack,
 }: ChatWindowProps) {
-    const { chatId, messages, messagesQuery, unreadCount } =
-        useChatMessagesView(chat);
+    const { isConnected, sendMessage } = useChatSocket();
+    const { chatId, messages, messagesQuery, unreadCount } = useChatMessagesView(chat);
 
-    const sendMessageMutation = useSendChatMessage(chatId, authUserId);
+    useSubscribeToChatMessages(chatId);
 
     async function handleSend(content: string) {
+        if (chatId == null) {
+            toast.error("Chat is not ready yet");
+            return;
+        }
+
         try {
-            await sendMessageMutation.mutateAsync({ content });
+            sendMessage(chatId, content);
         } catch (error) {
             toast.error(`Failed to send message: ${getErrorMessage(error)}`);
             throw error;
@@ -44,7 +50,7 @@ export default function ChatWindow({
 
     if (!chat || !participant) {
         return (
-            <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full p-0 shadow-none">
+            <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full overflow-hidden p-0 shadow-none">
                 <EmptyChatState
                     title={isResolvingChat ? "Loading chat" : "Select a chat"}
                     description={
@@ -60,7 +66,7 @@ export default function ChatWindow({
     const participantName = getChatDisplayName(participant);
 
     return (
-        <Card className="h-full min-h-0 min-w-0 w-full max-w-full gap-0 p-0">
+        <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full flex-col overflow-hidden gap-0 p-0">
             <ChatHeader participant={participant} onBack={onBack} />
 
             {messagesQuery.isError ? (
@@ -90,7 +96,7 @@ export default function ChatWindow({
             )}
 
             <MessageInput
-                disabled={sendMessageMutation.isPending}
+                disabled={!isConnected || chatId == null}
                 onSend={handleSend}
             />
         </Card>

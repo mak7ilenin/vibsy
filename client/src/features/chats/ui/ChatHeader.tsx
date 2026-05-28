@@ -16,7 +16,7 @@ export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
     const isOnline = !!participant.online;
 
     return (
-        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border/70 bg-background/85 px-4 py-3 backdrop-blur">
+        <div className="shrink-0 flex items-center gap-3 border-b border-border/70 bg-background/85 px-4 py-3 backdrop-blur">
             {onBack && (
                 <Button
                     type="button"

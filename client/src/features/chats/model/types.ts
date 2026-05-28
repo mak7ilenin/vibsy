@@ -55,6 +55,6 @@ export type ChatViewModel = {
     participant: ChatParticipant;
 };
 
-export type SendChatMessagePayload = {
+export type SendMessageRequest = {
     content: string;
 };

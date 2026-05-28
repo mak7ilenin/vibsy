@@ -1,4 +1,4 @@
-import { Client, type IMessage, type StompSubscription } from '@stomp/stompjs';
+import { Client, type IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 
 import { SOCKET_RECONNECT_DELAY, WS_URL, SOCKET_DEBUG_ENABLED } from '../config/socket-config';
@@ -9,7 +9,7 @@ export type StompSocket = {
     disconnect: () => Promise<void>;
     isConnected: () => boolean;
 
-    subscribe: <T>(props: StompSocketSubscribeOptions<T>) => StompSubscription | null;
+    subscribe: <T>(props: StompSocketSubscribeOptions<T>) => (() => void) | undefined;
     publish: <T>(props: StompSocketPublishOptions<T>) => void;
 };
 
@@ -42,19 +42,17 @@ export function createStompSocket(): StompSocket {
     function subscribe<T>({
         destination,
         handler,
-    }: StompSocketSubscribeOptions<T>): StompSubscription | null {
+    }: StompSocketSubscribeOptions<T>): (() => void) | undefined {
         if (!client.connected) {
             console.warn('Tried to subscribe before socket connection was established.');
-            return null;
+            return;
         }
 
-        return client.subscribe(destination, (message: IMessage) => {
-            try {
-                handler(JSON.parse(message.body) as T);
-            } catch {
-                console.error('Failed to parse websocket message:', message.body);
-            }
+        const subscribtion = client.subscribe(destination, (message: IMessage) => {
+            handler(JSON.parse(message.body) as T);
         });
+
+        return () => subscribtion.unsubscribe();
     }
 
     function publish<T>({ destination, body }: StompSocketPublishOptions<T>) {

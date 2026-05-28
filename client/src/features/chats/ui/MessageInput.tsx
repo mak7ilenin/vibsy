@@ -25,7 +25,7 @@ export default function MessageInput({ disabled, onSend }: MessageInputProps) {
     }
 
     return (
-        <div className="border-t border-border/70 bg-background/80 p-3 backdrop-blur">
+        <div className="shrink-0 border-t border-border/70 bg-background/80 p-3 backdrop-blur">
             <div className="flex items-end gap-2">
                 <Textarea
                     value={value}

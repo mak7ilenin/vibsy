@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/api/errors";
 import { isMockMode } from "@/shared/config/env";
 
-import type { ChatDto, SendChatMessagePayload } from "../model/types";
+import type { ChatDto, SendMessageRequest } from "../model/types";
 import { chatQueryKeys } from "../model/queryKeys";
 
 import {
@@ -19,7 +19,7 @@ export function useSendChatMessage(chatId: number | null, authUserId: number) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (payload: SendChatMessagePayload) => {
+        mutationFn: async (payload: SendMessageRequest) => {
             if (!chatId) {
                 throw new Error("A chat must be selected before sending.");
             }

@@ -6,7 +6,6 @@ import { cn } from "@/shared/lib/utils";
 
 import { formatChatDate } from "../lib/formatChatDate";
 import { getChatDisplayName } from "../lib/getChatDisplayName";
-import { useResolvedChatParticipant } from "../lib/useResolvedChatParticipant";
 import type { ChatViewModel } from "../model/types";
 
 type ChatListItemProps = {
@@ -21,7 +20,7 @@ export default function ChatListItem({
     onSelect,
 }: ChatListItemProps) {
     const { chat } = chatProp;
-    const participant = useResolvedChatParticipant(chatProp);
+    const participant = chatProp.participant;
 
     if (!participant) return null;
 
