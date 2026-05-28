@@ -5,7 +5,8 @@ import {
     type PathValue,
     type UseFormReturn,
 } from "react-hook-form";
-import { XIcon, Upload } from "lucide-react";
+import { Loader2Icon, XIcon, Upload } from "lucide-react";
+import { toast } from "sonner";
 
 import {
     Item,
@@ -19,6 +20,8 @@ import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
 import { cn } from "@/shared/lib/utils";
 
+import { uploadProfilePicture, getMediaImageUrl } from "@/shared/api/media";
+
 import CropImageDialog from "@/features/profile-onboarding/ui/CropImageDialog";
 
 type ProfilePhotoFieldProps<TValues extends FieldValues> = {
@@ -29,6 +32,7 @@ type ProfilePhotoFieldProps<TValues extends FieldValues> = {
 
 type FileInputFieldProps = {
     inputId: string;
+    disabled?: boolean;
     onUpload: (file: File | null) => void;
 };
 
@@ -43,13 +47,14 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
     name,
     inputId = "profile-photo",
 }: ProfilePhotoFieldProps<TValues>) {
+    const [isUploading, setIsUploading] = useState(false);
     const [isOpenDialog, setIsOpenDialog] = useState(false);
     const [cropSourceUrl, setCropSourceUrl] = useState<string | null>(null);
     const [preview, setPreview] = useState<string | null>(() => {
         const currentValue = form.getValues(name);
 
         return typeof currentValue === "string" && currentValue
-            ? currentValue
+            ? getMediaImageUrl(currentValue)
             : null;
     });
 
@@ -80,7 +85,7 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
     }
 
     function onUpload(file: File | null) {
-        if (!file) return;
+        if (!file || isUploading) return;
 
         const url = URL.createObjectURL(file);
 
@@ -92,19 +97,41 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
         setIsOpenDialog(true);
     }
 
-    function handleCropComplete(_file: File, previewUrl: string) {
-        revokeBlobUrl(preview);
-        revokeBlobUrl(cropSourceUrl);
+    async function handleCropComplete(file: File, previewUrl: string) {
+        const previousPreview = preview;
+        const previousCropSourceUrl = cropSourceUrl;
 
         setPreview(previewUrl);
         setCropSourceUrl(previewUrl);
         setIsOpenDialog(false);
+        setIsUploading(true);
 
-        // TODO: upload picture to the server and store the real uploaded URL instead.
-        setPhotoValue(previewUrl);
+        try {
+            const updatedPictureUrl = await uploadProfilePicture(file);
+
+            revokeBlobUrl(previousPreview);
+            revokeBlobUrl(previousCropSourceUrl);
+
+            setPreview(updatedPictureUrl);
+            setCropSourceUrl(updatedPictureUrl);
+            setPhotoValue(updatedPictureUrl);
+
+            revokeBlobUrl(previewUrl);
+        } catch {
+            toast.error("Failed to upload profile picture.");
+
+            revokeBlobUrl(previewUrl);
+
+            setPreview(previousPreview);
+            setCropSourceUrl(previousCropSourceUrl);
+        } finally {
+            setIsUploading(false);
+        }
     }
 
     function removePhoto() {
+        if (isUploading) return;
+
         revokeBlobUrl(cropSourceUrl);
         revokeBlobUrl(preview);
 
@@ -119,7 +146,7 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
     }
 
     function openCropDialog() {
-        if (!preview) return;
+        if (!preview || isUploading) return;
 
         setCropSourceUrl(preview);
         setIsOpenDialog(true);
@@ -155,9 +182,11 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
                             <button
                                 type="button"
                                 onClick={openCropDialog}
+                                disabled={isUploading}
                                 className="
                                     group/preview relative mx-auto block
                                     aspect-4/5 w-32 overflow-hidden rounded-lg
+                                    disabled:pointer-events-none disabled:opacity-70
                                     xs:w-24
                                 "
                             >
@@ -174,30 +203,44 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
                                         opacity-0 transition group-hover/preview:opacity-100
                                     "
                                 >
-                                    Edit
+                                    {isUploading ? (
+                                        <Loader2Icon className="size-4 animate-spin" />
+                                    ) : (
+                                        "Edit"
+                                    )}
                                 </span>
                             </button>
 
                             <button
                                 type="button"
                                 onClick={removePhoto}
+                                disabled={isUploading}
                                 className="
                                     absolute right-0 top-0 grid size-5 place-items-center
                                     rounded-bl-lg bg-background/50 ps-0.5 text-muted-foreground
                                     transition hover:bg-background/90 hover:text-destructive
+                                    disabled:pointer-events-none disabled:opacity-50
                                 "
                             >
                                 <XIcon size={15} />
                             </button>
                         </>
                     ) : (
-                        <FileInputField inputId={inputId} onUpload={onUpload} />
+                        <FileInputField
+                            inputId={inputId}
+                            disabled={isUploading}
+                            onUpload={onUpload}
+                        />
                     )}
                 </ItemMedia>
 
                 <ItemContent className="items-center gap-2">
                     <ItemTitle className="text-sm">
-                        {preview ? "Edit your photo" : "Upload your photo"}
+                        {isUploading
+                            ? "Uploading photo..."
+                            : preview
+                                ? "Edit your photo"
+                                : "Upload your photo"}
                     </ItemTitle>
 
                     <ItemDescription className="max-w-52 text-center text-xs leading-relaxed">
@@ -207,7 +250,7 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
                     </ItemDescription>
 
                     <Badge variant="secondary">
-                        {preview ? "Selected" : "Optional"}
+                        {isUploading ? "Uploading" : preview ? "Selected" : "Optional"}
                     </Badge>
                 </ItemContent>
             </Item>
@@ -215,17 +258,19 @@ export default function ProfilePhotoField<TValues extends FieldValues>({
     );
 }
 
-function FileInputField({ inputId, onUpload }: FileInputFieldProps) {
+function FileInputField({ inputId, disabled, onUpload }: FileInputFieldProps) {
     return (
         <Label
             htmlFor={inputId}
-            className="
-                h-20 w-full xs:size-26
-                group relative flex cursor-pointer
-                items-center justify-center rounded-2xl
-                bg-muted/20 text-muted-foreground
-                transition hover:text-primary
-            "
+            className={cn(
+                'h-20 w-full xs:size-26',
+                'group relative flex cursor-pointer',
+                'items-center justify-center rounded-2xl',
+                'bg-muted/20 text-muted-foreground',
+                'transition hover:text-primary',
+
+                disabled && "pointer-events-none opacity-60"
+            )}
         >
             <svg
                 className="pointer-events-none absolute inset-0 size-full"
@@ -254,6 +299,7 @@ function FileInputField({ inputId, onUpload }: FileInputFieldProps) {
                 id={inputId}
                 type="file"
                 accept="image/*"
+                disabled={disabled}
                 className="sr-only"
                 onChange={(e) => {
                     onUpload(e.target.files?.[0] ?? null);
