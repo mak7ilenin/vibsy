@@ -1,64 +1,162 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const BOTTOM_THRESHOLD = 32;
 
 type UseMessageListScrollParams = {
-    isLoading: boolean;
+    chatId: number | null;
+    isChatLoading: boolean;
     isFetchingOlder: boolean;
     messagesCount: number;
-    scrollKey?: string | number | null;
+    firstUnreadMessageId: number | null;
+    onReachedBottom?: () => void;
+    onBottomStateChange?: (isAtBottom: boolean) => void;
 };
 
+function isViewportAtBottom(element: HTMLElement, threshold = BOTTOM_THRESHOLD) {
+    return (
+        element.scrollHeight - element.scrollTop - element.clientHeight <=
+        threshold
+    );
+}
+
 export function useMessageListScroll({
-    isLoading,
+    chatId,
+    isChatLoading,
     isFetchingOlder,
     messagesCount,
-    scrollKey,
+    firstUnreadMessageId,
+    onReachedBottom,
+    onBottomStateChange,
 }: UseMessageListScrollParams) {
     const viewportRef = useRef<HTMLDivElement | null>(null);
     const firstUnreadRef = useRef<HTMLDivElement | null>(null);
-    const previousScrollHeightRef = useRef<number | null>(null);
+    const olderLoadScrollSnapshotRef = useRef<{
+        scrollHeight: number;
+        scrollTop: number;
+    } | null>(null);
     const hasScrolledInitiallyRef = useRef(false);
-    const previousScrollKeyRef = useRef<typeof scrollKey>(scrollKey);
+    const previousChatIdRef = useRef<number | null>(chatId);
+    const wasAtBottomRef = useRef(false);
+    const [isAtBottom, setIsAtBottom] = useState(false);
+
+    const updateBottomState = useCallback(
+        (nextIsAtBottom: boolean) => {
+            setIsAtBottom(nextIsAtBottom);
+            onBottomStateChange?.(nextIsAtBottom);
+
+            if (nextIsAtBottom && !wasAtBottomRef.current) {
+                onReachedBottom?.();
+            }
+
+            wasAtBottomRef.current = nextIsAtBottom;
+        },
+        [onBottomStateChange, onReachedBottom]
+    );
+
+    const handleScroll = useCallback(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+
+        updateBottomState(isViewportAtBottom(viewport));
+    }, [updateBottomState]);
 
     useEffect(() => {
-        if (previousScrollKeyRef.current === scrollKey) return;
+        if (previousChatIdRef.current !== chatId) {
+            previousChatIdRef.current = chatId;
+            olderLoadScrollSnapshotRef.current = null;
+            hasScrolledInitiallyRef.current = false;
+            wasAtBottomRef.current = false;
 
-        previousScrollKeyRef.current = scrollKey;
-        previousScrollHeightRef.current = null;
-        hasScrolledInitiallyRef.current = false;
-    }, [scrollKey]);
+            const frameId = window.requestAnimationFrame(() => {
+                updateBottomState(false);
+            });
+
+            return () => window.cancelAnimationFrame(frameId);
+        }
+    }, [chatId, updateBottomState]);
 
     useEffect(() => {
         const viewport = viewportRef.current;
+        if (!viewport || hasScrolledInitiallyRef.current || isChatLoading) return;
 
-        if (!viewport || hasScrolledInitiallyRef.current || isLoading) return;
-
-        if (firstUnreadRef.current) {
+        if (firstUnreadMessageId != null && firstUnreadRef.current) {
             firstUnreadRef.current.scrollIntoView({ block: "center" });
         } else {
             viewport.scrollTop = viewport.scrollHeight;
         }
 
         hasScrolledInitiallyRef.current = true;
-    }, [isLoading, messagesCount, scrollKey]);
+        updateBottomState(isViewportAtBottom(viewport));
+    }, [
+        chatId,
+        firstUnreadMessageId,
+        isChatLoading,
+        messagesCount,
+        updateBottomState,
+    ]);
 
     useEffect(() => {
         const viewport = viewportRef.current;
-        const previousScrollHeight = previousScrollHeightRef.current;
+        const olderLoadScrollSnapshot = olderLoadScrollSnapshotRef.current;
 
-        if (!viewport || previousScrollHeight === null || isFetchingOlder) return;
+        if (!viewport || olderLoadScrollSnapshot === null || isFetchingOlder)
+            return;
 
-        viewport.scrollTop += viewport.scrollHeight - previousScrollHeight;
-        previousScrollHeightRef.current = null;
-    }, [isFetchingOlder, messagesCount]);
+        viewport.scrollTop =
+            viewport.scrollHeight -
+            olderLoadScrollSnapshot.scrollHeight +
+            olderLoadScrollSnapshot.scrollTop;
+        olderLoadScrollSnapshotRef.current = null;
+        updateBottomState(isViewportAtBottom(viewport));
+    }, [isFetchingOlder, messagesCount, updateBottomState]);
 
-    function captureScrollHeight() {
-        previousScrollHeightRef.current =
-            viewportRef.current?.scrollHeight ?? null;
-    }
+    const scrollToBottom = useCallback(() => {
+        const viewport = viewportRef.current;
+        if (!viewport) return;
+
+        viewport.scrollTop = viewport.scrollHeight;
+        updateBottomState(true);
+    }, [updateBottomState]);
+
+    const captureScrollHeightForOlderLoad = useCallback(() => {
+        const viewport = viewportRef.current;
+
+        olderLoadScrollSnapshotRef.current = viewport
+            ? {
+                  scrollHeight: viewport.scrollHeight,
+                  scrollTop: viewport.scrollTop,
+              }
+            : null;
+    }, []);
+
+    const onOwnMessageAppended = useCallback(() => {
+        window.requestAnimationFrame(scrollToBottom);
+    }, [scrollToBottom]);
+
+    const onIncomingMessageAppended = useCallback(() => {
+        const shouldStayAtBottom = wasAtBottomRef.current;
+
+        window.requestAnimationFrame(() => {
+            if (shouldStayAtBottom) {
+                scrollToBottom();
+                return;
+            }
+
+            const viewport = viewportRef.current;
+            if (!viewport) return;
+
+            updateBottomState(isViewportAtBottom(viewport));
+        });
+    }, [scrollToBottom, updateBottomState]);
 
     return {
         viewportRef,
         firstUnreadRef,
-        captureScrollHeight,
+        captureScrollHeightForOlderLoad,
+        isAtBottom,
+        scrollToBottom,
+        onOwnMessageAppended,
+        onIncomingMessageAppended,
+        handleScroll,
     };
 }

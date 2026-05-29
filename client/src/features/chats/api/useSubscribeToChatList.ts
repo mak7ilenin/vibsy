@@ -6,7 +6,11 @@ import type { ChatDto, ChatViewModel } from "../model/types";
 
 import { useChatSocket } from "./useChatSocket";
 
-export function useSubscribeToChatList(authUserId: number | null) {
+export function useSubscribeToChatList(
+    authUserId: number | null,
+    selectedChatId: number | null,
+    isSelectedChatAtBottom: boolean = false
+) {
     const queryClient = useQueryClient();
     const { isConnected, subscribeToChatListUpdates } = useChatSocket();
 
@@ -16,6 +20,17 @@ export function useSubscribeToChatList(authUserId: number | null) {
         const unsubscribe = subscribeToChatListUpdates(
             authUserId,
             (updatedChat: ChatDto) => {
+                const isOpenedChat = selectedChatId === updatedChat.id;
+                const shouldClearUnreadCount =
+                    isOpenedChat && isSelectedChatAtBottom;
+
+                if (shouldClearUnreadCount) {
+                    queryClient.setQueryData<number>(
+                        chatQueryKeys.unreadCount(updatedChat.id),
+                        0
+                    );
+                }
+
                 queryClient.setQueryData<ChatViewModel[]>(
                     chatQueryKeys.list(),
                     (oldChats = []) => {
@@ -33,7 +48,13 @@ export function useSubscribeToChatList(authUserId: number | null) {
 
                         const updatedViewModel: ChatViewModel = {
                             ...existing,
-                            chat: updatedChat,
+                            chat: {
+                                ...existing.chat,
+                                ...updatedChat,
+                                unreadCount: shouldClearUnreadCount
+                                    ? 0
+                                    : updatedChat.unreadCount,
+                            },
                         };
 
                         const withoutUpdated = oldChats.filter(
@@ -47,5 +68,12 @@ export function useSubscribeToChatList(authUserId: number | null) {
         );
 
         return () => unsubscribe?.();
-    }, [isConnected, authUserId, subscribeToChatListUpdates, queryClient]);
+    }, [
+        isConnected,
+        authUserId,
+        selectedChatId,
+        isSelectedChatAtBottom,
+        subscribeToChatListUpdates,
+        queryClient,
+    ]);
 }

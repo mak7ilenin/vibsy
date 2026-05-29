@@ -31,7 +31,7 @@ export function useChats(authUserId: number | undefined) {
     return useQuery<ChatViewModel[]>({
         queryKey: chatQueryKeys.list(),
         queryFn: async () => {
-            if (!authUserId) {
+            if (authUserId == null) {
                 throw new Error("User must be authenticated.");
             }
 
@@ -51,13 +51,13 @@ export function useChats(authUserId: number | undefined) {
                 })
             );
         },
-        enabled: !!authUserId,
+        enabled: authUserId != null,
     });
 }
 
 export function useChatMessages(chatId: number | null) {
     async function getMessagesPage(page: number) {
-        if (!chatId) {
+        if (chatId == null) {
             throw new Error("A chat must be selected to load messages.");
         }
 
@@ -77,7 +77,7 @@ export function useChatMessages(chatId: number | null) {
     }
 
     return useInfiniteQuery({
-        queryKey: chatId
+        queryKey: chatId != null
             ? chatQueryKeys.messages(chatId)
             : ["chats", "messages", "idle"],
         queryFn: async ({ pageParam }) => {
@@ -97,17 +97,17 @@ export function useChatMessages(chatId: number | null) {
                 ? oldestLoadedPageNumber - 1
                 : undefined;
         },
-        enabled: !!chatId,
+        enabled: chatId != null,
     });
 }
 
 export function useUnreadMessagesCount(chatId: number | null) {
     return useQuery({
-        queryKey: chatId
+        queryKey: chatId != null
             ? chatQueryKeys.unreadCount(chatId)
             : ["chats", "unread-count", "idle"],
         queryFn: async () => {
-            if (!chatId) {
+            if (chatId == null) {
                 throw new Error("A chat must be selected to load unread count.");
             }
 
@@ -115,17 +115,17 @@ export function useUnreadMessagesCount(chatId: number | null) {
 
             return getUnreadMessagesCount(chatId);
         },
-        enabled: !!chatId,
+        enabled: chatId != null,
     });
 }
 
 export function useChatUserSummary(userId: number | null) {
     return useQuery({
-        queryKey: userId
+        queryKey: userId != null
             ? chatQueryKeys.userSummary(userId)
             : ["users", "summary", "idle"],
         queryFn: async () => {
-            if (!userId) throw new Error("A user id is required.");
+            if (userId == null) throw new Error("A user id is required.");
 
             if (isMockMode) {
                 const mockUser = getMockChatUserSummary(userId);
@@ -139,7 +139,7 @@ export function useChatUserSummary(userId: number | null) {
 
             return getPublicUserSummary(userId);
         },
-        enabled: !!userId,
+        enabled: userId != null,
         staleTime: 5 * 60 * 1000,
     });
 }

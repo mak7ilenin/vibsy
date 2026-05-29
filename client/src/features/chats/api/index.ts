@@ -48,7 +48,7 @@ export function getUnreadMessagesCount(chatId: number) {
 
 export function markChatMessagesAsRead(chatId: number) {
     return api<void>(`/chats/${chatId}/messages/read`, {
-        method: "PATCH",
+        method: "PUT",
     });
 }
 

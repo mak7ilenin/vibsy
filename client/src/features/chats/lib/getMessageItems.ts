@@ -19,13 +19,8 @@ export function getFirstUnreadMessageId(
 
 export function getMessageItems(
     messages: ChatMessageDto[],
-    authUserId: number
+    firstUnreadMessageId: number | null = null
 ): MessageListItem[] {
-    const firstUnreadMessageId = getFirstUnreadMessageId(
-        messages,
-        authUserId
-    );
-
     return messages.map((message, index) => {
         const previousMessage = messages[index - 1];
 
@@ -39,7 +34,7 @@ export function getMessageItems(
             dateLabel,
             showDateDivider: !!dateLabel && dateLabel !== previousDateLabel,
             showUnreadDivider:
-                firstUnreadMessageId !== undefined &&
+                firstUnreadMessageId !== null &&
                 message.id === firstUnreadMessageId,
         };
     });

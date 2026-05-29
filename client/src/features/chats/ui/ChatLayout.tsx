@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { cn } from "@/shared/lib/utils";
@@ -17,11 +18,25 @@ type ChatLayoutProps = {
 export default function ChatLayout({ authUserId }: ChatLayoutProps) {
     const navigate = useNavigate();
     const chatsQuery = useChats(authUserId);
-    useSubscribeToChatList(authUserId);
 
     const { selectedChatId, selectedChat, isChatRouteOpen } = useSelectedChat(
         chatsQuery.data,
         chatsQuery.isSuccess
+    );
+
+    const [selectedChatReadState, setSelectedChatReadState] = useState<{
+        chatId: number | null;
+        isAtBottom: boolean;
+    }>({
+        chatId: null,
+        isAtBottom: false,
+    });
+
+    useSubscribeToChatList(
+        authUserId,
+        selectedChatId,
+        selectedChatReadState.chatId === selectedChatId &&
+            selectedChatReadState.isAtBottom
     );
 
     const selectedParticipant = selectedChat?.participant ?? null;
@@ -75,6 +90,7 @@ export default function ChatLayout({ authUserId }: ChatLayoutProps) {
                         authUserId={authUserId}
                         isResolvingChat={isChatRouteOpen && chatsQuery.isLoading}
                         onBack={() => navigate("/chats")}
+                        onReadStateChange={setSelectedChatReadState}
                     />
                 </div>
             </div>

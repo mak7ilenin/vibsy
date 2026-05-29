@@ -3,7 +3,6 @@ import { useMemo } from "react";
 import { Button } from "@/shared/ui/button";
 
 import { getMessageItems } from "../lib/getMessageItems";
-import { useMessageListScroll } from "../lib/useMessageListScroll";
 import type { ChatMessageDto } from "../model/types";
 
 import { MessageListSkeleton } from "./ChatSkeleton";
@@ -11,52 +10,34 @@ import MessageBubble from "./MessageBubble";
 import UnreadMessagesDivider from "./UnreadMessagesDivider";
 
 type MessageListProps = {
+    viewportRef: React.RefObject<HTMLDivElement | null>;
+    firstUnreadRef: React.RefObject<HTMLDivElement | null>;
     messages: ChatMessageDto[];
     authUserId: number;
-    unreadCount?: number;
+    firstUnreadMessageId: number | null;
     isLoading: boolean;
     isFetchingOlder: boolean;
     hasOlderMessages: boolean;
     onLoadOlder: () => void;
+    onScroll: (event: React.UIEvent<HTMLDivElement>) => void;
 };
 
 export default function MessageList({
+    viewportRef,
+    firstUnreadRef,
     messages,
     authUserId,
-    unreadCount,
+    firstUnreadMessageId,
     isLoading,
     isFetchingOlder,
     hasOlderMessages,
     onLoadOlder,
+    onScroll,
 }: MessageListProps) {
     const items = useMemo(
-        () => getMessageItems(messages, authUserId),
-        [messages, authUserId]
+        () => getMessageItems(messages, firstUnreadMessageId),
+        [messages, firstUnreadMessageId]
     );
-
-    const { viewportRef, firstUnreadRef, captureScrollHeight } =
-        useMessageListScroll({
-            isLoading,
-            isFetchingOlder,
-            messagesCount: messages.length,
-        });
-
-    function handleLoadOlder() {
-        captureScrollHeight();
-        onLoadOlder();
-    }
-
-    function handleScroll(event: React.UIEvent<HTMLDivElement>) {
-        const viewport = event.currentTarget;
-
-        if (
-            viewport.scrollTop <= 24 &&
-            hasOlderMessages &&
-            !isFetchingOlder
-        ) {
-            handleLoadOlder();
-        }
-    }
 
     if (isLoading) {
         return <MessageListSkeleton />;
@@ -66,7 +47,7 @@ export default function MessageList({
         <div
             ref={viewportRef}
             className="min-h-0 flex-1 overflow-y-auto px-4 py-4"
-            onScroll={handleScroll}
+            onScroll={onScroll}
         >
             {hasOlderMessages && (
                 <div className="mb-4 flex justify-center">
@@ -75,7 +56,7 @@ export default function MessageList({
                         variant="secondary"
                         size="sm"
                         disabled={isFetchingOlder}
-                        onClick={handleLoadOlder}
+                        onClick={onLoadOlder}
                     >
                         {isFetchingOlder ? "Loading..." : "Load older messages"}
                     </Button>
@@ -101,7 +82,7 @@ export default function MessageList({
                         )}
 
                         {item.showUnreadDivider && (
-                            <UnreadMessagesDivider count={unreadCount} />
+                            <UnreadMessagesDivider />
                         )}
 
                         <MessageBubble
