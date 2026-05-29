@@ -60,4 +60,10 @@ public class MessageService {
     public long countUnread(Long chatId, Long userId) {
         return messageRepository.countByChatIdAndIsReadFalseAndSenderIdNot(chatId, userId);
     }
+
+    // Mark all messages in a chat as read for the current user
+    @Transactional
+    public void markChatAsRead(Long chatId, Long userId) {
+        messageRepository.markAllAsRead(chatId, userId);
+    }
 }
