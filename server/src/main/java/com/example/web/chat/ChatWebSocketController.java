@@ -29,7 +29,7 @@ public class ChatWebSocketController {
         
         Long senderId = Long.parseLong(authentication.getName());
 
-        //Save message to database
+        // Save message to database
         MessageResponse saved = messageService.sendMessage(chatId, senderId, request.content());
 
         // Broadcast to everyone in chat
@@ -40,6 +40,10 @@ public class ChatWebSocketController {
         Long otherUserId = updatedChat.user1Id().equals(senderId) ? updatedChat.user2Id() : updatedChat.user1Id();
         messagingTemplate.convertAndSend("/topic/user/" + senderId + "/chats", updatedChat);
         messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/chats", updatedChat);
+    
+        // Broadcast global noti to recipient
+        messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/notifications",
+            new ChatNotification(chatId, saved.senderId(), saved.content()));
     }
 
     // Handle typing indicator
