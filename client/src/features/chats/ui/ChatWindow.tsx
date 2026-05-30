@@ -69,12 +69,12 @@ export default function ChatWindow({
                     oldChats.map((item) =>
                         item.chat.id === readChatId
                             ? {
-                                  ...item,
-                                  chat: {
-                                      ...item.chat,
-                                      unreadCount: 0,
-                                  },
-                              }
+                                ...item,
+                                chat: {
+                                    ...item.chat,
+                                    unreadCount: 0,
+                                },
+                            }
                             : item
                     )
             );
