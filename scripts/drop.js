@@ -11,18 +11,32 @@ const client = new Client({
 
 async function drop() {
     await client.connect();
-    console.log("Dropping all user data...");
+    console.log("Dropping seed users...");
 
-    // TRUNCATE removes all rows from these tables
-    // RESTART IDENTITY resets the auto-increment ids back to 1
-    // CASCADE automatically handles foreign key dependencies
+    // Delete in correct order
+    // Only affects users created by the seed script (email ends with @matchme.test)
     await client.query(`
-        TRUNCATE messages, chats, dismissals, connections, 
-        profile_interests, profiles, users 
-        RESTART IDENTITY CASCADE;
-    `);
+        DELETE FROM messages WHERE chat_id IN (
+        SELECT c.id FROM chats c
+        JOIN users u ON c.user1_id = u.id OR c.user2_id = u.id
+        WHERE u.email LIKE '%@matchme.test'
+        );
+        DELETE FROM chats WHERE user1_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test')
+            OR user2_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test');
+        DELETE FROM dismissals WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test')
+            OR dismissed_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test');
+        DELETE FROM connections WHERE requester_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test')
+            OR receiver_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test');
+        DELETE FROM profile_interests WHERE profile_id IN (
+            SELECT p.id FROM profiles p
+            JOIN users u ON p.user_id = u.id
+            WHERE u.email LIKE '%@matchme.test'
+        );
+        DELETE FROM profiles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test');
+        DELETE FROM users WHERE email LIKE '%@matchme.test';
+  `);
 
-    console.log("Done! Database is clean.");
+    console.log("Done! Seed users removed.");
     await client.end();
 }
 
