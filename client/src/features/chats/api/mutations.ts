@@ -1,11 +1,21 @@
 import { useNavigate } from "react-router";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+    type InfiniteData,
+    useMutation,
+    useQueryClient,
+} from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/shared/api/errors";
 import { isMockMode } from "@/shared/config/env";
 
-import type { ChatDto, SendChatMessagePayload } from "../model/types";
+import type {
+    ChatDto,
+    ChatMessageDto,
+    ChatViewModel,
+    PageDto,
+    SendMessageRequest,
+} from "../model/types";
 import { chatQueryKeys } from "../model/queryKeys";
 
 import {
@@ -15,12 +25,15 @@ import {
 } from "./index";
 import { markMockChatMessagesAsRead, sendMockChatMessage } from "./mock";
 
+// Legacy: Real chat sending now happens through WebSocket (useChatSocket.sendMessage).
+// This mutation is kept only for mock mode or backward compatibility.
+// In ChatWindow, messages are sent via sendMessage(chatId, content) from useChatSocket().
 export function useSendChatMessage(chatId: number | null, authUserId: number) {
     const queryClient = useQueryClient();
 
     return useMutation({
-        mutationFn: async (payload: SendChatMessagePayload) => {
-            if (!chatId) {
+        mutationFn: async (payload: SendMessageRequest) => {
+            if (chatId == null) {
                 throw new Error("A chat must be selected before sending.");
             }
 
@@ -31,7 +44,7 @@ export function useSendChatMessage(chatId: number | null, authUserId: number) {
             return sendChatMessage(chatId, payload);
         },
         onSuccess: async () => {
-            if (!chatId) return;
+            if (chatId == null) return;
 
             await Promise.all([
                 queryClient.invalidateQueries({
@@ -53,7 +66,7 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
 
     return useMutation({
         mutationFn: async (chatId: number) => {
-            if (!authUserId) {
+            if (authUserId == null) {
                 throw new Error("User must be authenticated.");
             }
 
@@ -64,18 +77,49 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
 
             return markChatMessagesAsRead(chatId);
         },
-        onSuccess: async (_data, chatId) => {
-            await Promise.all([
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.messages(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.unreadCount(chatId),
-                }),
-                queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.list(),
-                }),
-            ]);
+        onSuccess: (_data, chatId) => {
+            queryClient.setQueryData<number>(
+                chatQueryKeys.unreadCount(chatId),
+                0
+            );
+
+            queryClient.setQueryData<ChatViewModel[]>(
+                chatQueryKeys.list(),
+                (oldChats = []) =>
+                    oldChats.map((item) =>
+                        item.chat.id === chatId
+                            ? {
+                                  ...item,
+                                  chat: {
+                                      ...item.chat,
+                                      unreadCount: 0,
+                                  },
+                              }
+                            : item
+                    )
+            );
+
+            queryClient.setQueryData<InfiniteData<PageDto<ChatMessageDto>>>(
+                chatQueryKeys.messages(chatId),
+                (oldData) => {
+                    if (!oldData || authUserId == null) return oldData;
+
+                    return {
+                        ...oldData,
+                        pages: oldData.pages.map((page) => ({
+                            ...page,
+                            content: page.content.map((message) =>
+                                message.senderId !== authUserId
+                                    ? {
+                                          ...message,
+                                          isRead: true,
+                                      }
+                                    : message
+                            ),
+                        })),
+                    };
+                }
+            );
         },
     });
 }

@@ -4,7 +4,7 @@ import type {
     ChatDto,
     ChatMessageDto,
     PageDto,
-    SendChatMessagePayload,
+    SendMessageRequest,
 } from "../model/types";
 
 export function getChats() {
@@ -32,7 +32,7 @@ export function getChatMessages(
 
 export function sendChatMessage(
     chatId: number,
-    payload: SendChatMessagePayload
+    payload: SendMessageRequest
 ) {
     return api<ChatMessageDto>(`/chats/${chatId}/messages`, {
         method: "POST",
@@ -48,7 +48,7 @@ export function getUnreadMessagesCount(chatId: number) {
 
 export function markChatMessagesAsRead(chatId: number) {
     return api<void>(`/chats/${chatId}/messages/read`, {
-        method: "PATCH",
+        method: "PUT",
     });
 }
 

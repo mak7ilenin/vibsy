@@ -1,11 +1,18 @@
+import { useCallback, useEffect, useRef } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { getErrorMessage } from "@/shared/api/errors";
 import { Card } from "@/shared/ui/card";
 
-import { useSendChatMessage } from "../api/mutations";
+import { useMarkChatMessagesAsRead } from "../api/mutations";
+import { useChatTyping } from "../api/useChatTyping";
+import { useChatSocket } from "../api/useChatSocket";
+import { useSubscribeToChatMessages } from "../api/useSubscribeToChatMessages";
 import { getChatDisplayName } from "../lib/getChatDisplayName";
 import { useChatMessagesView } from "../lib/useChatMessagesView";
+import { useMessageListScroll } from "../lib/useMessageListScroll";
+import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatParticipant, ChatViewModel } from "../model/types";
 
 import ChatHeader from "./ChatHeader";
@@ -19,7 +26,13 @@ type ChatWindowProps = {
     authUserId: number;
     isResolvingChat?: boolean;
     onBack?: () => void;
+    onReadStateChange?: (state: {
+        chatId: number | null;
+        isAtBottom: boolean;
+    }) => void;
 };
+
+const MARK_AS_READ_DELAY_MS = 400;
 
 export default function ChatWindow({
     chat,
@@ -27,15 +40,158 @@ export default function ChatWindow({
     authUserId,
     isResolvingChat,
     onBack,
+    onReadStateChange,
 }: ChatWindowProps) {
-    const { chatId, messages, messagesQuery, unreadCount } =
-        useChatMessagesView(chat);
+    const queryClient = useQueryClient();
+    const { isConnected, sendMessage } = useChatSocket();
+    const markAsReadMutation = useMarkChatMessagesAsRead(authUserId);
+    const pendingMarkReadChatIdsRef = useRef(new Set<number>());
+    const markAsReadTimeoutRef = useRef<number | null>(null);
+    const {
+        chatId,
+        messages,
+        messagesQuery,
+        firstUnreadMessageId,
+        clearUnreadDivider,
+        showUnreadDividerAt,
+    } = useChatMessagesView(chat, authUserId);
 
-    const sendMessageMutation = useSendChatMessage(chatId, authUserId);
+    const clearLocalUnreadCaches = useCallback(
+        (readChatId: number) => {
+            queryClient.setQueryData<number>(
+                chatQueryKeys.unreadCount(readChatId),
+                0
+            );
+
+            queryClient.setQueryData<ChatViewModel[]>(
+                chatQueryKeys.list(),
+                (oldChats = []) =>
+                    oldChats.map((item) =>
+                        item.chat.id === readChatId
+                            ? {
+                                ...item,
+                                chat: {
+                                    ...item.chat,
+                                    unreadCount: 0,
+                                },
+                            }
+                            : item
+                    )
+            );
+        },
+        [queryClient]
+    );
+
+    const scheduleMarkAsRead = useCallback(
+        (readChatId: number | null) => {
+            if (readChatId == null || authUserId == null) return;
+
+            clearLocalUnreadCaches(readChatId);
+
+            if (markAsReadTimeoutRef.current != null) {
+                window.clearTimeout(markAsReadTimeoutRef.current);
+            }
+
+            markAsReadTimeoutRef.current = window.setTimeout(() => {
+                markAsReadTimeoutRef.current = null;
+
+                if (pendingMarkReadChatIdsRef.current.has(readChatId)) return;
+
+                pendingMarkReadChatIdsRef.current.add(readChatId);
+                markAsReadMutation.mutate(readChatId, {
+                    onSettled: () => {
+                        pendingMarkReadChatIdsRef.current.delete(readChatId);
+                    },
+                });
+            }, MARK_AS_READ_DELAY_MS);
+        },
+        [authUserId, clearLocalUnreadCaches, markAsReadMutation]
+    );
+
+    const {
+        viewportRef,
+        firstUnreadRef,
+        captureScrollHeightForOlderLoad,
+        isAtBottom,
+        onOwnMessageAppended,
+        onIncomingMessageAppended,
+        handleScroll,
+    } = useMessageListScroll({
+        chatId,
+        isChatLoading: messagesQuery.isLoading,
+        isFetchingOlder: messagesQuery.isFetchingNextPage,
+        messagesCount: messages.length,
+        firstUnreadMessageId,
+        onReachedBottom: () => {
+            clearUnreadDivider();
+
+            if (firstUnreadMessageId != null) {
+                scheduleMarkAsRead(chatId);
+            }
+        },
+        onBottomStateChange: (nextIsAtBottom) => {
+            onReadStateChange?.({
+                chatId,
+                isAtBottom: nextIsAtBottom,
+            });
+        },
+    });
+
+    const {
+        isParticipantTyping,
+        handleInputChange,
+        handleStopTyping,
+    } = useChatTyping({
+        chatId,
+        authUserId,
+    });
+
+    useEffect(() => {
+        onReadStateChange?.({
+            chatId,
+            isAtBottom,
+        });
+    }, [chatId, isAtBottom, onReadStateChange]);
+
+    useEffect(() => {
+        return () => {
+            if (markAsReadTimeoutRef.current != null) {
+                window.clearTimeout(markAsReadTimeoutRef.current);
+            }
+        };
+    }, []);
+
+    useSubscribeToChatMessages({
+        chatId,
+        authUserId,
+        isAtBottom,
+        onOwnMessageAppended: () => {
+            onOwnMessageAppended();
+
+            if (isAtBottom && firstUnreadMessageId != null) {
+                clearUnreadDivider();
+                scheduleMarkAsRead(chatId);
+            }
+        },
+        onIncomingMessageAppended: () => {
+            onIncomingMessageAppended();
+
+            if (isAtBottom) {
+                clearUnreadDivider();
+                scheduleMarkAsRead(chatId);
+            }
+        },
+        onUnreadIncomingMessageAppended: showUnreadDividerAt,
+    });
 
     async function handleSend(content: string) {
+        if (chatId == null) {
+            toast.error("Chat is not ready yet");
+            return;
+        }
+
         try {
-            await sendMessageMutation.mutateAsync({ content });
+            sendMessage(chatId, content);
         } catch (error) {
             toast.error(`Failed to send message: ${getErrorMessage(error)}`);
             throw error;
@@ -44,7 +200,7 @@ export default function ChatWindow({
 
     if (!chat || !participant) {
         return (
-            <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full p-0 shadow-none">
+            <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full overflow-hidden p-0 shadow-none">
                 <EmptyChatState
                     title={isResolvingChat ? "Loading chat" : "Select a chat"}
                     description={
@@ -60,8 +216,12 @@ export default function ChatWindow({
     const participantName = getChatDisplayName(participant);
 
     return (
-        <Card className="h-full min-h-0 min-w-0 w-full max-w-full gap-0 p-0">
-            <ChatHeader participant={participant} onBack={onBack} />
+        <Card className="flex h-full min-h-0 min-w-0 w-full max-w-full flex-col overflow-hidden gap-0 p-0">
+            <ChatHeader
+                participant={participant}
+                isTyping={isParticipantTyping}
+                onBack={onBack}
+            />
 
             {messagesQuery.isError ? (
                 <EmptyChatState
@@ -77,21 +237,27 @@ export default function ChatWindow({
                 </div>
             ) : (
                 <MessageList
+                    viewportRef={viewportRef}
+                    firstUnreadRef={firstUnreadRef}
                     messages={messages}
                     authUserId={authUserId}
-                    unreadCount={unreadCount}
+                    firstUnreadMessageId={firstUnreadMessageId}
                     isLoading={messagesQuery.isLoading}
                     isFetchingOlder={messagesQuery.isFetchingNextPage}
                     hasOlderMessages={!!messagesQuery.hasNextPage}
                     onLoadOlder={() => {
+                        captureScrollHeightForOlderLoad();
                         void messagesQuery.fetchNextPage();
                     }}
+                    onScroll={handleScroll}
                 />
             )}
 
             <MessageInput
-                disabled={sendMessageMutation.isPending}
+                disabled={!isConnected || chatId == null}
                 onSend={handleSend}
+                onTyping={handleInputChange}
+                onStopTyping={handleStopTyping}
             />
         </Card>
     );

@@ -7,9 +7,10 @@ import LogoIcon from '@/shared/assets/logo-text.svg?react';
 import { useAuth } from '@/app/providers/auth';
 import ThemeToggle from "./ui/ThemeToggle";
 import ProfileDropdown from './ui/ProfileDropdown';
+import ChatsButton from './ui/ChatsButton';
 
 export default function Header() {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, user } = useAuth();
 
     return (
         <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
@@ -18,12 +19,21 @@ export default function Header() {
             </div>
 
             <div className="flex gap-2 sm:gap-4">
-                <div className="flex items-center">
+                <div className="hidden sm:flex items-center">
                     <ThemeToggle />
                 </div>
 
-                <div className='flex place-items-center'>
-                    {!isAuthenticated ? <LoginButton /> : <ProfileButton />}
+                <div className='flex place-items-center gap-2'>
+                    {!isAuthenticated ? (
+                        <LoginButton />
+                    ) : (
+                        <>
+                            {user?.profileCompleted && (
+                                <ChatsButton unreadCount={0} />
+                            )}
+                            <ProfileButton />
+                        </>
+                    )}
                 </div>
             </div>
         </header>

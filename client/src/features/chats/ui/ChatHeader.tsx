@@ -8,15 +8,20 @@ import type { ChatParticipant } from "../model/types";
 
 type ChatHeaderProps = {
     participant: ChatParticipant;
+    isTyping?: boolean;
     onBack?: () => void;
 };
 
-export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
+export default function ChatHeader({
+    participant,
+    isTyping,
+    onBack,
+}: ChatHeaderProps) {
     const name = getChatDisplayName(participant);
     const isOnline = !!participant.online;
 
     return (
-        <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-border/70 bg-background/85 px-4 py-3 backdrop-blur">
+        <div className="shrink-0 flex items-center gap-3 border-b border-border/70 bg-background/85 px-4 py-3 backdrop-blur">
             {onBack && (
                 <Button
                     type="button"
@@ -42,7 +47,7 @@ export default function ChatHeader({ participant, onBack }: ChatHeaderProps) {
                 <h2 className="truncate text-sm font-semibold">{name}</h2>
 
                 <div className="text-xs text-muted-foreground">
-                    {isOnline ? "Online" : "Offline"}
+                    {isTyping ? "Typing..." : isOnline ? "Online" : "Offline"}
                 </div>
             </div>
         </div>

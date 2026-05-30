@@ -1,4 +1,4 @@
-import { User, LogOut } from "lucide-react";
+import { User, LogOut, Sun, Moon } from "lucide-react";
 import { useNavigate } from "react-router";
 
 import {
@@ -17,10 +17,18 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/shared/api/errors";
 import { useAuth } from "@/app/providers/auth";
 import { useMutation } from "@tanstack/react-query";
+import { useTheme } from "@/shared/lib/theme/useTheme";
 
 export default function ProfileDropdown() {
     const navigate = useNavigate();
     const { user, setUser } = useAuth();
+    const { theme, setTheme } = useTheme();
+
+    const isDark = theme === "dark";
+
+    function handleThemeToggle() {
+        setTheme(isDark ? "light" : "dark");
+    }
 
     const logoutMutation = useMutation({
         mutationFn: async () => {
@@ -63,14 +71,29 @@ export default function ProfileDropdown() {
             <DropdownMenuContent className="w-40" align="start">
                 <DropdownMenuGroup>
                     <DropdownMenuLabel>My Account</DropdownMenuLabel>
+
                     <DropdownMenuItem onClick={() => navigate('/me')}>
                         Profile
                     </DropdownMenuItem>
+
                     <DropdownMenuItem onClick={() => navigate('/connections')}>
                         Connections
                     </DropdownMenuItem>
-                    <DropdownMenuItem onClick={() => navigate('/chats')}>
-                        Chats
+                </DropdownMenuGroup>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuGroup>
+                    <DropdownMenuLabel>Settings</DropdownMenuLabel>
+                    
+                    <DropdownMenuItem onClick={handleThemeToggle}>
+                        {isDark ? (
+                            <Sun size={14} className="mr-1" />
+                        ) : (
+                            <Moon size={14} className="mr-1" />
+                        )}
+
+                        {isDark ? "Light mode" : "Dark mode"}
                     </DropdownMenuItem>
                 </DropdownMenuGroup>
 

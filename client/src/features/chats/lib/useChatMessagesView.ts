@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
-import { useMarkChatMessagesAsRead } from "../api/mutations";
 import { useChatMessages, useUnreadMessagesCount } from "../api/queries";
 import type { ChatViewModel } from "../model/types";
+import { getFirstUnreadMessageId } from "./getMessageItems";
 
 export function useChatMessagesView(
     chat: ChatViewModel | null,
@@ -12,7 +12,7 @@ export function useChatMessagesView(
 
     const messagesQuery = useChatMessages(chatId);
     const unreadCountQuery = useUnreadMessagesCount(chatId);
-    const markAsReadMutation = useMarkChatMessagesAsRead(authUserId);
+    const unreadCount = unreadCountQuery.data ?? chat?.chat.unreadCount ?? 0;
 
     const messages = useMemo(
         () =>
@@ -22,28 +22,57 @@ export function useChatMessagesView(
         [messagesQuery.data]
     );
 
-    useEffect(() => {
-        if (!chatId || !authUserId || !messagesQuery.isSuccess) return;
+    const computedFirstUnreadMessageId = useMemo(() => {
+        if (chatId == null || authUserId == null || !messagesQuery.isSuccess) {
+            return null;
+        }
 
-        const hasUnreadIncomingMessages = messages.some(
-            (message) => message.senderId !== authUserId && !message.isRead
-        );
+        return getFirstUnreadMessageId(messages, authUserId) ?? null;
+    }, [authUserId, chatId, messages, messagesQuery.isSuccess]);
 
-        if (!hasUnreadIncomingMessages || markAsReadMutation.isPending) return;
+    const [unreadDividerOverride, setUnreadDividerOverride] = useState<{
+        chatId: number | null;
+        firstUnreadMessageId: number | null;
+    } | null>(null);
 
-        markAsReadMutation.mutate(chatId);
-    }, [
-        authUserId,
-        chatId,
-        markAsReadMutation,
-        messages,
-        messagesQuery.isSuccess,
-    ]);
+    const clearUnreadDivider = useCallback(() => {
+        setUnreadDividerOverride({
+            chatId,
+            firstUnreadMessageId: null,
+        });
+    }, [chatId]);
+
+    const showUnreadDividerAt = useCallback(
+        (messageId: number) => {
+            setUnreadDividerOverride((current) => {
+                if (
+                    current?.chatId === chatId &&
+                    current.firstUnreadMessageId != null
+                ) {
+                    return current;
+                }
+
+                return {
+                    chatId,
+                    firstUnreadMessageId: messageId,
+                };
+            });
+        },
+        [chatId]
+    );
+
+    const firstUnreadMessageId =
+        unreadDividerOverride?.chatId === chatId
+            ? unreadDividerOverride.firstUnreadMessageId
+            : computedFirstUnreadMessageId;
 
     return {
         chatId,
         messages,
         messagesQuery,
-        unreadCount: unreadCountQuery.data ?? chat?.chat.unreadCount ?? 0,
+        unreadCount,
+        firstUnreadMessageId,
+        clearUnreadDivider,
+        showUnreadDividerAt,
     };
 }
