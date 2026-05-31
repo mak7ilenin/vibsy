@@ -16,6 +16,7 @@ import {
     RegistrationPage,
     WelcomePage,
 } from "./LazyPages";
+import ProtectedAppLayout from "../layouts/ProtectedAppLayout";
 
 function lazyElement(Page: React.ComponentType, loaderClassName?: string) {
     return (
@@ -58,27 +59,30 @@ export const router = createBrowserRouter([
                         element: <ProtectedRoute />,
                         children: [
                             {
-                                path: "/me",
-                                element: lazyElement(MyProfilePage)
-                            },
-                            {
-                                path: "/recommendations",
-                                element: lazyElement(RecommendationsPage)
-                            },
-                            {
-                                path: "/connections",
-                                element: lazyElement(ConnectionsPage)
-                            },
-                            {
-                                path: "/chats",
-                                element: lazyElement(ChatsPage)
-                            },
-                            {
-                                // TODO: If backend later exposes a publicId/slug/conversationKey,
-                                // prefer that opaque value over numeric database ids in URLs.
-                                path: "/chats/:chatId",
-                                element: lazyElement(ChatsPage)
-                            },
+                                element: <ProtectedAppLayout />,
+                                children: [
+                                    {
+                                        path: "/me",
+                                        element: lazyElement(MyProfilePage)
+                                    },
+                                    {
+                                        path: "/recommendations",
+                                        element: lazyElement(RecommendationsPage)
+                                    },
+                                    {
+                                        path: "/connections",
+                                        element: lazyElement(ConnectionsPage)
+                                    },
+                                    {
+                                        path: "/chats",
+                                        element: lazyElement(ChatsPage)
+                                    },
+                                    {
+                                        path: "/chats/:chatId",
+                                        element: lazyElement(ChatsPage)
+                                    },
+                                ]
+                            }
                         ],
                     },
                 ],

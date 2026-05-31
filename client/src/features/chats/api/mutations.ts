@@ -51,9 +51,6 @@ export function useSendChatMessage(chatId: number | null, authUserId: number) {
                     queryKey: chatQueryKeys.messages(chatId),
                 }),
                 queryClient.invalidateQueries({
-                    queryKey: chatQueryKeys.unreadCount(chatId),
-                }),
-                queryClient.invalidateQueries({
                     queryKey: chatQueryKeys.list(),
                 }),
             ]);
@@ -78,11 +75,6 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
             return markChatMessagesAsRead(chatId);
         },
         onSuccess: (_data, chatId) => {
-            queryClient.setQueryData<number>(
-                chatQueryKeys.unreadCount(chatId),
-                0
-            );
-
             queryClient.setQueryData<ChatViewModel[]>(
                 chatQueryKeys.list(),
                 (oldChats = []) =>
@@ -120,6 +112,11 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
                     };
                 }
             );
+        },
+        onSettled: () => {
+            void queryClient.invalidateQueries({
+                queryKey: chatQueryKeys.list(),
+            });
         },
     });
 }

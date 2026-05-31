@@ -4,7 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatDto, ChatViewModel } from "../model/types";
 
-import { useChatSocket } from "./useChatSocket";
+import { useChatSocket } from "../lib/useChatSocket";
 
 export function useSubscribeToChatList(
     authUserId: number | null,
@@ -23,13 +23,6 @@ export function useSubscribeToChatList(
                 const isOpenedChat = selectedChatId === updatedChat.id;
                 const shouldClearUnreadCount =
                     isOpenedChat && isSelectedChatAtBottom;
-
-                if (shouldClearUnreadCount) {
-                    queryClient.setQueryData<number>(
-                        chatQueryKeys.unreadCount(updatedChat.id),
-                        0
-                    );
-                }
 
                 queryClient.setQueryData<ChatViewModel[]>(
                     chatQueryKeys.list(),
@@ -53,7 +46,7 @@ export function useSubscribeToChatList(
                                 ...updatedChat,
                                 unreadCount: shouldClearUnreadCount
                                     ? 0
-                                    : updatedChat.unreadCount,
+                                    : existing.chat.unreadCount,
                             },
                         };
 

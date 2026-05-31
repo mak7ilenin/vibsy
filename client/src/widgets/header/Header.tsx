@@ -5,12 +5,20 @@ import { Button } from "@/shared/ui/button";
 import LogoIcon from '@/shared/assets/logo-text.svg?react';
 
 import { useAuth } from '@/app/providers/auth';
+import { useChats } from "@/features/chats/api/queries";
 import ThemeToggle from "./ui/ThemeToggle";
 import ProfileDropdown from './ui/ProfileDropdown';
 import ChatsButton from './ui/ChatsButton';
 
 export default function Header() {
     const { isAuthenticated, user } = useAuth();
+    const shouldShowProtectedActions = isAuthenticated && !!user?.profileCompleted;
+    const chatsQuery = useChats(shouldShowProtectedActions ? user.id : undefined);
+    const unreadCount =
+        chatsQuery.data?.reduce(
+            (total, item) => total + (item.chat.unreadCount ?? 0),
+            0
+        ) ?? 0;
 
     return (
         <header className="flex justify-between pt-5 h-20 sm:h-38 sm:p-0 gap-5">
@@ -28,8 +36,8 @@ export default function Header() {
                         <LoginButton />
                     ) : (
                         <>
-                            {user?.profileCompleted && (
-                                <ChatsButton unreadCount={0} />
+                            {shouldShowProtectedActions && (
+                                <ChatsButton unreadCount={unreadCount} />
                             )}
                             <ProfileButton />
                         </>

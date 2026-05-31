@@ -68,3 +68,21 @@ export type ChatViewModel = {
 export type SendMessageRequest = {
     content: string;
 };
+
+export type ChatNotificationEvent = {
+    chatId: number;
+    senderId: number;
+    content: string;
+}
+
+export type ChatNotification = {
+    sender: PublicUserSummary;
+    chatId: number;
+    content: string;
+}
+
+export type NewMessageNotificationParams = {
+    sender: PublicUserSummary;
+    messageContent: string;
+    onClick?: () => void;
+}
