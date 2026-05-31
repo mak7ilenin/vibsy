@@ -96,12 +96,35 @@ node scripts/seed.js
 
 This creates 100 fake users with completed profiles and bios, spread across cities with varied matching preferences and interests.
 
-### Drop all data
+### Drop seed users
 
 ```bash
 node scripts/drop.js
 ```
 
-This wipes all users, profiles, connections, chats and messages, and resets auto-increment IDs. Run `node scripts/seed.js` again to reload.
+This removes users created by the seed script. Run `node scripts/seed.js` again to reload.
 
 ---
+
+## Matching Algorithm
+
+Users are recommended based on a scoring system that compares biographical data points between profiles.
+
+### Filters (must all pass before scoring)
+- **Profile completed** - only users with fully completed profiles are recommended
+- **Location radius** - both users must be within each other's specified radius
+- **Gender preference** - `looking_for` must match the other user's gender both ways
+- **Age range** - each user's age must fall within the other's preferred age range
+
+### Scoring (max 80 points)
+| Data point | Points |
+|---|---|
+| Relationship type match | 20 |
+| Vibe match | 15 |
+| Activity level match | 10 |
+| Sleep schedule match | 5 |
+| Smoking compatibility | 5 |
+| Drinking compatibility | 5 |
+| Shared interests (10 per shared, max 20) | 20 |
+
+Users are ranked by score, highest first. A maximum of 10 recommendations are returned at a time. Already connected, pending and dismissed users are excluded.
