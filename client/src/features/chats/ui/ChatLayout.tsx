@@ -4,7 +4,7 @@ import { useNavigate } from "react-router";
 import { cn } from "@/shared/lib/utils";
 
 import { useChats } from "../api/queries";
-import { useSubscribeToChatList } from "../api/useSubscribeToChatList";
+import { useSubscribeToChatList } from "../lib/useSubscribeToChatList";
 import { useSelectedChat } from "../lib/useSelectedChat";
 import type { ChatViewModel } from "../model/types";
 

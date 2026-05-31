@@ -14,13 +14,11 @@ import type { ChatViewModel } from "../model/types";
 import {
     getChatMessages,
     getChats,
-    getUnreadMessagesCount,
 } from "./index";
 import {
     getMockChatUserSummary,
     getMockChatViewModels,
     getMockMessagesPage,
-    getMockUnreadCount,
 } from "./mock";
 
 const latestMessagesPageParam = -1;
@@ -96,24 +94,6 @@ export function useChatMessages(chatId: number | null) {
             return oldestLoadedPageNumber > 0
                 ? oldestLoadedPageNumber - 1
                 : undefined;
-        },
-        enabled: chatId != null,
-    });
-}
-
-export function useUnreadMessagesCount(chatId: number | null) {
-    return useQuery({
-        queryKey: chatId != null
-            ? chatQueryKeys.unreadCount(chatId)
-            : ["chats", "unread-count", "idle"],
-        queryFn: async () => {
-            if (chatId == null) {
-                throw new Error("A chat must be selected to load unread count.");
-            }
-
-            if (isMockMode) return getMockUnreadCount(chatId);
-
-            return getUnreadMessagesCount(chatId);
         },
         enabled: chatId != null,
     });

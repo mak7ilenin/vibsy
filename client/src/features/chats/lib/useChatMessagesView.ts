@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { useChatMessages, useUnreadMessagesCount } from "../api/queries";
+import { useChatMessages } from "../api/queries";
 import type { ChatViewModel } from "../model/types";
 import { getFirstUnreadMessageId } from "./getMessageItems";
 
@@ -11,8 +11,7 @@ export function useChatMessagesView(
     const chatId = chat?.chat.id ?? null;
 
     const messagesQuery = useChatMessages(chatId);
-    const unreadCountQuery = useUnreadMessagesCount(chatId);
-    const unreadCount = unreadCountQuery.data ?? chat?.chat.unreadCount ?? 0;
+    const unreadCount = chat?.chat.unreadCount ?? 0;
 
     const messages = useMemo(
         () =>

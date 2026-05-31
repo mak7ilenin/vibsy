@@ -6,9 +6,9 @@ import { getErrorMessage } from "@/shared/api/errors";
 import { Card } from "@/shared/ui/card";
 
 import { useMarkChatMessagesAsRead } from "../api/mutations";
-import { useChatTyping } from "../api/useChatTyping";
-import { useChatSocket } from "../api/useChatSocket";
-import { useSubscribeToChatMessages } from "../api/useSubscribeToChatMessages";
+import { useChatTyping } from "../lib/useChatTyping";
+import { useChatSocket } from "../lib/useChatSocket";
+import { useSubscribeToChatMessages } from "../lib/useSubscribeToChatMessages";
 import { getChatDisplayName } from "../lib/getChatDisplayName";
 import { useChatMessagesView } from "../lib/useChatMessagesView";
 import { useMessageListScroll } from "../lib/useMessageListScroll";
@@ -51,6 +51,7 @@ export default function ChatWindow({
         chatId,
         messages,
         messagesQuery,
+        unreadCount,
         firstUnreadMessageId,
         clearUnreadDivider,
         showUnreadDividerAt,
@@ -58,11 +59,6 @@ export default function ChatWindow({
 
     const clearLocalUnreadCaches = useCallback(
         (readChatId: number) => {
-            queryClient.setQueryData<number>(
-                chatQueryKeys.unreadCount(readChatId),
-                0
-            );
-
             queryClient.setQueryData<ChatViewModel[]>(
                 chatQueryKeys.list(),
                 (oldChats = []) =>
@@ -107,6 +103,13 @@ export default function ChatWindow({
         },
         [authUserId, clearLocalUnreadCaches, markAsReadMutation]
     );
+
+    useEffect(() => {
+        if (chatId == null || unreadCount <= 0) return;
+
+        clearUnreadDivider();
+        scheduleMarkAsRead(chatId);
+    }, [chatId, clearUnreadDivider, scheduleMarkAsRead, unreadCount]);
 
     const {
         viewportRef,

@@ -6,6 +6,7 @@ import { chatSocketDestinations } from "../model/socketDestinations";
 import type {
     ChatDto,
     ChatMessageDto,
+    ChatNotificationEvent,
     ChatTypingEvent,
     SendMessageRequest,
     SendTypingRequest,
@@ -74,6 +75,16 @@ export function useChatSocket() {
         [socket]
     );
 
+    const subscribeToChatNotifications = useCallback(
+        (authUserId: number, handler: (event: ChatNotificationEvent) => void) => {
+            return socket.subscribe<ChatNotificationEvent>({
+                destination: chatSocketDestinations.chatNotifications(authUserId),
+                handler,
+            });
+        },
+        [socket]
+    );
+
     return {
         isConnected,
         sendMessage,
@@ -81,5 +92,6 @@ export function useChatSocket() {
         subscribeToChatMessages,
         subscribeToChatListUpdates,
         subscribeToTyping,
+        subscribeToChatNotifications,
     };
 }

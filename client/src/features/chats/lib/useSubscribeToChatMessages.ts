@@ -3,7 +3,7 @@ import { type InfiniteData, useQueryClient } from "@tanstack/react-query";
 
 import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatMessageDto, PageDto } from "../model/types";
-import { useChatSocket } from "./useChatSocket";
+import { useChatSocket } from "../lib/useChatSocket";
 
 type UseSubscribeToChatMessagesParams = {
     chatId: number | null;
@@ -36,9 +36,9 @@ export function useSubscribeToChatMessages({
             const messageForCache =
                 isIncomingMessage && isAtBottom
                     ? {
-                          ...message,
-                          isRead: true,
-                      }
+                        ...message,
+                        isRead: true,
+                    }
                     : message;
             let didAppendMessage = false;
 
