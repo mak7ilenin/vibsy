@@ -44,11 +44,11 @@ public class ConnectionController {
                             description = "Missing or invalid JWT",
                             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
             })
-    @GetMapping
-    public List<ConnectionResponse> getConnections(Authentication authentication) {
+        @GetMapping
+        public List<Long> getConnections(Authentication authentication) {
         Long userId = Long.parseLong(authentication.getName());
         return connectionService.getConnections(userId);
-    }
+        }
 
     @Operation(
             summary = "Incoming pending requests",

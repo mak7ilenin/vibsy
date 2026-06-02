@@ -79,12 +79,14 @@ public class ConnectionService {
         connectionRepository.delete(connection);
     }
 
-    // Get all connections for a user (any status)
+    // Get all accepted connections for a user - returns only the other user's id
     @Transactional(readOnly = true)
-    public List<ConnectionResponse> getConnections(Long userId) {
-        return connectionRepository.findAllByUserId(userId)
+    public List<Long> getConnections(Long userId) {
+        return connectionRepository.findAcceptedByUserId(userId, ConnectionStatus.ACCEPTED)
                 .stream()
-                .map(ConnectionResponse::from)
+                .map(c -> c.getRequester().getId().equals(userId)
+                        ? c.getReceiver().getId()
+                        : c.getRequester().getId())
                 .toList();
     }
 
