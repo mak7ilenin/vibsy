@@ -1,76 +1,93 @@
-# Match-Me (Web)
+# Vibsy - Match-Me (Web)
 
-**Java version:** **21** — enforced by the Gradle toolchain in [`server/build.gradle`](server/build.gradle) (`java.toolchain.languageVersion`).
+Vibsy is a dating and connection platform that matches people based on personality, lifestyle and interests. Users complete a profile, get matched with compatible people nearby, connect and chat in real time.
 
-## Documentation
+## Tech Stack
 
-| Document                                               | Contents                                                                                      |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| [`REQUIREMENTS_AND_PLAN.md`](REQUIREMENTS_AND_PLAN.md) | Original brief, **implementation outline** (features, endpoints, user stories), deliverables. |
-| [`DB_SCHEMA.md`](DB_SCHEMA.md)                         | Database structure in **DBML** (tables, indexes, refs).                                       |
-| [`KEY_PACKAGES_BACKEND.md`](KEY_PACKAGES_BACKEND.md)   | Backend **Gradle / Spring Boot** dependencies and roles.                                      |
-
-**Suggested read order:** requirements → schema → packages (or packages first if you are only setting up the JVM stack).
+- **Backend:** Java 21, Spring Boot, Spring Data JPA, Spring Security, STOMP WebSocket, Flyway
+- **Database:** PostgreSQL with PostGIS for proximity-based location filtering
+- **Frontend:** React, TypeScript, Vite
 
 ---
 
-## Prerequisites
+## Requirements
 
-- **JDK 21** (Gradle uses the toolchain from `server/build.gradle`).
-- **Docker** — the app uses Spring Boot’s Docker Compose integration to run PostgreSQL (PostGIS) from `server/compose.postgres.yaml` when you start the server.
+- Java 21
+- Node.js 18+
+- Docker (or PostgreSQL installed locally)
 
 ---
 
-## Start the backend
+## Setup and Installation
 
-All commands below assume your shell’s working directory is **`server/`** (where `gradlew` and `compose.postgres.yaml` live).
-
-1. **Start Docker** (Docker Desktop or the daemon on Linux).
-
-2. **Run the application:**
-
-   ```bash
-   cd server
-   ./gradlew bootRun
-   ```
-
-   On Windows:
-
-   ```bat
-   cd server
-   gradlew.bat bootRun
-   ```
-
-3. **Wait for** a log line like `Tomcat started on port 8080` and `Started WebApplication in … seconds`.
-
-4. **Open** the API base URL: [http://localhost:8080](http://localhost:8080).  
-   API docs (SpringDoc): [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html) (path may vary slightly with your SpringDoc version).
-
-Spring Boot starts the Postgres container from `compose.postgres.yaml`, applies **Flyway** migrations, then serves the app. When you stop the process (Ctrl+C), the configured lifecycle can stop the compose services as well.
-
-### Run tests
+### 1. Start the backend
 
 ```bash
 cd server
-./gradlew test
+./gradlew bootRun
 ```
 
-### Build a runnable JAR
+On Windows:
+```bat
+cd server
+gradlew.bat bootRun
+```
+
+Wait for `Tomcat started on port 8080`.
+
+### 2. Start the frontend
 
 ```bash
-cd server
-./gradlew bootJar
-java -jar build/libs/app.jar
+cd client
+npm install
+npm run dev
 ```
 
-(Run the JAR from `server/` so `compose.postgres.yaml` resolves the same way, or set `spring.docker.compose.file` to an absolute path.)
+Create a `.env` file in `client/` (copy from `.env.example`).
+
+Frontend runs at [http://localhost:5173](http://localhost:5173).
+
+### 3. Running without Docker
+
+If Docker is not available, install PostgreSQL locally and add this to `server/src/main/resources/application.properties`: `spring.docker.compose.enabled=false`.
+
+Database credentials: `mydatabase` / `myuser` / `secret`
 
 ---
 
-## Configuration notes
+## REST API Endpoints
 
-- Database URL and credentials are in `server/src/main/resources/application.properties` and match `compose.postgres.yaml` (`mydatabase` / `myuser` / `secret`).
-- Until you add custom security for the match-me flows, Spring Security may log a **generated development password**; replace that with your JWT/login setup per `REQUIREMENTS_AND_PLAN.md`.
+Full API docs available at [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+
+---
+
+## WebSocket Endpoints
+
+The app uses WebSocket (STOMP over SockJS) for real-time features.
+
+**Connect to:** `ws://localhost:8080/ws`
+
+### Subscribe (listen for events)
+
+| Topic | Description |
+| --- | --- |
+| `/topic/chat/{chatId}` | New messages in a chat |
+| `/topic/chat/{chatId}/typing` | Typing indicator from the other user |
+| `/topic/user/{userId}/chats` | Chat list updates - use to reorder by most recent |
+| `/topic/user/{userId}/notifications` | Global new message notifications |
+| `/topic/presence` | Online/offline status updates |
+
+### Send (publish events)
+
+| Destination | Description |
+| --- | --- |
+| `/app/chat/{chatId}/send` | Send a message |
+| `/app/chat/{chatId}/typing` | Send typing status |
+
+### Notes
+- Only chat participants can subscribe to `/topic/chat/{chatId}`
+- Only chat participants can send typing events 
+- Heartbeat every 10 seconds to keep connections alive
 
 ---
 
@@ -106,6 +123,36 @@ This removes users created by the seed script. Run `node scripts/seed.js` again 
 
 ---
 
+## Project Structure
+
+```
+match-me-web/
+  server/                          # Spring Boot backend
+    src/main/java/com/example/web/
+      auth/                        # Registration, login, JWT
+      chat/                        # Chat, messages, WebSocket
+      config/                      # Security, CORS, WebSocket config
+      connection/                  # Connection requests
+      dismissal/                   # Recommendation dismissals
+      profile/                     # Profile, bio, interests
+      recommendation/              # Matching algorithm
+      user/                        # User endpoints
+    src/main/resources/
+      db/migration/                # Flyway SQL migrations
+      application.properties       # App configuration
+  client/                          # React + TypeScript frontend
+    src/
+      app/                         # Routes and layouts
+      entities/                    # TypeScript entity types
+      features/                    # Feature modules
+      pages/                       # Page components
+      shared/                      # Shared components and utils
+      widgets/                     # Reusable UI widgets
+  scripts/
+    seed.js                        # Creates 100 test users
+    drop.js                        # Removes seed users
+```
+
 ## Matching Algorithm
 
 Users are recommended based on a scoring system that compares biographical data points between profiles.
@@ -128,3 +175,7 @@ Users are recommended based on a scoring system that compares biographical data 
 | Shared interests (10 per shared, max 20) | 20 |
 
 Users are ranked by score, highest first. A maximum of 10 recommendations are returned at a time. Already connected, pending and dismissed users are excluded.
+
+---
+
+## Made by Andrii Myronenko, Maksim Dzjubenko & Margreth Säinas
