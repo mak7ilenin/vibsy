@@ -1,0 +1,2 @@
+export const MAX_SELECTED_INTERESTS = 8;
+export const INITIAL_VISIBLE_INTERESTS = 12;

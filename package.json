@@ -1,5 +1,10 @@
 {
   "dependencies": {
     "pg": "^8.21.0"
+  },
+  "scripts": {
+    "seed": "node scripts/seed.js",
+    "seed:drop": "node scripts/drop.js",
+    "seed:emails": "node scripts/seed-emails.js"
   }
 }

@@ -34,7 +34,7 @@ async function drop() {
         );
         DELETE FROM profiles WHERE user_id IN (SELECT id FROM users WHERE email LIKE '%@matchme.test');
         DELETE FROM users WHERE email LIKE '%@matchme.test';
-  `);
+    `);
 
     console.log("Done! Seed users removed.");
     await client.end();

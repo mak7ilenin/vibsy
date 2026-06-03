@@ -1,20 +1,19 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
+import { useQuery } from "@tanstack/react-query";
 
 import {
+    getInterests,
     getMyBio,
     getMyProfile,
-    patchBio,
-    patchProfile,
 } from "@/entities/profile/api";
-import type { PatchBioRequest, PatchProfileRequest } from "@/entities/profile/model/dto";
 import type { Profile } from "@/entities/profile/model/types";
+import { mapProfileDtoToProfile } from "@/entities/profile/lib/mappers";
 import { isMockMode } from "@/shared/config/env";
 
-import { profile as mockProfile } from "../api/mock";
-import { mapProfileDtoToProfile } from "@/entities/profile/lib/mappers";
+import { mockInterests, profile as mockProfile } from "../api/mock";
+import { mapInterestsDtoToInterests } from "../lib/mappers";
 
-export const myProfileQueryKey = ["me", "profile"];
+export const myProfileQueryKey = ["me", "profile"] as const;
+export const interestsQueryKey = ["interests"] as const;
 
 export function useMyProfile() {
     return useQuery<Profile>({
@@ -32,50 +31,14 @@ export function useMyProfile() {
     });
 }
 
-export function usePatchProfile() {
-    const queryClient = useQueryClient();
+export function useInterests() {
+    return useQuery<string[]>({
+        queryKey: interestsQueryKey,
+        queryFn: async () => {
+            if (isMockMode) return mockInterests;
 
-    return useMutation({
-        mutationFn: async (payload: PatchProfileRequest) => {
-            if (isMockMode) {
-                return null;
-            }
-
-            return patchProfile(payload);
-        },
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: myProfileQueryKey,
-            });
-
-            toast.success("Profile updated");
-        },
-        onError: () => {
-            toast.error("Could not update profile");
-        },
-    });
-}
-
-export function usePatchBio() {
-    const queryClient = useQueryClient();
-
-    return useMutation({
-        mutationFn: async (payload: PatchBioRequest) => {
-            if (isMockMode) {
-                return null;
-            }
-
-            return patchBio(payload);
-        },
-        onSuccess: async () => {
-            await queryClient.invalidateQueries({
-                queryKey: myProfileQueryKey,
-            });
-
-            toast.success("Profile updated");
-        },
-        onError: () => {
-            toast.error("Could not update profile");
+            const interests = await getInterests();
+            return mapInterestsDtoToInterests(interests);
         },
     });
 }

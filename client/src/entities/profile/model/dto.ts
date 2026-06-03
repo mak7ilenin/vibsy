@@ -52,3 +52,8 @@ export type PatchBioRequest = Omit<
 >;
 
 export type MeProfileDto = ProfileDto & BioDto;
+
+export type InterestDto = {
+    id: number;
+    name: string;
+};

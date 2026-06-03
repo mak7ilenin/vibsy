@@ -4,7 +4,8 @@ import type {
     ProfileDto,
     BioDto,
     PatchBioRequest,
-    PatchProfileRequest
+    PatchProfileRequest,
+    InterestDto,
 } from "../model/dto";
 
 export function getMyProfile() {
@@ -41,6 +42,12 @@ export function getUserBio(userId: number) {
 
 export function getUserProfile(userId: number) {
     return api<ProfileDto>(`/users/${userId}/profile`, {
+        method: 'GET',
+    });
+}
+
+export function getInterests() {
+    return api<InterestDto[]>("/interests", {
         method: 'GET',
     });
 }
