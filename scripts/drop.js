@@ -2,11 +2,11 @@ const { Client } = require("pg");
 
 // Connect to same database the backend uses
 const client = new Client({
-    host: "localhost",
-    port: 5432,
-    database: "mydatabase",
-    user: "myuser",
-    password: "secret",
+    host: process.env.POSTGRES_HOST || "localhost",
+    port: Number(process.env.POSTGRES_PORT || 5432),
+    database: process.env.POSTGRES_DB || "mydatabase",
+    user: process.env.POSTGRES_USER || "myuser",
+    password: process.env.POSTGRES_PASSWORD || "secret",
 });
 
 async function drop() {

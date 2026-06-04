@@ -1,4 +1,4 @@
-import pg from 'pg';
+const pg = require("pg");
 
 const { Pool } = pg;
 
@@ -10,7 +10,7 @@ const pool = new Pool({
     password: process.env.POSTGRES_PASSWORD || "secret",
 });
 
-async function showSeedEmails() {
+async function showSeedCredentials() {
     try {
         const result = await pool.query(`
             SELECT email
@@ -39,4 +39,4 @@ async function showSeedEmails() {
     }
 }
 
-showSeedEmails();
+showSeedCredentials();

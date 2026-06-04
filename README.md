@@ -12,13 +12,197 @@ Vibsy is a dating and connection platform that matches people based on personali
 
 ## Requirements
 
-- Java 21
-- Node.js 18+
-- Docker (or PostgreSQL installed locally)
+- Docker for the Docker setup
+- Java 21 and Node.js 18+ for manual setup
+- PostgreSQL locally only if you are not using Docker
 
 ---
 
-## Setup and Installation
+## Quick Start
+
+### 1. Development Docker
+
+Use this when developing locally and opening the app on the same machine.
+
+From the project root:
+
+```bash
+docker compose -f compose.dev.yaml up --build
+```
+
+Open:
+
+```txt
+http://localhost:5173
+```
+
+Useful URLs:
+
+- Frontend: [http://localhost:5173](http://localhost:5173)
+- Backend: [http://localhost:8080](http://localhost:8080)
+- Swagger: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
+
+This starts the Vite frontend, Spring Boot backend, and PostgreSQL/PostGIS database together.
+
+### 2. Production-Like Docker
+
+Use this when you want to test the built app locally.
+
+First create `.env.prod` from `.env.prod.example`.
+
+`.env.prod` should contain:
+
+```env
+POSTGRES_DB=mydatabase
+POSTGRES_USER=myuser
+POSTGRES_PASSWORD=change-me
+APP_JWT_SECRET=replace-with-real-base64-secret
+VITE_API_URL=/api
+VITE_WS_URL=/ws
+APP_ALLOWED_ORIGINS=http://localhost:5173,http://localhost,https://*.ngrok-free.dev
+```
+
+Then run:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod up --build
+```
+
+Open:
+
+```txt
+http://localhost
+```
+
+In this mode, nginx serves the frontend and forwards:
+
+- `/api` to the backend
+- `/ws` to the WebSocket endpoint
+
+### 3. Share With Ngrok
+
+Use this when you want to share the app with people.
+
+For ngrok sharing, `.env.prod` must use:
+
+```env
+VITE_API_URL=/api
+VITE_WS_URL=/ws
+APP_ALLOWED_ORIGINS=http://localhost:5173,http://localhost,https://*.ngrok-free.dev
+```
+
+Start production-like Docker:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod up --build
+```
+
+In another terminal:
+
+```bash
+ngrok http 80
+```
+
+Send the HTTPS ngrok URL to reviewers.
+
+This is recommended because nginx serves the frontend and forwards `/api` and `/ws` to the backend through the same ngrok URL.
+
+Do not use `VITE_API_URL=http://localhost:8080` for ngrok sharing. Other people's browsers cannot access your `localhost:8080`.
+
+## Seed Test Users
+
+There are three seed tools:
+
+- `seed` creates 100 test users by calling the backend API.
+- `seed-credentials` prints emails of seeded users.
+- `seed-drop` removes seeded users.
+
+Run these after the app is already running. They are one-time Docker Compose services, so you do not need to set API or database env variables manually.
+
+### Development Docker
+
+Start the app:
+
+```bash
+docker compose -f compose.dev.yaml up --build
+```
+
+In another terminal:
+
+```bash
+docker compose -f compose.dev.yaml run --rm seed
+docker compose -f compose.dev.yaml run --rm seed-credentials
+docker compose -f compose.dev.yaml run --rm seed-drop
+```
+
+### Production-Like Docker
+
+Start the app:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod up --build
+```
+
+In another terminal:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-credentials
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-drop
+```
+
+These commands also work when sharing through ngrok because the seed containers run inside the Docker network and talk to `api` and `postgres` directly.
+
+### Recommended Reviewer Flow
+
+Start production-like Docker:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod up --build
+```
+
+Seed users:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed
+```
+
+Show test credentials:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-credentials
+```
+
+Open:
+
+```txt
+http://localhost
+```
+
+To share:
+
+```bash
+ngrok http 80
+```
+
+Drop seeded users when done:
+
+```bash
+docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-drop
+```
+
+## Mock Frontend
+
+To run only the frontend with mock data:
+
+```bash
+cd client
+npm run dev:mock
+```
+
+## Manual Setup Without Docker
+
+Manual setup is optional. Use it if you do not want to run the app with Docker.
 
 ### 1. Start the backend
 
@@ -47,7 +231,7 @@ Create a `.env` file in `client/` (copy from `.env.example`).
 
 Frontend runs at [http://localhost:5173](http://localhost:5173).
 
-### 3. Running without Docker
+### 3. Local PostgreSQL without Docker
 
 If Docker is not available, install PostgreSQL locally and add this to `server/src/main/resources/application.properties`: `spring.docker.compose.enabled=false`.
 
@@ -65,7 +249,8 @@ Full API docs available at [http://localhost:8080/swagger-ui.html](http://localh
 
 The app uses WebSocket (STOMP over SockJS) for real-time features.
 
-**Connect to:** `ws://localhost:8080/ws`
+**Development endpoint:** `ws://localhost:8080/ws`  
+**Production-like/ngrok endpoint:** `/ws`
 
 ### Subscribe (listen for events)
 
@@ -88,40 +273,6 @@ The app uses WebSocket (STOMP over SockJS) for real-time features.
 - Only chat participants can subscribe to `/topic/chat/{chatId}`
 - Only chat participants can send typing events 
 - Heartbeat every 10 seconds to keep connections alive
-
----
-
-## Seed and drop test data
-
-The project includes scripts to populate the database with fictitious users for testing and review purposes.
-
-### Prerequisites
-
-From the project root, install the required package once:
-
-```bash
-npm install pg
-```
-
-### Seed 100 users
-
-Make sure the backend is running first, then:
-
-```bash
-node scripts/seed.js
-```
-
-This creates 100 fake users with completed profiles and bios, spread across cities with varied matching preferences and interests.
-
-### Drop seed users
-
-```bash
-node scripts/drop.js
-```
-
-This removes users created by the seed script. Run `node scripts/seed.js` again to reload.
-
----
 
 ## Project Structure
 
@@ -151,6 +302,7 @@ match-me-web/
   scripts/
     seed.js                        # Creates 100 test users
     drop.js                        # Removes seed users
+    seed-credentials.js            # Returns seed users credentials
 ```
 
 ## Matching Algorithm

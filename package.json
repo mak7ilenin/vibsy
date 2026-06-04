@@ -5,6 +5,6 @@
   "scripts": {
     "seed": "node scripts/seed.js",
     "seed:drop": "node scripts/drop.js",
-    "seed:emails": "node scripts/seed-emails.js"
+    "seed:credentials": "node scripts/seed-credentials.js"
   }
 }
