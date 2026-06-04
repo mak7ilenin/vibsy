@@ -49,11 +49,11 @@ services:
       - api
 
   seed:
-    image: node:22-alpine
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.tools
     profiles: ["tools"]
     working_dir: /app
-    volumes:
-      - .:/app
     environment:
       API_BASE_URL: http://api:8080
     command: npm run seed
@@ -61,11 +61,11 @@ services:
       - api
 
   seed-credentials:
-    image: node:22-alpine
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.tools
     profiles: ["tools"]
     working_dir: /app
-    volumes:
-      - .:/app
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
@@ -78,11 +78,11 @@ services:
         condition: service_healthy
 
   seed-drop:
-    image: node:22-alpine
+    build:
+      context: .
+      dockerfile: scripts/Dockerfile.tools
     profiles: ["tools"]
     working_dir: /app
-    volumes:
-      - .:/app
     environment:
       POSTGRES_HOST: postgres
       POSTGRES_PORT: 5432
