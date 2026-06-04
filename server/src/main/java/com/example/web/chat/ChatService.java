@@ -1,5 +1,6 @@
 package com.example.web.chat;
 
+import com.example.web.connection.ConnectionRepository;
 import com.example.web.user.User;
 import com.example.web.user.UserNotFoundException;
 import com.example.web.user.UserRepository;
@@ -13,11 +14,13 @@ public class ChatService {
     private final ChatRepository chatRepository;
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
+    private final ConnectionRepository connectionRepository;
 
-    public ChatService(ChatRepository chatRepository, UserRepository userRepository, MessageRepository messageRepository) {
+    public ChatService(ChatRepository chatRepository, UserRepository userRepository, MessageRepository messageRepository, ConnectionRepository connectionRepository) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
+        this.connectionRepository = connectionRepository;
     }
 
     // Get or create a chat between two users
@@ -41,7 +44,7 @@ public class ChatService {
                     User user2 = userRepository.findById(largerId)
                             .orElseThrow(() -> new UserNotFoundException("User not found"));
                     Chat saved = chatRepository.save(new Chat(user1, user2));
-                    return ChatResponse.from(saved, null, 0L);
+                    return ChatResponse.from(saved, null, 0L, true);
                 });
     }
 
@@ -73,6 +76,9 @@ public class ChatService {
         long unreadCount = messageRepository
                 .countByChatIdAndIsReadFalseAndSenderIdNot(chat.getId(), currentUserId);
 
-        return ChatResponse.from(chat, lastMessage, unreadCount);
+        boolean canMessage = connectionRepository.areConnected(
+            chat.getUser1().getId(), chat.getUser2().getId());
+            
+        return ChatResponse.from(chat, lastMessage, unreadCount, canMessage);
     }
 }

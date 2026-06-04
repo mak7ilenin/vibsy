@@ -10,9 +10,10 @@ public record ChatResponse(
         Instant createdAt,
         Instant updatedAt,
         String lastMessage,
-        Long unreadCount
+        Long unreadCount,
+        boolean canMessage
 ) {
-    public static ChatResponse from(Chat chat, String lastMessage, Long unreadCount) {
+    public static ChatResponse from(Chat chat, String lastMessage, Long unreadCount, boolean canMessage) {
         return new ChatResponse(
                 chat.getId(),
                 chat.getUser1().getId(),
@@ -20,7 +21,8 @@ public record ChatResponse(
                 chat.getCreatedAt(),
                 chat.getUpdatedAt(),
                 lastMessage,
-                unreadCount
+                unreadCount,
+                canMessage
         );
     }
 }
