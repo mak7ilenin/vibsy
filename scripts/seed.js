@@ -112,27 +112,26 @@ function randomAgeRange() {
   return { min, max };
 }
 
-// Register a new user 
+// Register a new user and return a cookie
 async function register(email, password) {
   const res = await fetch(`${BASE_URL}/auth/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),
   });
-  if (!res.ok) throw new Error(`Register failed: ${res.status}`);
-}
 
-// Login and return the session cookie (instead of a bearer token)
-async function login(email, password) {
-  const res = await fetch(`${BASE_URL}/auth/login`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
-  });
-  if (!res.ok) throw new Error(`Login failed: ${res.status}`);
-  const cookie = res.headers.get("set-cookie");
-  if (!cookie) throw new Error("No cookie returned from login");
-  return cookie;
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`Register failed: ${res.status} — ${body}`);
+  }
+
+  const setCookie = res.headers.get("set-cookie");
+
+  if (!setCookie) {
+    throw new Error("No cookie returned from registration");
+  }
+
+  return setCookie.split(";")[0];
 }
 
 // Fill in user's profile
@@ -176,11 +175,8 @@ async function seedUsers(count = 100) {
     const ageRange = randomAgeRange();
 
     try {
-        // Register the user
-        await register(email, password);
-
-        // Login to get session cookie
-        const cookie = await login(email, password);
+        // Register the user and get the cookie
+        const cookie = await register(email, password);
 
         // Fill in profile 
         await patchProfile(cookie, {
