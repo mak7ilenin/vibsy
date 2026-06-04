@@ -52,3 +52,14 @@ export const profile: Profile = {
     online: true,
     profileCompleted: true
 };
+
+export const mockInterests = [
+    "Basketball",
+    "Gaming",
+    "Coding",
+    "Coffee",
+    "Movies",
+    "Music",
+    "Gym",
+    "Travel",
+];

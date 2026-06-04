@@ -11,9 +11,7 @@ import type {
 } from "@/entities/profile/model/dto";
 import { isMockMode } from "@/shared/config/env";
 
-function mockDelay(ms = 500) {
-    return new Promise((resolve) => setTimeout(resolve, ms));
-}
+import { myProfileQueryKey } from "./queries";
 
 export function usePatchProfile() {
     const queryClient = useQueryClient();
@@ -21,15 +19,14 @@ export function usePatchProfile() {
     return useMutation({
         mutationFn: async (payload: PatchProfileRequest) => {
             if (isMockMode) {
-                await mockDelay();
-                return;
+                return null;
             }
 
-            await patchProfile(payload);
+            return patchProfile(payload);
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({
-                queryKey: ["me-profile"],
+                queryKey: myProfileQueryKey,
             });
 
             toast.success("Profile updated");
@@ -46,15 +43,14 @@ export function usePatchBio() {
     return useMutation({
         mutationFn: async (payload: PatchBioRequest) => {
             if (isMockMode) {
-                await mockDelay();
-                return;
+                return null;
             }
 
-            await patchBio(payload);
+            return patchBio(payload);
         },
         onSuccess: async () => {
             await queryClient.invalidateQueries({
-                queryKey: ["me-profile"],
+                queryKey: myProfileQueryKey,
             });
 
             toast.success("Profile updated");

@@ -9,7 +9,7 @@ import type { PatchProfileRequest, PatchBioRequest } from "@/entities/profile/mo
 
 import type { EditProfileFormValues } from "../../model/types";
 import { mapProfileToEditFormValues } from "../../lib/mappers";
-import { usePatchProfile, usePatchBio } from "@/features/me-profile/api/queries";
+import { usePatchProfile, usePatchBio } from "@/features/me-profile/api/mutations";
 
 import type { EditProfileSection } from "./editSections";
 import EditProfileFields from "./EditProfileFields";

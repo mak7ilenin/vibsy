@@ -1,5 +1,6 @@
 import type { Profile } from "@/entities/profile/model/types";
 import type { EditProfileFormValues } from "../model/types";
+import type { InterestDto } from "@/entities/profile/model/dto";
 
 export function mapProfileToEditFormValues(
     profile: Profile
@@ -30,4 +31,8 @@ export function mapProfileToEditFormValues(
         interests: profile.interests ?? [],
         prompts: profile.prompts ?? [],
     };
+}
+
+export function mapInterestsDtoToInterests(interests: InterestDto[]): string[] {
+    return interests.map(({ name }) => name);
 }

@@ -7,7 +7,7 @@ import AboutCard from "./cards/AboutCard";
 import PreferencesCard from "./cards/PreferencesCard";
 import LifestyleCard from "./cards/LifestyleCard";
 import InterestsCard from "./cards/InterestsCard";
-import PromptsCard from "./cards/PromptsCard";
+// import PromptsCard from "./cards/PromptsCard";
 
 import EditProfileSheet from "./edit/EditProfileSheet";
 import type { EditProfileSection } from "./edit/editSections";
@@ -66,10 +66,10 @@ export default function MeProfileView({ profile }: MeProfileViewProps) {
                         onEdit={() => setEditSection("interests")}
                     />
 
-                    <PromptsCard
+                    {/* <PromptsCard
                         profile={profile}
                         onEdit={() => setEditSection("prompts")}
-                    />
+                    /> */}
                 </div>
             </div>
 
