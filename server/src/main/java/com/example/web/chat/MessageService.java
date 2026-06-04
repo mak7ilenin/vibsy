@@ -1,5 +1,6 @@
 package com.example.web.chat;
 
+import com.example.web.connection.ConnectionRepository;
 import com.example.web.user.User;
 import com.example.web.user.UserNotFoundException;
 import com.example.web.user.UserRepository;
@@ -14,13 +15,16 @@ public class MessageService {
     private final MessageRepository messageRepository;
     private final ChatRepository chatRepository;
     private final UserRepository userRepository;
+    private final ConnectionRepository connectionRepository;
 
     public MessageService(MessageRepository messageRepository,
-                          ChatRepository chatRepository,
-                          UserRepository userRepository) {
+                        ChatRepository chatRepository,
+                        UserRepository userRepository,
+                        ConnectionRepository connectionRepository) {
         this.messageRepository = messageRepository;
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
+        this.connectionRepository = connectionRepository;
     }
 
     // Get paginated messages for a chat (page 0 is first page)
@@ -45,6 +49,12 @@ public class MessageService {
         User sender = userRepository.findById(senderId)
                 .orElseThrow(() -> new UserNotFoundException("User not found"));
 
+        // Verify users are still connected
+        Long user1Id = chat.getUser1().getId();
+        Long user2Id = chat.getUser2().getId();
+        if (!connectionRepository.areConnected(user1Id, user2Id))
+            throw new IllegalStateException("You are no longer connected with this user");
+        
         // Save the message
         Message message = messageRepository.save(new Message(chat, sender, content));
 
