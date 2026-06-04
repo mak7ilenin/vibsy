@@ -22,7 +22,7 @@ Vibsy is a dating and connection platform that matches people based on personali
 
 ### 1. Development Docker
 
-Use this when developing locally and opening the app on the same machine.
+Use this for local development.
 
 From the project root:
 
@@ -50,13 +50,21 @@ Use this when you want to test the built app locally.
 
 First create `.env.prod` from `.env.prod.example`.
 
+Generate a JWT secret:
+
+```bash
+docker run --rm node:22-alpine node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+```
+
+Copy the generated value into APP_JWT_SECRET in .env.prod.
+
 `.env.prod` should contain:
 
 ```env
 POSTGRES_DB=mydatabase
 POSTGRES_USER=myuser
 POSTGRES_PASSWORD=change-me
-APP_JWT_SECRET=replace-with-real-base64-secret
+APP_JWT_SECRET=<generated-base64url-secret>
 VITE_API_URL=/api
 VITE_WS_URL=/ws
 APP_ALLOWED_ORIGINS=http://localhost:5173,http://localhost,https://*.ngrok-free.dev
@@ -81,33 +89,15 @@ In this mode, nginx serves the frontend and forwards:
 
 ### 3. Share With Ngrok
 
-Use this when you want to share the app with people.
+To make the app accessible outside your local machine, install `ngrok` and use the `.env.prod` file configured in the previous section.
 
-For ngrok sharing, `.env.prod` must use:
-
-```env
-VITE_API_URL=/api
-VITE_WS_URL=/ws
-APP_ALLOWED_ORIGINS=http://localhost:5173,http://localhost,https://*.ngrok-free.dev
-```
-
-Start production-like Docker:
-
-```bash
-docker compose -f compose.prod.yaml --env-file .env.prod up --build
-```
-
-In another terminal:
+Start the production-like Docker setup, then run:
 
 ```bash
 ngrok http 80
 ```
 
-Send the HTTPS ngrok URL to reviewers.
-
-This is recommended because nginx serves the frontend and forwards `/api` and `/ws` to the backend through the same ngrok URL.
-
-Do not use `VITE_API_URL=http://localhost:8080` for ngrok sharing. Other people's browsers cannot access your `localhost:8080`.
+Ngrok will print a public HTTPS URL. Open it in a browser or share it with anyone who needs access to the app.
 
 ## Seed Test Users
 
@@ -152,44 +142,6 @@ docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-drop
 ```
 
 These commands also work when sharing through ngrok because the seed containers run inside the Docker network and talk to `api` and `postgres` directly.
-
-### Recommended Reviewer Flow
-
-Start production-like Docker:
-
-```bash
-docker compose -f compose.prod.yaml --env-file .env.prod up --build
-```
-
-Seed users:
-
-```bash
-docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed
-```
-
-Show test credentials:
-
-```bash
-docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-credentials
-```
-
-Open:
-
-```txt
-http://localhost
-```
-
-To share:
-
-```bash
-ngrok http 80
-```
-
-Drop seeded users when done:
-
-```bash
-docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-drop
-```
 
 ## Mock Frontend
 
