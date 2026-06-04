@@ -143,15 +143,6 @@ docker compose -f compose.prod.yaml --env-file .env.prod run --rm seed-drop
 
 These commands also work when sharing through ngrok because the seed containers run inside the Docker network and talk to `api` and `postgres` directly.
 
-## Mock Frontend
-
-To run only the frontend with mock data:
-
-```bash
-cd client
-npm run dev:mock
-```
-
 ## Manual Setup Without Docker
 
 Manual setup is optional. Use it if you do not want to run the app with Docker.
@@ -176,10 +167,17 @@ Wait for `Tomcat started on port 8080`.
 ```bash
 cd client
 npm install
+```
+
+Run with the backend API:
+```bash
 npm run dev
 ```
 
-Create a `.env` file in `client/` (copy from `.env.example`).
+Or run with mock data:
+```bash
+npm run dev:mock
+```
 
 Frontend runs at [http://localhost:5173](http://localhost:5173).
 
