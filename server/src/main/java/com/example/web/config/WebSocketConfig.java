@@ -21,9 +21,11 @@ import org.springframework.web.socket.config.annotation.WebSocketMessageBrokerCo
 public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     
     private final ChatRepository chatRepository;
+    private final AllowedOriginsProperties allowedOriginsProperties;
 
-    public WebSocketConfig(ChatRepository chatRepository) {
+    public WebSocketConfig(ChatRepository chatRepository, AllowedOriginsProperties allowedOriginsProperties) {
         this.chatRepository = chatRepository;
+        this.allowedOriginsProperties = allowedOriginsProperties;
     }
 
     @Override
@@ -49,7 +51,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
     public void registerStompEndpoints(StompEndpointRegistry registry) {
         // The websocket endpoint clints connect to
         registry.addEndpoint("/ws")
-                .setAllowedOrigins("http://localhost:5173", "http://localhost")
+                .setAllowedOriginPatterns(allowedOriginsProperties.asArray())
                 .withSockJS(); // Fallback for browsers that don't support websocket
     }
 

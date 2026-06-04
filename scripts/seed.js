@@ -1,4 +1,4 @@
-const BASE_URL = "http://localhost:8080";
+const BASE_URL = process.env.API_BASE_URL || "http://localhost:8080";
 
 const CITIES = [
   { name: "Tallinn", lat: 59.437, lng: 24.7536 },
