@@ -20,148 +20,198 @@ import org.springframework.web.bind.annotation.*;
 @Tag(name = "Connections", description = "Connection requests, responses, and disconnect")
 public class ConnectionController {
 
-    private final ConnectionService connectionService;
+        private final ConnectionService connectionService;
 
-    public ConnectionController(ConnectionService connectionService) {
+        public ConnectionController(ConnectionService connectionService) {
         this.connectionService = connectionService;
-    }
-
-    @Operation(
-            summary = "List my connections",
-            description = "All connection rows where the current user is requester or receiver (any status).",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Connections",
-                            content =
-                                    @Content(
-                                            array =
-                                                    @ArraySchema(
-                                                            schema = @Schema(implementation = ConnectionResponse.class)))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-        @GetMapping
-        public List<Long> getConnections(Authentication authentication) {
-        Long userId = Long.parseLong(authentication.getName());
-        return connectionService.getConnections(userId);
         }
 
-    @Operation(
-            summary = "Incoming pending requests",
-            description = "Connections where you are the receiver and status is pending.",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Pending incoming requests",
-                            content =
-                                    @Content(
-                                            array =
-                                                    @ArraySchema(
-                                                            schema = @Schema(implementation = ConnectionResponse.class)))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @GetMapping("/requests")
-    public List<ConnectionResponse> getIncomingRequests(Authentication authentication) {
-        Long userId = Long.parseLong(authentication.getName());
-        return connectionService.getIncomingRequests(userId);
-    }
+        @Operation(
+                summary = "List my connections",
+                description = "Accepted connected profile/user ids for the current user.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "200",
+                                description = "Connected profile/user ids",
+                                content =
+                                        @Content(
+                                                array =
+                                                        @ArraySchema(
+                                                                schema = @Schema(type = "integer", format = "int64")))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @GetMapping
+        public List<Long> getConnections(Authentication authentication) {
+                Long userId = Long.parseLong(authentication.getName());
+                return connectionService.getConnections(userId);
+        }
 
-    @Operation(
-            summary = "Send a connection request",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "201",
-                            description = "Request created",
-                            content = @Content(schema = @Schema(implementation = ConnectionResponse.class))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @PostMapping("/{receiverId}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ConnectionResponse sendRequest(
-            Authentication authentication,
-            @Parameter(
-                            name = "receiverId",
-                            description = "User id to connect with",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable
-                    Long receiverId) {
-        Long userId = Long.parseLong(authentication.getName());
-        return connectionService.sendRequest(userId, receiverId);
-    }
+        @Operation(
+                summary = "Incoming pending requests",
+                description = "Connections where you are the receiver and status is pending.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "200",
+                                description = "Pending incoming requests",
+                                content =
+                                        @Content(
+                                                array =
+                                                        @ArraySchema(
+                                                                schema = @Schema(implementation = ConnectionResponse.class)))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @GetMapping("/requests")
+        public List<ConnectionResponse> getIncomingRequests(Authentication authentication) {
+                Long userId = Long.parseLong(authentication.getName());
+                return connectionService.getIncomingRequests(userId);
+        }
 
-    @Operation(
-            summary = "Accept or reject a pending request",
-            description = "Only the receiver may respond; use status `accepted` or `rejected`.",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Updated connection",
-                            content = @Content(schema = @Schema(implementation = ConnectionResponse.class))),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @PutMapping("/{connectionId}")
-    public ConnectionResponse respondToRequest(
-            Authentication authentication,
-            @Parameter(
-                            name = "connectionId",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable
-                    Long connectionId,
-            @Parameter(
-                            name = "status",
-                            description = "`accepted` or `rejected`",
-                            in = ParameterIn.QUERY,
-                            required = true,
-                            schema = @Schema(allowableValues = {"accepted", "rejected"}))
-                    @RequestParam
-                    String status) {
-        Long userId = Long.parseLong(authentication.getName());
-        return connectionService.respondToRequest(userId, connectionId, status);
-    }
+        @Operation(
+                summary = "Outgoing pending requests",
+                description = "Connections where you are the requester and status is pending.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "200",
+                                description = "Pending outgoing requests",
+                                content =
+                                        @Content(
+                                                array =
+                                                        @ArraySchema(
+                                                                schema = @Schema(implementation = ConnectionResponse.class)))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @GetMapping("/requests/outgoing")
+        public List<ConnectionResponse> getOutgoingRequests(Authentication authentication) {
+                Long userId = Long.parseLong(authentication.getName());
+                return connectionService.getOutgoingRequests(userId);
+        }
 
-    @Operation(
-            summary = "Disconnect",
-            description = "Remove an accepted or pending connection if you are requester or receiver.",
-            security = @SecurityRequirement(name = "bearerAuth"),
-            responses = {
-                    @ApiResponse(responseCode = "204", description = "Disconnected"),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "Missing or invalid JWT",
-                            content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-            })
-    @DeleteMapping("/{connectionId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void disconnect(
-            Authentication authentication,
-            @Parameter(
-                            name = "connectionId",
-                            in = ParameterIn.PATH,
-                            required = true,
-                            schema = @Schema(type = "integer", format = "int64"))
-                    @PathVariable
-                    Long connectionId) {
-        Long userId = Long.parseLong(authentication.getName());
-        connectionService.disconnect(userId, connectionId);
-    }
+        @Operation(
+                summary = "Send a connection request",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "201",
+                                description = "Request created",
+                                content = @Content(schema = @Schema(implementation = ConnectionResponse.class))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @PostMapping("/{receiverId}")
+        @ResponseStatus(HttpStatus.CREATED)
+        public ConnectionResponse sendRequest(
+                Authentication authentication,
+                @Parameter(
+                                name = "receiverId",
+                                description = "User id to connect with",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long receiverId) {
+                Long userId = Long.parseLong(authentication.getName());
+                return connectionService.sendRequest(userId, receiverId);
+        }
+
+        @Operation(
+                summary = "Accept or reject a pending request",
+                description = "Only the receiver may respond; use status `accepted` or `rejected`.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(
+                                responseCode = "200",
+                                description = "Updated connection",
+                                content = @Content(schema = @Schema(implementation = ConnectionResponse.class))),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @PutMapping("/{connectionId}")
+        public ConnectionResponse respondToRequest(
+                Authentication authentication,
+                @Parameter(
+                                name = "connectionId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long connectionId,
+                @Parameter(
+                                name = "status",
+                                description = "`accepted` or `rejected`",
+                                in = ParameterIn.QUERY,
+                                required = true,
+                                schema = @Schema(allowableValues = {"accepted", "rejected"}))
+                        @RequestParam
+                        String status) {
+                Long userId = Long.parseLong(authentication.getName());
+                return connectionService.respondToRequest(userId, connectionId, status);
+        }
+
+        @Operation(
+                summary = "Disconnect",
+                description = "Remove an accepted or pending connection if you are requester or receiver.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(responseCode = "204", description = "Disconnected"),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @DeleteMapping("/{connectionId}")
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        public void disconnect(
+                Authentication authentication,
+                @Parameter(
+                                name = "connectionId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long connectionId) {
+                Long userId = Long.parseLong(authentication.getName());
+                connectionService.disconnect(userId, connectionId);
+        }
+
+        @Operation(
+                summary = "Disconnect from a connected user",
+                description = "Remove an accepted connection by the other user's profile/user id.",
+                security = @SecurityRequirement(name = "bearerAuth"),
+                responses = {
+                        @ApiResponse(responseCode = "204", description = "Disconnected"),
+                        @ApiResponse(
+                                responseCode = "401",
+                                description = "Missing or invalid JWT",
+                                content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+                })
+        @DeleteMapping("/users/{otherUserId}")
+        @ResponseStatus(HttpStatus.NO_CONTENT)
+        public void disconnectFromUser(
+                Authentication authentication,
+                @Parameter(
+                                name = "otherUserId",
+                                in = ParameterIn.PATH,
+                                required = true,
+                                schema = @Schema(type = "integer", format = "int64"))
+                        @PathVariable
+                        Long otherUserId) {
+                Long userId = Long.parseLong(authentication.getName());
+                connectionService.disconnectFromUser(userId, otherUserId);
+        }
 }

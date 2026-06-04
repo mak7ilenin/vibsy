@@ -98,4 +98,24 @@ public class ConnectionService {
                 .map(ConnectionResponse::from)
                 .toList();
     }
+
+    // Get all outgoing pending requests for a user
+    @Transactional(readOnly = true)
+    public List<ConnectionResponse> getOutgoingRequests(Long userId) {
+        return connectionRepository.findAllByRequesterIdAndStatus(userId, ConnectionStatus.PENDING)
+                .stream()
+                .map(ConnectionResponse::from)
+                .toList();
+    }
+
+    @Transactional
+    public void disconnectFromUser(Long userId, Long otherUserId) {
+        Connection connection = connectionRepository.findBetweenUsers(userId, otherUserId)
+                .orElseThrow(() -> new IllegalArgumentException("Connection not found"));
+
+        if (connection.getStatus() != ConnectionStatus.ACCEPTED)
+            throw new IllegalStateException("Connection is not accepted");
+
+        connectionRepository.delete(connection);
+    }
 }

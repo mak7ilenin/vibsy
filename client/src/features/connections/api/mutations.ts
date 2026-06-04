@@ -4,11 +4,13 @@ import { isMockMode } from "@/shared/config/env";
 
 import {
     deleteConnection,
+    deleteConnectionByUserId,
     respondToConnectionRequest,
     sendConnectionRequest,
 } from "./connections-api";
 import {
     deleteMockConnection,
+    deleteMockConnectionByUserId,
     respondToMockConnectionRequest,
     sendMockConnectionRequest,
 } from "./mock";
@@ -83,6 +85,21 @@ export function useDeleteConnection() {
             }
 
             return deleteConnection(connectionId);
+        },
+        onSuccess: invalidateConnectionData,
+    });
+}
+
+export function useDisconnectConnection(authUserId: number) {
+    const invalidateConnectionData = useInvalidateConnectionData();
+
+    return useMutation({
+        mutationFn: (userId: number) => {
+            if (isMockMode) {
+                return Promise.resolve(deleteMockConnectionByUserId(authUserId, userId));
+            }
+
+            return deleteConnectionByUserId(userId);
         },
         onSuccess: invalidateConnectionData,
     });

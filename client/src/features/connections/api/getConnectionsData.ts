@@ -1,12 +1,15 @@
 import { getUserProfile } from "@/entities/profile/api";
 
-import { getConnections } from "./connections-api";
 import {
-    mapConnectionResponsesToCurrentConnectionsAsync,
+    getConnections,
+    getIncomingConnectionRequests,
+    getOutgoingConnectionRequests,
+} from "./connections-api";
+import {
     mapConnectionResponsesToRequestsAsync,
     mapProfileDtoToConnectionUser,
 } from "../lib/mappers";
-import type { ConnectionUser, ConnectionsData } from "../model/types";
+import type { Connection, ConnectionUser, ConnectionsData } from "../model/types";
 
 async function getConnectionUserFromApi(
     userId: number
@@ -23,27 +26,32 @@ async function getConnectionUserFromApi(
 }
 
 export async function getConnectionsDataFromApi(
-    authUserId: number
+    _authUserId: number
 ): Promise<ConnectionsData> {
-    const allConnections = await getConnections();
+    const [
+        connectedUserIds,
+        incomingRequestResponses,
+        outgoingRequestResponses,
+    ] = await Promise.all([
+        getConnections(),
+        getIncomingConnectionRequests(),
+        getOutgoingConnectionRequests(),
+    ]);
 
-    const incomingRequestResponses = allConnections.filter(
-        (connection) =>
-            connection.status === "pending" &&
-            connection.receiverId === authUserId
-    );
+    const connections = await Promise.all(
+        connectedUserIds.map(async (userId) => {
+            const user = await getConnectionUserFromApi(userId);
+            if (!user) return null;
 
-    const outgoingRequestResponses = allConnections.filter(
-        (connection) =>
-            connection.status === "pending" &&
-            connection.requesterId === authUserId
-    );
+            const connection: Connection = {
+                id: userId,
+                user,
+                status: "accepted",
+                createdAt: new Date(),
+            };
 
-    const acceptedConnectionResponses = allConnections.filter(
-        (connection) =>
-            connection.status === "accepted" &&
-            (connection.requesterId === authUserId ||
-                connection.receiverId === authUserId)
+            return connection;
+        })
     );
 
     return {
@@ -57,10 +65,8 @@ export async function getConnectionsDataFromApi(
             "outgoing",
             getConnectionUserFromApi
         ),
-        connections: await mapConnectionResponsesToCurrentConnectionsAsync(
-            acceptedConnectionResponses,
-            authUserId,
-            getConnectionUserFromApi
+        connections: connections.filter(
+            (connection): connection is Connection => connection !== null
         ),
     };
 }

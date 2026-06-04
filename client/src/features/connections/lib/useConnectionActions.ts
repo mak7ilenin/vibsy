@@ -6,6 +6,7 @@ import { useOpenOrCreateChat } from "@/features/chats/api/mutations";
 
 import {
     useDeleteConnection,
+    useDisconnectConnection,
     useRespondToConnectionRequest,
     useSendConnectionRequest,
 } from "../api/mutations";
@@ -22,6 +23,7 @@ export function useConnectionActions(authUserId: number) {
 
     const respondToRequestMutation = useRespondToConnectionRequest();
     const deleteConnectionMutation = useDeleteConnection();
+    const disconnectConnectionMutation = useDisconnectConnection(authUserId);
     const openChatMutation = useOpenOrCreateChat();
     const sendConnectionRequestMutation = useSendConnectionRequest(authUserId);
 
@@ -71,7 +73,7 @@ export function useConnectionActions(authUserId: number) {
         connection: Connection
     ) {
         if (action === "disconnect") {
-            deleteConnectionMutation.mutate(connection.id, {
+            disconnectConnectionMutation.mutate(connection.user.id, {
                 onSuccess: () => {
                     toast.success("Connection removed.");
                 },

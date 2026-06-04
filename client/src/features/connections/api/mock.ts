@@ -259,3 +259,18 @@ export function deleteMockConnection(connectionId: number) {
 
     mockConnections.splice(index, 1);
 }
+
+export function deleteMockConnectionByUserId(authUserId: number, otherUserId: number) {
+    const index = mockConnections.findIndex(
+        (item) =>
+            item.status === "accepted" &&
+            ((item.requesterId === authUserId && item.receiverId === otherUserId) ||
+                (item.requesterId === otherUserId && item.receiverId === authUserId))
+    );
+
+    if (index === -1) {
+        throw new Error("Connection not found.");
+    }
+
+    mockConnections.splice(index, 1);
+}

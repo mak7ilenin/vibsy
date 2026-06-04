@@ -19,6 +19,9 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     // Find all incoming pending requests
     List<Connection> findAllByReceiverIdAndStatus(Long receiverId, ConnectionStatus status);
 
+    // Find all outgoing pending requests
+    List<Connection> findAllByRequesterIdAndStatus(Long requesterId, ConnectionStatus status);
+
     // Check if a connection already exists between two users in either direction
     @Query("SELECT c FROM Connection c WHERE (c.requester.id = :userId AND c.receiver.id = :otherId) OR (c.requester.id = :otherId AND c.receiver.id = :userId)")
     Optional<Connection> findBetweenUsers(@Param("userId") Long userId, @Param("otherId") Long otherId);

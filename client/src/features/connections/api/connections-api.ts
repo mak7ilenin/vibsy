@@ -6,13 +6,19 @@ import type {
 } from "../model/types";
 
 export function getConnections() {
-    return api<ConnectionResponse[]>("/connections", {
+    return api<number[]>("/connections", {
         method: "GET",
     });
 }
 
 export function getIncomingConnectionRequests() {
     return api<ConnectionResponse[]>("/connections/requests", {
+        method: "GET",
+    });
+}
+
+export function getOutgoingConnectionRequests() {
+    return api<ConnectionResponse[]>("/connections/requests/outgoing", {
         method: "GET",
     });
 }
@@ -37,6 +43,12 @@ export function respondToConnectionRequest(
 
 export function deleteConnection(connectionId: number) {
     return api<void>(`/connections/${connectionId}`, {
+        method: "DELETE",
+    });
+}
+
+export function deleteConnectionByUserId(userId: number) {
+    return api<void>(`/connections/users/${userId}`, {
         method: "DELETE",
     });
 }
