@@ -188,9 +188,14 @@ export default function ChatWindow({
     });
 
     async function handleSend(content: string) {
-        if (chatId == null) {
+        if (chatId == null || !chat) {
             toast.error("Chat is not ready yet");
-            return;
+            throw new Error("Chat is not ready yet");
+        }
+
+        if (!chat.chat.canMessage) {
+            toast.error("You can’t send messages because you are no longer connected.");
+            throw new Error("Messaging disabled");
         }
 
         try {
@@ -215,6 +220,14 @@ export default function ChatWindow({
             </Card>
         );
     }
+
+    const canSendMessage = isConnected && chatId != null && chat.chat.canMessage;
+
+    const messageInputNotice = !chat.chat.canMessage
+        ? "You can’t send messages because you are no longer connected."
+        : !isConnected
+            ? "Connecting to chat..."
+            : null;
 
     const participantName = getChatDisplayName(participant);
 
@@ -256,8 +269,19 @@ export default function ChatWindow({
                 />
             )}
 
+            {messageInputNotice && (
+                <div className="shrink-0 border-t border-border/70 bg-muted/30 px-4 py-2 text-sm text-muted-foreground">
+                    {messageInputNotice}
+                </div>
+            )}
+
             <MessageInput
-                disabled={!isConnected || chatId == null}
+                disabled={!canSendMessage}
+                placeholder={
+                    chat.chat.canMessage
+                        ? "Write a message"
+                        : "Messaging is disabled"
+                }
                 onSend={handleSend}
                 onTyping={handleInputChange}
                 onStopTyping={handleStopTyping}

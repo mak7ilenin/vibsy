@@ -8,6 +8,7 @@ export type ChatDto = {
     updatedAt: string;
     lastMessage: string;
     unreadCount: number;
+    canMessage: boolean;
 };
 
 export type ChatMessageDto = {

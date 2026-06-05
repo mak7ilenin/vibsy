@@ -81,12 +81,12 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
                     oldChats.map((item) =>
                         item.chat.id === chatId
                             ? {
-                                  ...item,
-                                  chat: {
-                                      ...item.chat,
-                                      unreadCount: 0,
-                                  },
-                              }
+                                ...item,
+                                chat: {
+                                    ...item.chat,
+                                    unreadCount: 0,
+                                },
+                            }
                             : item
                     )
             );
@@ -103,9 +103,9 @@ export function useMarkChatMessagesAsRead(authUserId: number | undefined) {
                             content: page.content.map((message) =>
                                 message.senderId !== authUserId
                                     ? {
-                                          ...message,
-                                          isRead: true,
-                                      }
+                                        ...message,
+                                        isRead: true,
+                                    }
                                     : message
                             ),
                         })),

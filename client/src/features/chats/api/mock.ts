@@ -68,6 +68,7 @@ const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
         user2Id: 2,
         createdAt: iso(muchOlder),
         updatedAt: iso(now),
+        canMessage: true,
     },
     {
         id: 102,
@@ -75,6 +76,7 @@ const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
         user2Id: 3,
         createdAt: iso(muchOlder),
         updatedAt: iso(yesterday),
+        canMessage: true,
     },
     {
         id: 103,
@@ -82,6 +84,7 @@ const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
         user2Id: mockCurrentUserId,
         createdAt: iso(muchOlder),
         updatedAt: iso(older),
+        canMessage: false,
     },
     {
         id: 104,
@@ -89,6 +92,7 @@ const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
         user2Id: 5,
         createdAt: iso(now),
         updatedAt: iso(now),
+        canMessage: true,
     },
 ];
 
@@ -317,9 +321,9 @@ export function markMockChatMessagesAsRead(chatId: number, authUserId: number) {
     mockMessagesByChatId[chatId] = messages.map((message) =>
         message.senderId !== authUserId
             ? {
-                  ...message,
-                  isRead: true,
-              }
+                ...message,
+                isRead: true,
+            }
             : message
     );
 
