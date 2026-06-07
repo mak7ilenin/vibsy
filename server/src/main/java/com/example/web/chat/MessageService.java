@@ -29,7 +29,9 @@ public class MessageService {
 
     // Get paginated messages for a chat (page 0 is first page)
     @Transactional(readOnly = true)
-    public Page<MessageResponse> getMessages(Long chatId, int page, int size) {
+    public Page<MessageResponse> getMessages(Long chatId, Long userId, int page, int size) {
+        requireParticipant(chatId, userId);
+
         return messageRepository
                 .findByChatIdOrderByCreatedAtAsc(chatId, PageRequest.of(page, size))
                 .map(MessageResponse::from);
@@ -68,12 +70,27 @@ public class MessageService {
     // Count unread messages for a user in a specific chat
     @Transactional(readOnly = true)
     public long countUnread(Long chatId, Long userId) {
+        requireParticipant(chatId, userId);
+
         return messageRepository.countByChatIdAndIsReadFalseAndSenderIdNot(chatId, userId);
     }
 
     // Mark all messages in a chat as read for the current user
     @Transactional
     public void markChatAsRead(Long chatId, Long userId) {
+        requireParticipant(chatId, userId);
+
         messageRepository.markAllAsRead(chatId, userId);
+    }
+
+    private Chat requireParticipant(Long chatId, Long userId) {
+        Chat chat = chatRepository.findById(chatId)
+                .orElseThrow(() -> new IllegalArgumentException("Chat not found"));
+
+        if (!chat.getUser1().getId().equals(userId) &&
+            !chat.getUser2().getId().equals(userId))
+            throw new IllegalArgumentException("You are not part of this chat");
+
+        return chat;
     }
 }

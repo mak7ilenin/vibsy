@@ -15,7 +15,7 @@ export function useConnections(authUserId: number) {
                 return Promise.resolve(getMockConnectionsData(authUserId));
             }
 
-            return getConnectionsDataFromApi(authUserId);
+            return getConnectionsDataFromApi();
         },
     });
 }

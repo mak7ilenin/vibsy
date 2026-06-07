@@ -45,6 +45,7 @@ public class MessageController {
                 })
         @GetMapping
         public Page<MessageResponse> getMessages(
+                Authentication authentication,
                 @Parameter(
                                 name = "chatId",
                                 in = ParameterIn.PATH,
@@ -58,7 +59,8 @@ public class MessageController {
                 @Parameter(name = "size", description = "Page size", schema = @Schema(defaultValue = "20"))
                         @RequestParam(defaultValue = "20")
                         int size) {
-                return messageService.getMessages(chatId, page, size);
+                Long userId = Long.parseLong(authentication.getName());
+                return messageService.getMessages(chatId, userId, page, size);
         }
 
         @Operation(

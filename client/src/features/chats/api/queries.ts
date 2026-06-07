@@ -31,7 +31,7 @@ export function useChats(authUserId: number | undefined) {
                 throw new Error("User must be authenticated.");
             }
 
-            if (isMockMode) return getMockChatViewModels(authUserId);
+            if (isMockMode) return getMockChatViewModels();
 
             const chats = await getChats();
 

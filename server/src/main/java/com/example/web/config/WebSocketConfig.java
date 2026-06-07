@@ -69,6 +69,9 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
 
                     // Secure /topic/chat/{chatId} subscriptions
                     if (destination != null && destination.startsWith("/topic/chat/")) {
+                        if (auth == null)
+                            throw new IllegalStateException("Not authorized to subscribe to this topic");
+
                         String[] parts = destination.split("/");
                         try {
                             Long chatId = Long.parseLong(parts[3]); // chat id
@@ -84,6 +87,22 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                                 throw new IllegalStateException("Not authorized to subscribe to this chat");
                             }
                         } catch (NumberFormatException e) {} // no chat id in path (allow it)
+                    }
+
+                    // Secure per-user chat list and notification subscriptions
+                    if (destination != null && destination.startsWith("/topic/user/")) {
+                        if (auth == null)
+                            throw new IllegalStateException("Not authorized to subscribe to this topic");
+
+                        String[] parts = destination.split("/");
+                        if (parts.length >= 5
+                                && ("chats".equals(parts[4]) || "notifications".equals(parts[4]))) {
+                            Long destinationUserId = Long.parseLong(parts[3]);
+                            Long userId = Long.parseLong(auth.getName());
+
+                            if (!destinationUserId.equals(userId))
+                                throw new IllegalStateException("Not authorized to subscribe to this user topic");
+                        }
                     }
                 }
                 return message;

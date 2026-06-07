@@ -38,4 +38,14 @@ public class AuthExceptionHandler {
     ResponseEntity<ErrorResponse> handleConstraintViolation(ConstraintViolationException exception) {
         return ResponseEntity.badRequest().body(new ErrorResponse("Validation failed"));
     }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<ErrorResponse> handleIllegalArgument(IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(new ErrorResponse(exception.getMessage()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(exception.getMessage()));
+    }
 }

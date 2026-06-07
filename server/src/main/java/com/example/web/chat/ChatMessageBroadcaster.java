@@ -17,14 +17,15 @@ public class ChatMessageBroadcaster {
     }
 
     public void broadcastMessage(Long chatId, Long senderId, MessageResponse saved) {
-        ChatResponse updatedChat = chatService.getChatById(chatId, senderId);
-        Long otherUserId = updatedChat.user1Id().equals(senderId)
-                ? updatedChat.user2Id()
-                : updatedChat.user1Id();
+        ChatResponse senderChat = chatService.getChatById(chatId, senderId);
+        Long otherUserId = senderChat.user1Id().equals(senderId)
+                ? senderChat.user2Id()
+                : senderChat.user1Id();
+        ChatResponse recipientChat = chatService.getChatById(chatId, otherUserId);
 
         messagingTemplate.convertAndSend("/topic/chat/" + chatId, saved);
-        messagingTemplate.convertAndSend("/topic/user/" + senderId + "/chats", updatedChat);
-        messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/chats", updatedChat);
+        messagingTemplate.convertAndSend("/topic/user/" + senderId + "/chats", senderChat);
+        messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/chats", recipientChat);
         messagingTemplate.convertAndSend(
                 "/topic/user/" + otherUserId + "/notifications",
                 new ChatNotification(chatId, saved.senderId(), saved.content()));

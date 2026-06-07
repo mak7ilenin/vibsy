@@ -236,7 +236,7 @@ export const mockChats: ChatDto[] = mockChatRows.map((chat) => {
     };
 });
 
-export function getMockChatViewModels(_authUserId: number): ChatViewModel[] {
+export function getMockChatViewModels(): ChatViewModel[] {
     return mockChats.map((chat) => {
         return {
             chat,

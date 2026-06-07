@@ -25,9 +25,7 @@ async function getConnectionUserFromApi(
     }
 }
 
-export async function getConnectionsDataFromApi(
-    _authUserId: number
-): Promise<ConnectionsData> {
+export async function getConnectionsDataFromApi(): Promise<ConnectionsData> {
     const [
         connectedUserIds,
         incomingRequestResponses,
