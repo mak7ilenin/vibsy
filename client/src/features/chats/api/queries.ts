@@ -4,9 +4,7 @@ import { getPublicUserSummary } from "@/entities/user/api";
 import { isMockMode } from "@/shared/config/env";
 
 import {
-    getOtherChatUserId,
     mapChatDtoToChatViewModel,
-    mapPublicUserSummaryToChatParticipant,
 } from "../lib/mappers";
 import { chatQueryKeys } from "../model/queryKeys";
 import type { ChatViewModel } from "../model/types";
@@ -37,17 +35,7 @@ export function useChats(authUserId: number | undefined) {
 
             const chats = await getChats();
 
-            return Promise.all(
-                chats.map(async (chat) => {
-                    const otherUserId = getOtherChatUserId(chat, authUserId);
-                    const user = await getPublicUserSummary(otherUserId);
-
-                    return mapChatDtoToChatViewModel(
-                        chat,
-                        mapPublicUserSummaryToChatParticipant(user)
-                    );
-                })
-            );
+            return chats.map(mapChatDtoToChatViewModel);
         },
         enabled: authUserId != null,
     });

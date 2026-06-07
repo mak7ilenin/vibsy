@@ -2,13 +2,19 @@ import type { PublicUserSummary } from "@/entities/user/model/types";
 
 import type { ChatDto, ChatParticipant, ChatViewModel } from "../model/types";
 
-export function mapChatDtoToChatViewModel(
-    chat: ChatDto,
-    participant: ChatParticipant
-): ChatViewModel {
+export function mapChatDtoToChatViewModel(chat: ChatDto): ChatViewModel {
+    const participant = chat.participant;
+
     return {
         chat,
-        participant,
+        participant: {
+            id: participant.id,
+            firstName: participant.firstName ?? "",
+            pictureUrl: participant.pictureUrl ?? "",
+            location: participant.location ?? "",
+            gender: participant.gender ?? "other",
+            online: !!participant.online,
+        },
     };
 }
 

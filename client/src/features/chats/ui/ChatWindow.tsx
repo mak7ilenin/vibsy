@@ -194,7 +194,7 @@ export default function ChatWindow({
         }
 
         if (!chat.chat.canMessage) {
-            toast.error("You can’t send messages because you are no longer connected.");
+            toast.error("You are no longer connected, so you can't send messages.");
             throw new Error("Messaging disabled");
         }
 
@@ -224,7 +224,7 @@ export default function ChatWindow({
     const canSendMessage = isConnected && chatId != null && chat.chat.canMessage;
 
     const messageInputNotice = !chat.chat.canMessage
-        ? "You can’t send messages because you are no longer connected."
+        ? "You are no longer connected, so you can't send messages."
         : !isConnected
             ? "Connecting to chat..."
             : null;

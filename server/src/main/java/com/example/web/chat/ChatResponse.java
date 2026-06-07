@@ -1,5 +1,6 @@
 package com.example.web.chat;
 
+import com.example.web.profile.Gender;
 import java.time.Instant;
 
 // What gets sent back to the frontend for each chat
@@ -11,9 +12,15 @@ public record ChatResponse(
         Instant updatedAt,
         String lastMessage,
         Long unreadCount,
-        boolean canMessage
+        boolean canMessage,
+        ChatParticipantResponse participant
 ) {
-    public static ChatResponse from(Chat chat, String lastMessage, Long unreadCount, boolean canMessage) {
+    public static ChatResponse from(
+            Chat chat,
+            String lastMessage,
+            Long unreadCount,
+            boolean canMessage,
+            ChatParticipantResponse participant) {
         return new ChatResponse(
                 chat.getId(),
                 chat.getUser1().getId(),
@@ -22,7 +29,17 @@ public record ChatResponse(
                 chat.getUpdatedAt(),
                 lastMessage,
                 unreadCount,
-                canMessage
+                canMessage,
+                participant
         );
     }
+
+    public record ChatParticipantResponse(
+            Long id,
+            String firstName,
+            String pictureUrl,
+            String location,
+            Gender gender,
+            boolean online
+    ) {}
 }

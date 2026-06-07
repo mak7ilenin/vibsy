@@ -20,9 +20,13 @@ import org.springframework.web.bind.annotation.*;
 public class MessageController {
     
         private final MessageService messageService;
+        private final ChatMessageBroadcaster chatMessageBroadcaster;
 
-        public MessageController(MessageService messageService) {
+        public MessageController(
+                        MessageService messageService,
+                        ChatMessageBroadcaster chatMessageBroadcaster) {
                 this.messageService = messageService;
+                this.chatMessageBroadcaster = chatMessageBroadcaster;
         }
 
         @Operation(
@@ -88,7 +92,10 @@ public class MessageController {
                         @RequestBody
                         SendMessageRequest request) { 
                 Long userId = Long.parseLong(authentication.getName());
-                return messageService.sendMessage(chatId, userId, request.content());
+                MessageResponse saved = messageService.sendMessage(chatId, userId, request.content());
+                chatMessageBroadcaster.broadcastMessage(chatId, userId, saved);
+
+                return saved;
         }
 
         @Operation(

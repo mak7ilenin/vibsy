@@ -1,6 +1,7 @@
 package com.example.web.chat;
 
 import com.example.web.connection.ConnectionRepository;
+import com.example.web.profile.ProfileRepository;
 import com.example.web.user.User;
 import com.example.web.user.UserNotFoundException;
 import com.example.web.user.UserRepository;
@@ -15,12 +16,19 @@ public class ChatService {
     private final UserRepository userRepository;
     private final MessageRepository messageRepository;
     private final ConnectionRepository connectionRepository;
+    private final ProfileRepository profileRepository;
 
-    public ChatService(ChatRepository chatRepository, UserRepository userRepository, MessageRepository messageRepository, ConnectionRepository connectionRepository) {
+    public ChatService(
+            ChatRepository chatRepository,
+            UserRepository userRepository,
+            MessageRepository messageRepository,
+            ConnectionRepository connectionRepository,
+            ProfileRepository profileRepository) {
         this.chatRepository = chatRepository;
         this.userRepository = userRepository;
         this.messageRepository = messageRepository;
         this.connectionRepository = connectionRepository;
+        this.profileRepository = profileRepository;
     }
 
     // Get or create a chat between two users
@@ -29,6 +37,9 @@ public class ChatService {
     public ChatResponse getOrCreateChat(Long currentUserId, Long otherUserId) {
         if (currentUserId.equals(otherUserId))
             throw new IllegalArgumentException("Cannot chat with yourself");
+
+        if (!connectionRepository.areConnected(currentUserId, otherUserId))
+            throw new IllegalStateException("You are not connected with this user");
 
         // Enforce user1 always has the smaller id
         Long smallerId = Math.min(currentUserId, otherUserId);
@@ -44,7 +55,7 @@ public class ChatService {
                     User user2 = userRepository.findById(largerId)
                             .orElseThrow(() -> new UserNotFoundException("User not found"));
                     Chat saved = chatRepository.save(new Chat(user1, user2));
-                    return ChatResponse.from(saved, null, 0L, true);
+                    return toChatResponse(saved, currentUserId);
                 });
     }
 
@@ -78,7 +89,27 @@ public class ChatService {
 
         boolean canMessage = connectionRepository.areConnected(
             chat.getUser1().getId(), chat.getUser2().getId());
-            
-        return ChatResponse.from(chat, lastMessage, unreadCount, canMessage);
+
+        Long participantId = chat.getUser1().getId().equals(currentUserId)
+                ? chat.getUser2().getId()
+                : chat.getUser1().getId();
+        ChatResponse.ChatParticipantResponse participant = profileRepository
+                .findByUserId(participantId)
+                .map(profile -> new ChatResponse.ChatParticipantResponse(
+                        participantId,
+                        profile.getFirstName(),
+                        profile.getPictureUrl(),
+                        profile.getLocation(),
+                        profile.getGender(),
+                        profile.isOnline()))
+                .orElseGet(() -> new ChatResponse.ChatParticipantResponse(
+                        participantId,
+                        null,
+                        null,
+                        null,
+                        null,
+                        false));
+
+        return ChatResponse.from(chat, lastMessage, unreadCount, canMessage, participant);
     }
 }

@@ -5,4 +5,5 @@ export const chatSocketDestinations = {
     sendTyping: (chatId: number) => `/app/chat/${chatId}/typing`,
     chatTyping: (chatId: number) => `/topic/chat/${chatId}/typing`,
     chatNotifications: (userId: number) => `/topic/user/${userId}/notifications`,
+    presence: () => "/topic/presence",
 };

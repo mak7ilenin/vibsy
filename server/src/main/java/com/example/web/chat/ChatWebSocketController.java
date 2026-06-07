@@ -13,11 +13,17 @@ public class ChatWebSocketController {
     private final SimpMessagingTemplate messagingTemplate;
     private final MessageService messageService;
     private final ChatService chatService;
+    private final ChatMessageBroadcaster chatMessageBroadcaster;
 
-    public ChatWebSocketController(SimpMessagingTemplate messagingTemplate, MessageService messageService, ChatService chatService) {
+    public ChatWebSocketController(
+            SimpMessagingTemplate messagingTemplate,
+            MessageService messageService,
+            ChatService chatService,
+            ChatMessageBroadcaster chatMessageBroadcaster) {
         this.messagingTemplate = messagingTemplate;
         this.messageService = messageService;
         this.chatService = chatService;
+        this.chatMessageBroadcaster = chatMessageBroadcaster;
     }
 
     // Handle a new message sent via websocket
@@ -32,18 +38,7 @@ public class ChatWebSocketController {
         // Save message to database
         MessageResponse saved = messageService.sendMessage(chatId, senderId, request.content());
 
-        // Broadcast to everyone in chat
-        messagingTemplate.convertAndSend("/topic/chat/" + chatId, saved);
-
-        // Broadcast chat list update to both users
-        ChatResponse updatedChat = chatService.getChatById(chatId, senderId);
-        Long otherUserId = updatedChat.user1Id().equals(senderId) ? updatedChat.user2Id() : updatedChat.user1Id();
-        messagingTemplate.convertAndSend("/topic/user/" + senderId + "/chats", updatedChat);
-        messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/chats", updatedChat);
-    
-        // Broadcast global noti to recipient
-        messagingTemplate.convertAndSend("/topic/user/" + otherUserId + "/notifications",
-            new ChatNotification(chatId, saved.senderId(), saved.content()));
+        chatMessageBroadcaster.broadcastMessage(chatId, senderId, saved);
     }
 
     // Handle typing indicator

@@ -61,7 +61,7 @@ export const mockChatUsers: Record<number, PublicUserSummary> = {
     },
 };
 
-const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount">[] = [
+const mockChatRows: Omit<ChatDto, "lastMessage" | "unreadCount" | "participant">[] = [
     {
         id: 101,
         user1Id: mockCurrentUserId,
@@ -221,27 +221,26 @@ function syncMockChatPreview(chatId: number) {
 
 export const mockChats: ChatDto[] = mockChatRows.map((chat) => {
     const lastMessage = mockMessagesByChatId[chat.id]?.at(-1);
+    const otherUserId =
+        chat.user1Id === mockCurrentUserId ? chat.user2Id : chat.user1Id;
+    const user = mockChatUsers[otherUserId];
 
     return {
         ...chat,
         lastMessage: lastMessage?.content ?? "",
         unreadCount: mockUnreadCountsByChatId[chat.id] ?? 0,
         updatedAt: lastMessage?.createdAt ?? chat.updatedAt,
+        participant: user
+            ? mapPublicUserSummaryToChatParticipant(user)
+            : getFallbackChatParticipant(otherUserId),
     };
 });
 
-export function getMockChatViewModels(authUserId: number): ChatViewModel[] {
+export function getMockChatViewModels(_authUserId: number): ChatViewModel[] {
     return mockChats.map((chat) => {
-        const otherUserId =
-            chat.user1Id === authUserId ? chat.user2Id : chat.user1Id;
-
-        const user = mockChatUsers[otherUserId];
-
         return {
             chat,
-            participant: user
-                ? mapPublicUserSummaryToChatParticipant(user)
-                : getFallbackChatParticipant(otherUserId),
+            participant: chat.participant,
         };
     });
 }

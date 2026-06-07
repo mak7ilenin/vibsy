@@ -1,3 +1,8 @@
+import { MessageCircleIcon } from "lucide-react";
+
+import { useOpenOrCreateChat } from "@/features/chats/api/mutations";
+import { Button } from "@/shared/ui/button";
+
 import type { ProfilePreviewData, ProfilePreviewContext } from "../model/types";
 import { getProfilePreviewDetails } from "../lib/getProfilePreviewDetails";
 
@@ -24,6 +29,8 @@ export default function ProfilePreviewContent({
     const details = getProfilePreviewDetails(profile);
     const interests = profile.interests ?? [];
     const isRecommendation = mode === "recommendation";
+    const isConnection = mode === "connection";
+    const openChatMutation = useOpenOrCreateChat();
 
     return (
         <div
@@ -44,6 +51,18 @@ export default function ProfilePreviewContent({
                     profile={profile}
                     context={context}
                 />
+
+                {isConnection && (
+                    <Button
+                        type="button"
+                        className="mt-5"
+                        onClick={() => openChatMutation.mutate(profile.id)}
+                        disabled={openChatMutation.isPending}
+                    >
+                        <MessageCircleIcon className="size-4" />
+                        Message
+                    </Button>
+                )}
 
                 <ProfilePreviewAbout profile={profile} />
 

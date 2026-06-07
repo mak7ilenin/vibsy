@@ -1,5 +1,7 @@
 import type { PublicUserSummary } from "@/entities/user/model/types";
 
+export type ChatParticipant = Omit<PublicUserSummary, 'aboutMe'>;
+
 export type ChatDto = {
     id: number;
     user1Id: number;
@@ -9,6 +11,7 @@ export type ChatDto = {
     lastMessage: string;
     unreadCount: number;
     canMessage: boolean;
+    participant: ChatParticipant;
 };
 
 export type ChatMessageDto = {
@@ -59,8 +62,6 @@ export type PageDto<T> = {
     empty: boolean;
 };
 
-export type ChatParticipant = Omit<PublicUserSummary, 'aboutMe'>;
-
 export type ChatViewModel = {
     chat: ChatDto;
     participant: ChatParticipant;
@@ -75,6 +76,11 @@ export type ChatNotificationEvent = {
     senderId: number;
     content: string;
 }
+
+export type PresenceUpdateEvent = {
+    userId: number;
+    online: boolean;
+};
 
 export type ChatNotification = {
     sender: PublicUserSummary;

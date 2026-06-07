@@ -8,6 +8,7 @@ import type {
     ChatMessageDto,
     ChatNotificationEvent,
     ChatTypingEvent,
+    PresenceUpdateEvent,
     SendMessageRequest,
     SendTypingRequest,
 } from "../model/types";
@@ -85,6 +86,16 @@ export function useChatSocket() {
         [socket]
     );
 
+    const subscribeToPresenceUpdates = useCallback(
+        (handler: (event: PresenceUpdateEvent) => void) => {
+            return socket.subscribe<PresenceUpdateEvent>({
+                destination: chatSocketDestinations.presence(),
+                handler,
+            });
+        },
+        [socket]
+    );
+
     return {
         isConnected,
         sendMessage,
@@ -93,5 +104,6 @@ export function useChatSocket() {
         subscribeToChatListUpdates,
         subscribeToTyping,
         subscribeToChatNotifications,
+        subscribeToPresenceUpdates,
     };
 }
